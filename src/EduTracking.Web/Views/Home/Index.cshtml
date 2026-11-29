@@ -1,0 +1,28 @@
+@model EduTracking.Web.Models.Home.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var s = Model.Stats;
+}
+
+<h1 class="mb-4">Dashboard</h1>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-3 mb-4">
+    <div class="col"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Active students</div><div class="fs-2 fw-semibold">@s.ActiveStudents</div>
+    </div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Open courses</div><div class="fs-2 fw-semibold">@s.OpenCourses</div>
+    </div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Active enrollments</div><div class="fs-2 fw-semibold">@s.ActiveEnrollments</div>
+    </div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Completed</div><div class="fs-2 fw-semibold">@s.CompletedEnrollments</div>
+    </div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Average score</div><div class="fs-2 fw-semibold">@(s.AverageScore?.ToString("0.##") ?? "–")</div>
+    </div></div></div>
+</div>
+
+<a class="btn btn-primary" asp-controller="Students" asp-action="Create">Register student</a>
+<a class="btn btn-outline-primary" asp-controller="Courses" asp-action="Create">Create course</a>

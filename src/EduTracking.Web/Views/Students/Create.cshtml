@@ -1,0 +1,13 @@
+@model EduTracking.Web.Models.Students.StudentFormViewModel
+@{
+    ViewData["Title"] = "Register student";
+}
+
+<h1>Register student</h1>
+<form asp-action="Create" method="post" class="col-md-6">
+    <partial name="_StudentForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Register</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

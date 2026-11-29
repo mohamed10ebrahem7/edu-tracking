@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>EduTracking.Web</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EduTracking.Application\EduTracking.Application.csproj" />
+    <ProjectReference Include="..\EduTracking.Infrastructure\EduTracking.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
