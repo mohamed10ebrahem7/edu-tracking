@@ -1,100 +1,86 @@
 # Architecture
 
-Edu Tracking combines three ideas:
-
-| Idea | What it gives us | Where it lives |
-| --- | --- | --- |
-| **Clean Architecture** | Business rules do not depend on frameworks, the UI or the database. Dependencies point inward only. | Four projects: Domain ← Application ← Infrastructure / Web |
-| **Domain-Driven Design** | The model speaks the language of education (student, course, enrollment, grade) and protects its own rules. | `EduTracking.Domain` |
-| **MVC** | A thin presentation layer: controllers translate HTTP into use-case calls; views render view models. | `EduTracking.Web` |
-
-## Layers and dependency rule
+Edu Tracking is split into four projects. Dependencies point **inward only**:
 
 ```
-          ┌──────────────────────────┐
-          │   Web (MVC, composition) │──────────┐
-          └────────────┬─────────────┘          │
-                       │ uses                   │ registers
-          ┌────────────▼─────────────┐   ┌──────▼──────────────────┐
-          │       Application        │◄──│     Infrastructure      │
-          │ use cases, DTOs, Result  │   │ EF Core, repositories,  │
-          └────────────┬─────────────┘   │ unit of work, events    │
-                       │                 └──────┬──────────────────┘
-          ┌────────────▼─────────────┐          │ implements interfaces
-          │          Domain          │◄─────────┘
-          │ aggregates, value objects│
-          └──────────────────────────┘
+          ┌────────────────────────────┐
+          │  Web (MVC, composition)    │────────────┐
+          └─────────────┬──────────────┘            │ registers
+                        │ calls use cases           │
+          ┌─────────────▼──────────────┐   ┌────────▼─────────────────┐
+          │        Application         │◄──│      Infrastructure      │
+          │ services, page/form models │   │ EF Core, Identity stores,│
+          │ IApplicationDbContext      │   │ migrations, seeding      │
+          └─────────────┬──────────────┘   └────────┬─────────────────┘
+          ┌─────────────▼──────────────┐            │
+          │           Domain           │◄───────────┘
+          │ entities, enums, WallClock │
+          └────────────────────────────┘
 ```
 
-- **Domain** references nothing (no EF Core, no ASP.NET).
-- **Application** references only Domain (plus DI/logging abstractions).
-- **Infrastructure** implements the interfaces declared inward (`IStudentRepository`, `ICourseRepository`,
-  `IUnitOfWork`, `IDomainEventDispatcher`).
-- **Web** is the composition root: `Program.cs` calls `AddApplication()` and `AddInfrastructure()`.
-  Controllers depend only on Application interfaces (`IStudentService`, `ICourseService`, `IDashboardService`).
+`tests/EduTracking.UnitTests/ArchitectureTests.cs` fails the build's tests if a layer
+starts referencing an outer one.
 
-## Domain model (DDD)
+## Domain — `EduTracking.Domain`
 
-### Aggregates
+The business model, with no ASP.NET Core or EF Core reference.
 
-- **Student** (root) — `PersonName`, `Email`, active flag. Raises `StudentRegistered`.
-- **Course** (root) — `CourseCode`, title, description, capacity, archived flag, and its **Enrollment** entities.
+- **People:** `ApplicationUser` (login, name, time zone, active flag) with one profile:
+  `Teacher`, `Student` or `Parent`. Profiles share the user's id. `ParentStudent` links parents
+  and children. Roles are listed in `AppRoles`.
+- **Catalogue:** `Subject`, `TeacherSubject`.
+- **Teacher availability:** `TeacherWeeklyAvailability` (working hours), `TeacherTimeOff`,
+  `TeacherSlot` (a dated block on the schedule).
+- **Classes:** `ClassGroup` (subject, grade, kind, capacity, date range) with its
+  `ClassGroupSchedule` (weekday rows) and `ClassGroupMember`s; each dated meeting is a
+  `Session` with `SessionParticipant`s and an optional `SessionReport`.
+  `BookingRequest` is a student's request to join a group.
+- **Exams:** `Exam`, `ExamAttempt`.
+- **`WallClock`:** converts between a user's local wall-clock time and UTC, date by date,
+  so schedules stay correct across daylight-saving changes.
 
-`Enrollment` lives *inside* the Course aggregate: it can only be created or changed through
-`Course` (`Enroll`, `RecordProgress`, `CompleteEnrollment`, `Withdraw`). That lets the course enforce
-its invariants in one place:
+**Compromise:** `ApplicationUser`/`ApplicationRole` extend the Identity base classes, so the
+Domain references `Microsoft.Extensions.Identity.Stores`. That package contains only plain
+classes (no ASP.NET Core, no EF Core). Removing it would mean a separate user table and
+mapping, which isn't worth it for this app.
 
-- a course cannot exceed its capacity, and capacity cannot drop below current enrollments;
-- a student can have at most one *active* enrollment per course (re-enrolling after withdrawal is allowed);
-- archived courses and inactive students cannot enroll; a course with active enrollments cannot be archived;
-- progress is 0–100 % and never goes backwards; completed/withdrawn enrollments are closed.
+## Application — `EduTracking.Application`
 
-Aggregates reference each other **by identity only** (`Enrollment.StudentId`), never by object reference.
+The use cases, grouped by feature:
 
-### Value objects
+| Folder | Services |
+| --- | --- |
+| `Accounts/` | `AccountAdminService`: create login, activate/deactivate, reset password, transactions |
+| `Admin/` | `TeacherAdminService`, `StudentAdminService`, `ParentAdminService`, `AdminUserService` |
+| `Teaching/` | `ClassGroupService`, `TeacherScheduleService`, `TeacherAvailabilityService` |
 
-`StudentId`, `CourseId`, `EnrollmentId` (strongly typed ids), `PersonName`, `Email` (validated, lower-cased),
-`CourseCode` (validated, upper-cased), `Grade` (score 0–100 → letter A–F). They are immutable and validate
-themselves on creation, so an invalid one cannot exist.
+Each feature folder has a `Models/` folder with the page and form models the services build
+and accept. Services query through **`IApplicationDbContext`** (in `Common/`): a port that lists
+the `DbSet`s, `Database` (for transactions) and `SaveChangesAsync`. The Application layer
+references EF Core's base package for LINQ (`ToListAsync`, `ExecuteUpdateAsync`), but never a
+database provider or the concrete context. `AddApplication()` registers the services.
 
-### Domain events
+## Infrastructure — `EduTracking.Infrastructure`
 
-Aggregates record events (`StudentRegistered`, `StudentEnrolled`, `StudentWithdrawn`, `EnrollmentCompleted`).
-`EduTrackingDbContext.SaveChangesAsync` collects them, saves, and then dispatches them to every
-`IDomainEventHandler<T>`. `ActivityLogHandlers` writes an audit log; add handlers (e.g. notifications) without
-touching the domain.
+- `Persistence/ApplicationDbContext`: the `IdentityDbContext` that implements
+  `IApplicationDbContext` and stamps `IAuditable` timestamps.
+- `Persistence/Configurations`: Fluent API mappings; `Persistence/Migrations`: SQL Server migrations.
+- `Persistence/DbInitializer`: seeds roles, the first admin (from `SeedAdmin` config) and subjects.
+- `AddInfrastructure()` registers SQL Server, the context and ASP.NET Core Identity.
 
-## Application layer
+## Web — `EduTracking.Web` (MVC)
 
-Each use case is a method on a service (`StudentService`, `CourseService`, `DashboardService`) that:
+- **Controllers:** `Account` (sign in/out), `Admin`, `Teacher`, `Parent`, `Student`, `Home`.
+  They are protected by role, read the current user id from claims, call one service method,
+  and render a view or redirect with a message.
+- **Views:** Razor with a shared panel layout (`_PanelLayout`, sidebars, topbar, stat cards) and `panel.css`.
+- `Infrastructure/RolePanel` sends a signed-in user to their role's panel.
+- `Program.cs` is the composition root: `AddApplication()`, `AddInfrastructure()`, cookie settings, pipeline.
 
-1. loads aggregates through repositories,
-2. calls domain behaviour,
-3. commits with `IUnitOfWork`,
-4. returns a `Result` / `Result<T>`.
+## Adding a feature
 
-Expected failures are returned, not thrown: `ErrorKind.Validation` (a broken business rule — any
-`DomainException` is translated automatically), `NotFound`, and `Conflict` (duplicate email or course code).
-Reads return DTOs, so entities never leak to the UI.
-
-## Infrastructure layer
-
-- `EduTrackingDbContext` maps value objects with value converters and complex properties, uses the
-  `_enrollments` backing field, and auto-includes enrollments so a Course is always loaded as a whole aggregate.
-- Providers: SQL Server (default, migrations in `Persistence/Migrations`) or SQLite (`Database:Provider=Sqlite`,
-  schema created directly — handy for local development and tests).
-
-## Presentation (MVC)
-
-- **Controllers** (`HomeController`, `StudentsController`, `CoursesController`) are thin: validate input,
-  call one application service method, and map the `Result` to a view, a redirect with a flash message, or a 404.
-- **View models** (`Models/…`) carry form input with data annotations for immediate feedback; the domain
-  still enforces every rule.
-- **Views** use Razor + Bootstrap; `_StatusMessage` shows success/error flash messages.
-
-## Adding a feature (checklist)
-
-1. Model the behaviour in Domain (method on an aggregate, new value object or event) and unit-test it.
-2. Add a use-case method + DTO/command in Application.
-3. If persistence changes: update the EF configuration and add a migration.
-4. Add the controller action, view model and view in Web.
+1. Add or change entities in Domain; map them in `Infrastructure/Persistence/Configurations`.
+2. Add a migration (see README).
+3. Add the use case to a service (and any page/form model) in the matching Application folder;
+   expose new `DbSet`s on `IApplicationDbContext` if needed.
+4. Add the controller action and view in Web.

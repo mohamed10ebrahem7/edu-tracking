@@ -1,10 +1,7 @@
-using EduTracking.Application.Events;
-using EduTracking.Domain.Common;
-using EduTracking.Domain.Courses;
-using EduTracking.Domain.Students;
-using EduTracking.Infrastructure.Events;
+using EduTracking.Application.Common;
+using EduTracking.Domain.Identity;
 using EduTracking.Infrastructure.Persistence;
-using EduTracking.Infrastructure.Persistence.Repositories;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,37 +10,31 @@ namespace EduTracking.Infrastructure;
 
 public static class DependencyInjection
 {
-    /// <summary>
-    /// Registers persistence. <c>Database:Provider</c> selects "SqlServer" (default) or "Sqlite";
-    /// the connection string is read from <c>ConnectionStrings:EduTracking</c>.
-    /// </summary>
+    /// <summary>Registers SQL Server persistence and ASP.NET Core Identity stores.</summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        var provider = configuration["Database:Provider"] ?? DatabaseProviders.SqlServer;
-        var connectionString = configuration.GetConnectionString("EduTracking")
-            ?? throw new InvalidOperationException("Connection string 'EduTracking' is not configured.");
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
 
-        services.AddDbContext<EduTrackingDbContext>(options =>
-        {
-            if (string.Equals(provider, DatabaseProviders.Sqlite, StringComparison.OrdinalIgnoreCase))
-                options.UseSqlite(connectionString);
-            else if (string.Equals(provider, DatabaseProviders.SqlServer, StringComparison.OrdinalIgnoreCase))
-                options.UseSqlServer(connectionString);
-            else
-                throw new InvalidOperationException($"Unsupported database provider '{provider}'.");
-        });
+        services.AddDbContext<ApplicationDbContext>(options =>
+            options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
+        services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
 
-        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<EduTrackingDbContext>());
-        services.AddScoped<IStudentRepository, StudentRepository>();
-        services.AddScoped<ICourseRepository, CourseRepository>();
-        services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+        services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
+            {
+                options.Password.RequiredLength = 8;
+                options.Password.RequireNonAlphanumeric = false;
+
+                // Students are created by admins and may not have a real mailbox.
+                options.User.RequireUniqueEmail = false;
+                options.SignIn.RequireConfirmedAccount = false;
+
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
 
         return services;
     }
-}
-
-public static class DatabaseProviders
-{
-    public const string SqlServer = "SqlServer";
-    public const string Sqlite = "Sqlite";
 }

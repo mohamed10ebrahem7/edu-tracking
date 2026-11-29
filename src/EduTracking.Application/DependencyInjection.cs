@@ -1,30 +1,23 @@
-using EduTracking.Application.Common;
-using EduTracking.Application.Courses;
-using EduTracking.Application.Dashboard;
-using EduTracking.Application.Events;
-using EduTracking.Application.Students;
-using EduTracking.Domain.Common;
-using EduTracking.Domain.Courses.Events;
-using EduTracking.Domain.Students.Events;
+using EduTracking.Application.Admin;
+using EduTracking.Application.Teaching;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EduTracking.Application;
 
 public static class DependencyInjection
 {
+    /// <summary>Registers the use-case services the controllers call.</summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddSingleton<IClock, SystemClock>();
+        services.AddScoped<AccountAdminService>();
+        services.AddScoped<TeacherAdminService>();
+        services.AddScoped<StudentAdminService>();
+        services.AddScoped<ParentAdminService>();
+        services.AddScoped<AdminUserService>();
 
-        services.AddScoped<IStudentService, StudentService>();
-        services.AddScoped<ICourseService, CourseService>();
-        services.AddScoped<IDashboardService, DashboardService>();
-
-        services.AddScoped<ActivityLogHandlers>();
-        services.AddScoped<IDomainEventHandler<StudentRegistered>>(sp => sp.GetRequiredService<ActivityLogHandlers>());
-        services.AddScoped<IDomainEventHandler<StudentEnrolled>>(sp => sp.GetRequiredService<ActivityLogHandlers>());
-        services.AddScoped<IDomainEventHandler<StudentWithdrawn>>(sp => sp.GetRequiredService<ActivityLogHandlers>());
-        services.AddScoped<IDomainEventHandler<EnrollmentCompleted>>(sp => sp.GetRequiredService<ActivityLogHandlers>());
+        services.AddScoped<ClassGroupService>();
+        services.AddScoped<TeacherScheduleService>();
+        services.AddScoped<TeacherAvailabilityService>();
 
         return services;
     }

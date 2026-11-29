@@ -1,24 +1,25 @@
 # Edu Tracking
 
-An ASP.NET Core MVC application for managing and tracking educational activities:
-register students, create courses, enroll students, record their progress and final grades,
-and see an overview on the dashboard.
+An ASP.NET Core MVC platform for running tutoring classes. Admins manage teacher, student,
+parent and admin accounts; teachers publish their weekly working hours and time off, create
+class groups with a weekly schedule, approve join requests and manage members on a week
+schedule grid. Parent and student panels are in progress.
 
-The code is organised with **Clean Architecture** and **Domain-Driven Design**, with
-**MVC** as the presentation layer. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
+The solution follows **Clean Architecture** with an MVC presentation layer.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Features
 
-- Students: register, edit, deactivate/reactivate, view enrollments and average score
-- Courses: create, edit, archive, capacity limits
-- Enrollments: enroll, record progress, complete with a grade (A–F), withdraw
-- Dashboard with active students, open courses, enrollments and average score
-- ASP.NET Core MVC with Razor views, Entity Framework Core, SQL Server (SQLite for local dev)
+- Sign-in with ASP.NET Core Identity and four roles: Admin, Teacher, Parent, Student
+- Admin panel: dashboard and user management (create, edit, activate/deactivate, reset password)
+- Teacher panel: week schedule grid, class groups (create/edit, join requests, members,
+  closing a single meeting), working hours and time off
+- Times stored in UTC and shown in each user's time zone, safe across daylight-saving changes
 
 ## Prerequisites
 
 - .NET SDK 9.0+
-- SQL Server or LocalDB (optional: SQLite works without any database server)
+- SQL Server (or LocalDB)
 
 ## Getting started
 
@@ -26,33 +27,35 @@ The code is organised with **Clean Architecture** and **Domain-Driven Design**, 
 git clone https://github.com/<your-username>/edu-tracking.git
 cd edu-tracking
 dotnet restore
-dotnet build
-dotnet test
+dotnet tool restore
 ```
 
-### Run with SQL Server / LocalDB (default)
+Set `ConnectionStrings:DefaultConnection` in `src/EduTracking.Web/appsettings.json`
+(or with user secrets), then create the database:
 
-Set `ConnectionStrings:EduTracking` in `src/EduTracking.Web/appsettings.json` if you are not using LocalDB, then:
+```bash
+dotnet ef database update -p src/EduTracking.Infrastructure -s src/EduTracking.Web
+```
+
+To create a first admin on startup, configure the `SeedAdmin` section
+(`UserName`, `Password`, optional `Email` and `FullName`), preferably with user secrets:
+
+```bash
+dotnet user-secrets --project src/EduTracking.Web set "SeedAdmin:UserName" "admin"
+dotnet user-secrets --project src/EduTracking.Web set "SeedAdmin:Password" "<a strong password>"
+```
+
+Run and test:
 
 ```bash
 dotnet run --project src/EduTracking.Web
+dotnet test
 ```
 
-In Development, pending EF Core migrations are applied on startup
-(control this with `Database:InitializeOnStartup`).
-
-### Run with SQLite (no database server needed)
+### Adding a migration
 
 ```bash
-Database__Provider=Sqlite ConnectionStrings__EduTracking="Data Source=edu.db" \
-  dotnet run --project src/EduTracking.Web
-```
-
-### Database migrations (SQL Server)
-
-```bash
-dotnet tool restore
-dotnet ef migrations add <Name> -p src/EduTracking.Infrastructure -o Persistence/Migrations
+dotnet ef migrations add <Name> -p src/EduTracking.Infrastructure -s src/EduTracking.Web -o Persistence/Migrations
 ```
 
 ## Project structure
@@ -60,21 +63,22 @@ dotnet ef migrations add <Name> -p src/EduTracking.Infrastructure -o Persistence
 ```
 EduTracking.sln
 ├── src/
-│   ├── EduTracking.Domain/          # Entities, value objects, aggregates, domain events, repository interfaces
-│   ├── EduTracking.Application/     # Use cases (services), commands, DTOs, Result type, event handlers
-│   ├── EduTracking.Infrastructure/  # EF Core DbContext, mappings, repositories, migrations, event dispatch
-│   └── EduTracking.Web/             # MVC: controllers, view models, Razor views, composition root
+│   ├── EduTracking.Domain/          # Entities, enums, Identity user/role, WallClock
+│   ├── EduTracking.Application/     # Use-case services, page/form models, IApplicationDbContext
+│   │   ├── Accounts/                #   account creation, activation, password reset
+│   │   ├── Admin/                   #   teacher/student/parent/admin management
+│   │   ├── Teaching/                #   class groups, schedule grid, availability
+│   │   └── Common/                  #   DbContext port, shared UI helpers
+│   ├── EduTracking.Infrastructure/  # EF Core DbContext, configurations, migrations, seeding, Identity
+│   └── EduTracking.Web/             # MVC controllers, Razor views, static assets, composition root
 └── tests/
-    ├── EduTracking.Domain.Tests/        # Unit tests for business rules
-    └── EduTracking.IntegrationTests/    # Application + EF Core against in-memory SQLite
+    └── EduTracking.UnitTests/       # Architecture rules, time-zone logic, helpers
 ```
 
 ## Technologies
 
-- ASP.NET Core MVC, C#, Razor
-- Entity Framework Core (SQL Server, SQLite)
-- Bootstrap, jQuery validation
-- xUnit
+ASP.NET Core MVC 9, C#, Razor, ASP.NET Core Identity, Entity Framework Core (SQL Server),
+Bootstrap, xUnit.
 
 ## License
 

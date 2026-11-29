@@ -1,3 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The domain layer has no framework or infrastructure dependencies. -->
+
+  <!--
+    The domain has no ASP.NET Core or EF Core dependency. The one exception is the
+    Identity base types (IdentityUser/IdentityRole) that ApplicationUser and
+    ApplicationRole extend, which come from this small, framework-free package.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="9.0.17" />
+  </ItemGroup>
+
 </Project>
