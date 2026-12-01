@@ -6,6 +6,7 @@
     <Project Path="src/EduTracking.Web/EduTracking.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/EduTracking.IntegrationTests/EduTracking.IntegrationTests.csproj" />
     <Project Path="tests/EduTracking.UnitTests/EduTracking.UnitTests.csproj" />
   </Folder>
 </Solution>

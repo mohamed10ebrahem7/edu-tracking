@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EduTracking.Web\EduTracking.Web.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- SQL Server is not needed to run the tests: they use an in-memory SQLite database. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.17" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.17" />
+  </ItemGroup>
+</Project>

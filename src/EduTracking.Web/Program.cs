@@ -52,3 +52,6 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+// Lets the integration tests host the app with WebApplicationFactory.
+public partial class Program;

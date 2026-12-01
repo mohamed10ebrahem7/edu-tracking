@@ -1,0 +1,120 @@
+using EduTracking.Application.Teaching;
+using EduTracking.Domain;
+using EduTracking.Domain.Identity;
+using EduTracking.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace EduTracking.IntegrationTests;
+
+/// <summary>Builds realistic data through the same services the panels use.</summary>
+public static class Seed
+{
+    public const string Zone = "Africa/Cairo";
+    public const string Password = "Passw0rdPassw0rd";
+
+    public static Task<Guid> UserAsync(TestApp app, string name, string role, Action<ApplicationUser>? configure = null) =>
+        app.Run(async sp =>
+        {
+            var users = sp.GetRequiredService<UserManager<ApplicationUser>>();
+            var roles = sp.GetRequiredService<RoleManager<ApplicationRole>>();
+            if (!await roles.RoleExistsAsync(role))
+            {
+                await roles.CreateAsync(new ApplicationRole(role));
+            }
+
+            var user = new ApplicationUser
+            {
+                UserName = name.ToLowerInvariant().Replace(' ', '.'),
+                FullName = name,
+                TimeZoneId = Zone,
+                CreatedAtUtc = DateTime.UtcNow
+            };
+            configure?.Invoke(user);
+
+            var created = await users.CreateAsync(user, Password);
+            Assert.True(created.Succeeded, string.Join(" ", created.Errors.Select(e => e.Description)));
+            await users.AddToRoleAsync(user, role);
+            return user.Id;
+        });
+
+    public static async Task<Guid> StudentAsync(TestApp app, string name = "Sara Ali", GradeLevel grade = GradeLevel.Grade7,
+        Action<ApplicationUser>? configure = null)
+    {
+        var id = await UserAsync(app, name, AppRoles.Student, configure);
+        await app.Db(async db =>
+        {
+            db.Students.Add(new Student { UserId = id, GradeLevel = grade, School = "Cairo School" });
+            return await db.SaveChangesAsync();
+        });
+        return id;
+    }
+
+    public static Task<int> SubjectAsync(TestApp app, string name = "Mathematics", string code = "MATH") =>
+        app.Db(async db =>
+        {
+            var subject = new Subject { Name = name, Code = code };
+            db.Subjects.Add(subject);
+            await db.SaveChangesAsync();
+            return subject.Id;
+        });
+
+    /// <summary>A teacher of <paramref name="subjectId"/> who works 08:00-20:00 every day.</summary>
+    public static async Task<Guid> TeacherAsync(TestApp app, int subjectId, string name = "Omar Hassan",
+        Action<Teacher>? configure = null)
+    {
+        var id = await UserAsync(app, name, AppRoles.Teacher);
+        await app.Db(async db =>
+        {
+            var teacher = new Teacher { UserId = id, HourlyRate = 100, MinBookingNoticeHours = 0 };
+            configure?.Invoke(teacher);
+            db.Teachers.Add(teacher);
+            db.TeacherSubjects.Add(new TeacherSubject { TeacherId = id, SubjectId = subjectId });
+            foreach (var day in Enum.GetValues<DayOfWeek>())
+            {
+                db.TeacherAvailabilities.Add(new TeacherWeeklyAvailability
+                {
+                    TeacherId = id, DayOfWeek = day, StartTime = new TimeOnly(8, 0), EndTime = new TimeOnly(20, 0)
+                });
+            }
+            return await db.SaveChangesAsync();
+        });
+        return id;
+    }
+
+    /// <summary>
+    /// A weekly class created through the teacher's own service, meeting on
+    /// <paramref name="day"/> at 16:00-17:00 (teacher's time) from <paramref name="start"/> for
+    /// <paramref name="weeks"/> weeks.
+    /// </summary>
+    public static async Task<int> ClassAsync(TestApp app, Guid teacherId, int subjectId, DateOnly start,
+        DayOfWeek day, GradeLevel grade = GradeLevel.Grade7, int maxStudents = 5, int weeks = 4,
+        string? title = null, bool open = true)
+    {
+        var form = new ClassGroupFormViewModel
+        {
+            SubjectId = subjectId,
+            GradeLevel = grade,
+            Kind = ClassKind.Lecture,
+            Title = title,
+            MaxStudents = maxStudents,
+            StartDate = start,
+            EndDate = start.AddDays(7 * weeks - 1),
+            RepeatsWeekly = true,
+            IsOpenForEnrollment = open,
+            Days = ClassGroupFormViewModel.EmptyWeek()
+        };
+        var row = form.Days.Single(d => d.DayOfWeek == day);
+        row.Selected = true;
+        row.StartTime = new TimeOnly(16, 0);
+        row.EndTime = new TimeOnly(17, 0);
+
+        var result = await app.Service<ClassGroupService, GroupResult>(s => s.CreateAsync(teacherId, form));
+        Assert.True(result.Succeeded, result.Error);
+        return result.GroupId;
+    }
+
+    /// <summary>Tomorrow in the seed time zone, so generated meetings are in the future.</summary>
+    public static DateOnly Tomorrow() =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(Zone))).AddDays(1);
+}

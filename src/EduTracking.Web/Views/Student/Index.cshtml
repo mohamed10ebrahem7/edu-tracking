@@ -1,32 +1,36 @@
+@model StudentHomeViewModel
 @{
-    ViewData["Title"] = "Student panel";
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActiveNav"] = "dashboard";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.PanelSubtitle;
 }
 
-<h1 class="h4 mb-4">Student panel</h1>
+<div class="mb-3">
+    <h1 class="h5 fw-bold mb-1">Welcome, @Model.CurrentUserName</h1>
+    <span class="text-secondary small">Your classes, schedule and results will appear here.</span>
+</div>
 
 <div class="row g-3">
     <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h6">My sessions</h2>
-                <p class="text-muted small mb-0">Upcoming and past lessons.</p>
-            </div>
+        <div class="card-soft h-100 p-3">
+            <span class="icon-bubble tone-purple mb-2"><i class="bi bi-calendar-week"></i></span>
+            <h2 class="card-soft-title">My sessions</h2>
+            <p class="text-secondary small mb-0">Upcoming and past lessons.</p>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h6">Find a session</h2>
-                <p class="text-muted small mb-0">Request a seat with any teacher.</p>
-            </div>
+        <div class="card-soft h-100 p-3">
+            <span class="icon-bubble tone-green mb-2"><i class="bi bi-search"></i></span>
+            <h2 class="card-soft-title">Find a class</h2>
+            <p class="text-secondary small mb-0">Ask to join a class for your grade.</p>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h6">Reports &amp; marks</h2>
-                <p class="text-muted small mb-0">Attendance, feedback and exam results.</p>
-            </div>
+        <div class="card-soft h-100 p-3">
+            <span class="icon-bubble tone-blue mb-2"><i class="bi bi-bar-chart"></i></span>
+            <h2 class="card-soft-title">Reports &amp; marks</h2>
+            <p class="text-secondary small mb-0">Attendance, feedback and exam results.</p>
         </div>
     </div>
 </div>

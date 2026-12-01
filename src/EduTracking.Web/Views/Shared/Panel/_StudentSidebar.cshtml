@@ -1,0 +1,41 @@
+@*
+    Navigation for the student portal. Entries with nothing behind them yet are rendered
+    disabled rather than as links into dead ends.
+*@
+@{
+    var active = ViewData["ActiveNav"] as string ?? "dashboard";
+    string IsActive(string key) => active == key ? "active" : "";
+}
+
+<aside class="panel-sidebar">
+    <a class="panel-brand" asp-controller="Student" asp-action="Index">
+        <span class="panel-brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+        <span>
+            <span class="panel-brand-name d-block">EduTrack</span>
+            <span class="panel-brand-sub">Student Portal</span>
+        </span>
+    </a>
+
+    <nav class="panel-nav">
+        <a class="panel-nav-link @IsActive("dashboard")" asp-controller="Student" asp-action="Index">
+            <i class="bi bi-grid-1x2"></i> Dashboard
+        </a>
+
+        <div class="panel-nav-heading">Learning</div>
+
+        <span class="panel-nav-link disabled"><i class="bi bi-search"></i> Find a Class <span class="nav-soon">Soon</span></span>
+        <span class="panel-nav-link disabled"><i class="bi bi-collection"></i> My Classes <span class="nav-soon">Soon</span></span>
+        <span class="panel-nav-link disabled"><i class="bi bi-calendar-week"></i> My Schedule <span class="nav-soon">Soon</span></span>
+        <span class="panel-nav-link disabled"><i class="bi bi-bar-chart"></i> Reports &amp; Marks <span class="nav-soon">Soon</span></span>
+
+        <div class="panel-nav-heading">Account</div>
+
+        <span class="panel-nav-link disabled"><i class="bi bi-person-circle"></i> My Account <span class="nav-soon">Soon</span></span>
+    </nav>
+
+    <div class="panel-sidebar-footer">
+        <button class="panel-nav-link border-0 bg-transparent w-100" type="button" data-toggle-sidebar>
+            <i class="bi bi-chevron-double-left"></i> Collapse
+        </button>
+    </div>
+</aside>
