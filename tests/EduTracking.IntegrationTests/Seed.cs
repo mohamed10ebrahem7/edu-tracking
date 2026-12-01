@@ -194,4 +194,31 @@ public static class Classroom
             });
             return await db.SaveChangesAsync();
         });
+
+    public static Task<int> ExamAsync(TestApp app, Guid teacherId, int subjectId, string title, DateTime? scheduledAtUtc,
+        decimal total = 100, decimal pass = 50, bool published = true, GradeLevel grade = GradeLevel.Grade7) =>
+        app.Db(async db =>
+        {
+            var exam = new Exam
+            {
+                Title = title, SubjectId = subjectId, CreatedByTeacherId = teacherId, GradeLevel = grade,
+                TotalMarks = total, PassMarks = pass, ScheduledAtUtc = scheduledAtUtc, DurationMinutes = 45,
+                IsPublished = published
+            };
+            db.Exams.Add(exam);
+            await db.SaveChangesAsync();
+            return exam.Id;
+        });
+
+    public static Task<int> MarkExamAsync(TestApp app, int examId, Guid studentId, decimal? score, string? grade = null,
+        string? feedback = null) =>
+        app.Db(db =>
+        {
+            db.ExamAttempts.Add(new ExamAttempt
+            {
+                ExamId = examId, StudentId = studentId, Score = score, Grade = grade, TeacherFeedback = feedback,
+                SubmittedAtUtc = DateTime.UtcNow.AddDays(-examId), GradedAtUtc = score is null ? null : DateTime.UtcNow
+            });
+            return db.SaveChangesAsync();
+        });
 }

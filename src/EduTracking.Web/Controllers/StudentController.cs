@@ -15,7 +15,8 @@ namespace EduTracking.Web.Controllers;
 public class StudentController(
     StudentPortalService portal,
     StudentClassService classes,
-    StudentScheduleService schedule) : Controller
+    StudentScheduleService schedule,
+    StudentReportService reports) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -91,6 +92,15 @@ public class StudentController(
     public async Task<IActionResult> History(int page = 1)
     {
         var model = await schedule.GetHistoryAsync(StudentId, page);
+        return model is null ? MissingProfile() : View(model);
+    }
+
+    // ---------- reports and marks ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Reports()
+    {
+        var model = await reports.GetAsync(StudentId);
         return model is null ? MissingProfile() : View(model);
     }
 

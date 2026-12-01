@@ -32,7 +32,9 @@
         <a class="panel-nav-link @IsActive("schedule")" asp-controller="Student" asp-action="Schedule">
             <i class="bi bi-calendar-week"></i> My Schedule
         </a>
-        <span class="panel-nav-link disabled"><i class="bi bi-bar-chart"></i> Reports &amp; Marks <span class="nav-soon">Soon</span></span>
+        <a class="panel-nav-link @IsActive("reports")" asp-controller="Student" asp-action="Reports">
+            <i class="bi bi-bar-chart"></i> Reports &amp; Marks
+        </a>
 
         <div class="panel-nav-heading">Account</div>
 

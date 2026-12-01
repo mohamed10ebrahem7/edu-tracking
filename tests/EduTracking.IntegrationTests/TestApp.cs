@@ -83,8 +83,10 @@ public sealed class TestApp : IAsyncDisposable
 }
 
 /// <summary>
-/// SQLite has no rowversion type, so the concurrency stamps the SQL Server model relies on
-/// become plain columns with an empty default. Everything else is the production model.
+/// Adapts the production model to SQLite where the two differ: SQLite has no rowversion type,
+/// so concurrency stamps become plain columns with an empty default; and it stores decimals as
+/// text, which would make check constraints such as PassMarks &lt;= TotalMarks compare
+/// alphabetically, so decimals are stored as numbers. Everything else is the production model.
 /// </summary>
 public sealed class SqliteTestDbContext(DbContextOptions<ApplicationDbContext> options)
     : ApplicationDbContext(options)
@@ -100,6 +102,14 @@ public sealed class SqliteTestDbContext(DbContextOptions<ApplicationDbContext> o
                 property.IsConcurrencyToken = false;
                 property.ValueGenerated = Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.Never;
                 property.SetDefaultValue(Array.Empty<byte>());
+            }
+
+            foreach (var property in entity.GetProperties().Where(p => p.ClrType == typeof(decimal) || p.ClrType == typeof(decimal?)))
+            {
+                property.SetValueConverter(property.ClrType == typeof(decimal)
+                    ? new Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<decimal, double>(v => (double)v, v => (decimal)v)
+                    : new Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<decimal?, double?>(
+                        v => v.HasValue ? (double)v.Value : null, v => v.HasValue ? (decimal)v.Value : null));
             }
         }
     }
