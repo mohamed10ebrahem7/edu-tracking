@@ -16,12 +16,13 @@ public class StudentController(
     StudentPortalService portal,
     StudentClassService classes,
     StudentScheduleService schedule,
-    StudentReportService reports) : Controller
+    StudentReportService reports,
+    StudentDashboardService dashboard) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var model = await portal.GetHomeAsync(StudentId);
+        var model = await dashboard.GetAsync(StudentId);
         return model is null ? MissingProfile() : View(model);
     }
 

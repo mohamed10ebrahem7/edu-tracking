@@ -19,7 +19,9 @@ Edu Tracking is split into four projects. Dependencies point **inward only**:
 ```
 
 `tests/EduTracking.UnitTests/ArchitectureTests.cs` fails the build's tests if a layer
-starts referencing an outer one.
+starts referencing an outer one. `tests/EduTracking.IntegrationTests` runs the real
+Application services and the whole web app (via `WebApplicationFactory`) over in-memory
+SQLite, with a test-only context that adapts rowversion and decimal columns to SQLite.
 
 ## Domain — `EduTracking.Domain`
 
@@ -52,13 +54,30 @@ The use cases, grouped by feature:
 | --- | --- |
 | `Accounts/` | `AccountAdminService`: create login, activate/deactivate, reset password, transactions |
 | `Admin/` | `TeacherAdminService`, `StudentAdminService`, `ParentAdminService`, `AdminUserService` |
-| `Teaching/` | `ClassGroupService`, `TeacherScheduleService`, `TeacherAvailabilityService` |
+| `Teaching/` | `ClassGroupService`, `TeacherScheduleService`, `TeacherAvailabilityService`; `ClassPlaces` (the one way a place is claimed or released) |
+| `Students/` | `StudentPortalService`, `StudentClassService`, `StudentScheduleService`, `StudentReportService`, `StudentDashboardService` |
+| `Accounts/` (self) | `AccountSelfService`: a user changing their own password |
 
 Each feature folder has a `Models/` folder with the page and form models the services build
 and accept. Services query through **`IApplicationDbContext`** (in `Common/`): a port that lists
 the `DbSet`s, `Database` (for transactions) and `SaveChangesAsync`. The Application layer
 references EF Core's base package for LINQ (`ToListAsync`, `ExecuteUpdateAsync`), but never a
 database provider or the concrete context. `AddApplication()` registers the services.
+
+### How the student portal connects to the other panels
+
+- A student's join request is a `BookingRequest`; it shows on the teacher's class page, and
+  approval, decline and removal stay in `ClassGroupService`. Auto-approval calls the same
+  `ApproveRequestAsync`, and leaving a class releases the place through `ClassPlaces`, so a
+  place is only ever claimed or freed one way.
+- A meeting belongs to a student when it falls inside a period they were a member of the
+  class, or when attendance was recorded for them. Times are converted with `WallClock` into
+  the student's own time zone.
+- Student services take the acting user separately from the student, so a parent portal can
+  reuse them for each child.
+- Admin-issued temporary passwords (`MustChangePassword`) become a cookie claim
+  (`AppClaimsPrincipalFactory`); `RequirePasswordChangeFilter` keeps such users on the
+  change-password page until they choose their own.
 
 ## Infrastructure — `EduTracking.Infrastructure`
 
@@ -70,7 +89,7 @@ database provider or the concrete context. `AddApplication()` registers the serv
 
 ## Web — `EduTracking.Web` (MVC)
 
-- **Controllers:** `Account` (sign in/out), `Admin`, `Teacher`, `Parent`, `Student`, `Home`.
+- **Controllers:** `Account` (sign in/out, change password), `Admin`, `Teacher`, `Parent`, `Student`, `Home`.
   They are protected by role, read the current user id from claims, call one service method,
   and render a view or redirect with a message.
 - **Views:** Razor with a shared panel layout (`_PanelLayout`, sidebars, topbar, stat cards) and `panel.css`.

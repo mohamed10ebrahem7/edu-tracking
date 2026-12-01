@@ -3,7 +3,8 @@
 An ASP.NET Core MVC platform for running tutoring classes. Admins manage teacher, student,
 parent and admin accounts; teachers publish their weekly working hours and time off, create
 class groups with a weekly schedule, approve join requests and manage members on a week
-schedule grid. Parent and student panels are in progress.
+schedule grid; students find classes, ask to join, and follow their schedule and results.
+The parent panel is in progress.
 
 The solution follows **Clean Architecture** with an MVC presentation layer.
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -14,6 +15,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Admin panel: dashboard and user management (create, edit, activate/deactivate, reset password)
 - Teacher panel: week schedule grid, class groups (create/edit, join requests, members,
   closing a single meeting), working hours and time off
+- Student portal: dashboard, find a class and ask to join, my classes and requests (withdraw,
+  leave), weekly schedule and past sessions with feedback, reports and marks, my account
+- First sign-in with an admin-issued temporary password forces a password change (all roles)
 - Times stored in UTC and shown in each user's time zone, safe across daylight-saving changes
 
 ## Prerequisites
@@ -52,6 +56,10 @@ dotnet run --project src/EduTracking.Web
 dotnet test
 ```
 
+The tests need no database server: the integration tests run the real services, Identity
+sign-in, controllers and Razor views against an in-memory SQLite database. Set
+`EDUTRACK_SNAPSHOT_DIR` to a folder to also save the student pages they visit as HTML.
+
 ### Adding a migration
 
 ```bash
@@ -61,18 +69,20 @@ dotnet ef migrations add <Name> -p src/EduTracking.Infrastructure -s src/EduTrac
 ## Project structure
 
 ```
-EduTracking.sln
+EduTracking.slnx
 ├── src/
 │   ├── EduTracking.Domain/          # Entities, enums, Identity user/role, WallClock
 │   ├── EduTracking.Application/     # Use-case services, page/form models, IApplicationDbContext
 │   │   ├── Accounts/                #   account creation, activation, password reset
 │   │   ├── Admin/                   #   teacher/student/parent/admin management
 │   │   ├── Teaching/                #   class groups, schedule grid, availability
+│   │   ├── Students/                #   student portal: classes, schedule, reports, dashboard
 │   │   └── Common/                  #   DbContext port, shared UI helpers
 │   ├── EduTracking.Infrastructure/  # EF Core DbContext, configurations, migrations, seeding, Identity
 │   └── EduTracking.Web/             # MVC controllers, Razor views, static assets, composition root
 └── tests/
-    └── EduTracking.UnitTests/       # Architecture rules, time-zone logic, helpers
+    ├── EduTracking.UnitTests/         # Architecture rules, time-zone logic, helpers
+    └── EduTracking.IntegrationTests/  # Real services and the whole web app over in-memory SQLite
 ```
 
 ## Technologies

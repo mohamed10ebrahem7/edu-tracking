@@ -1,4 +1,4 @@
-@model StudentHomeViewModel
+@model StudentDashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
     ViewData["ActiveNav"] = "dashboard";
@@ -6,31 +6,150 @@
     ViewData["PanelSubtitle"] = Model.PanelSubtitle;
 }
 
-<div class="mb-3">
-    <h1 class="h5 fw-bold mb-1">Welcome, @Model.CurrentUserName</h1>
-    <span class="text-secondary small">Your classes, schedule and results will appear here.</span>
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h5 fw-bold mb-1">Welcome back, @Model.FirstName</h1>
+        <span class="text-secondary small">Here is what is coming up. Times shown in @Model.ZoneName.</span>
+    </div>
+    <a class="btn btn-panel ms-auto" asp-action="Classes"><i class="bi bi-search"></i> Find a class</a>
 </div>
 
-<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card-soft h-100 p-3">
-            <span class="icon-bubble tone-purple mb-2"><i class="bi bi-calendar-week"></i></span>
-            <h2 class="card-soft-title">My sessions</h2>
-            <p class="text-secondary small mb-0">Upcoming and past lessons.</p>
+<partial name="Panel/_StatCards" model="Model.Stats" />
+
+<div class="row g-3 mt-0">
+    <div class="col-xl-7">
+        <div class="card-soft mb-3">
+            <div class="card-soft-header pb-3 d-flex align-items-center">
+                <h2 class="card-soft-title">Coming up</h2>
+                <a class="link-muted small ms-auto" asp-action="Schedule">Full schedule</a>
+            </div>
+
+            @if (Model.Next is null)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">
+                    @if (Model.CurrentClasses == 0)
+                    {
+                        <text>You are not in a class yet. <a asp-action="Classes">Find one</a> and ask to join.</text>
+                    }
+                    else
+                    {
+                        <text>No meetings scheduled ahead.</text>
+                    }
+                </p>
+            }
+            else
+            {
+                <ul class="tidy-list">
+                    @foreach (var m in Model.Upcoming)
+                    {
+                        var isNext = ReferenceEquals(m, Model.Next);
+                        <li>
+                            <div class="text-center" style="min-width: 3.5rem">
+                                <div class="text-secondary small">@m.Date.ToString("ddd")</div>
+                                <div class="fw-bold fs-5 lh-1">@m.Date.Day</div>
+                                <div class="text-secondary small">@m.Date.ToString("MMM")</div>
+                            </div>
+                            <div>
+                                <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-id="@m.GroupId">@m.ClassName</a>
+                                <div class="text-secondary small">@m.TimeLabel · @m.Subject · @m.Teacher</div>
+                            </div>
+                            <span class="ms-auto d-flex align-items-center gap-2">
+                                @if (isNext && !string.IsNullOrWhiteSpace(m.MeetingUrl))
+                                {
+                                    <a class="btn btn-sm btn-panel" href="@m.MeetingUrl" target="_blank" rel="noopener">
+                                        <i class="bi bi-camera-video"></i> Join online
+                                    </a>
+                                }
+                                @if (isNext)
+                                {
+                                    <span class="badge-soft tone-purple">Next</span>
+                                }
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        <div class="card-soft">
+            <div class="card-soft-header pb-3 d-flex align-items-center">
+                <h2 class="card-soft-title">Latest results</h2>
+                <a class="link-muted small ms-auto" asp-action="Reports">All reports</a>
+            </div>
+            @if (Model.RecentResults.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">No marked exams yet.</p>
+            }
+            else
+            {
+                <ul class="tidy-list">
+                    @foreach (var r in Model.RecentResults)
+                    {
+                        <li>
+                            <span class="icon-bubble tone-@(r.Passed ? "green" : "red")"><i class="bi bi-award"></i></span>
+                            <div>
+                                <div class="fw-semibold">@r.Title</div>
+                                <div class="text-secondary small">@r.Subject · @(r.TakenOnLocal?.ToString("MMM d") ?? "")</div>
+                            </div>
+                            <span class="ms-auto fw-semibold">@r.Score.ToString("0.##")/@r.TotalMarks.ToString("0.##")</span>
+                            <span class="badge-soft tone-@(r.Passed ? "green" : "red")">@r.Percent.ToString("0.#")%</span>
+                        </li>
+                    }
+                </ul>
+            }
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card-soft h-100 p-3">
-            <span class="icon-bubble tone-green mb-2"><i class="bi bi-search"></i></span>
-            <h2 class="card-soft-title">Find a class</h2>
-            <p class="text-secondary small mb-0">Ask to join a class for your grade.</p>
+
+    <div class="col-xl-5">
+        <div class="card-soft mb-3">
+            <div class="card-soft-header pb-3 d-flex align-items-center">
+                <h2 class="card-soft-title">Waiting for an answer</h2>
+                <a class="link-muted small ms-auto" asp-action="MyClasses">My classes</a>
+            </div>
+            @if (Model.PendingRequests.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">No open join requests.</p>
+            }
+            else
+            {
+                <ul class="tidy-list">
+                    @foreach (var r in Model.PendingRequests)
+                    {
+                        <li>
+                            <span class="icon-bubble tone-orange"><i class="bi bi-hourglass-split"></i></span>
+                            <div>
+                                <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-id="@r.GroupId">@r.ClassName</a>
+                                <div class="text-secondary small">@r.Teacher · asked @r.RequestedAtUtc.ToString("MMM d")</div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card-soft h-100 p-3">
-            <span class="icon-bubble tone-blue mb-2"><i class="bi bi-bar-chart"></i></span>
-            <h2 class="card-soft-title">Reports &amp; marks</h2>
-            <p class="text-secondary small mb-0">Attendance, feedback and exam results.</p>
+
+        <div class="card-soft">
+            <div class="card-soft-header pb-3">
+                <h2 class="card-soft-title">Upcoming exams</h2>
+            </div>
+            @if (Model.UpcomingExams.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">No exams scheduled for your classes.</p>
+            }
+            else
+            {
+                <ul class="tidy-list">
+                    @foreach (var e in Model.UpcomingExams)
+                    {
+                        <li>
+                            <span class="icon-bubble tone-blue"><i class="bi bi-pencil-square"></i></span>
+                            <div>
+                                <div class="fw-semibold">@e.Title</div>
+                                <div class="text-secondary small">@e.Subject · @e.WhenLocal.ToString("ddd, MMM d · HH:mm")</div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
         </div>
     </div>
 </div>

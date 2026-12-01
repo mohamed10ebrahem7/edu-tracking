@@ -27,8 +27,6 @@ public record StudentProfileHeader(
     }
 }
 
-/// <summary>The placeholder landing page until the dashboard is built.</summary>
-public class StudentHomeViewModel : StudentPageModel;
 
 /// <summary>The student's own details. Admins maintain them, so the page is read-only.</summary>
 public class StudentAccountViewModel : StudentPageModel

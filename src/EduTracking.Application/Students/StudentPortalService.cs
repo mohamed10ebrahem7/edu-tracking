@@ -57,7 +57,4 @@ public class StudentPortalService(IApplicationDbContext db)
 
         return new StudentProfileHeader(studentId, account.FullName, account.GradeLevel, account.TimeZoneId).Apply(model);
     }
-
-    public async Task<StudentHomeViewModel?> GetHomeAsync(Guid studentId) =>
-        await GetHeaderAsync(studentId) is { } header ? header.Apply(new StudentHomeViewModel()) : null;
 }

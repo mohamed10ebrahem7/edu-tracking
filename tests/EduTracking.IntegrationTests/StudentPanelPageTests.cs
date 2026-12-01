@@ -19,7 +19,7 @@ public sealed class StudentPanelPageTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("Student Portal", html);
-        Assert.Contains("Welcome, Sara Ali", html);
+        Assert.Contains("Welcome back, Sara", html);
         Assert.Contains("Grade 8", html);
         await PageSnapshot.SaveAsync(browser, "/Student", "student-home");
     }
