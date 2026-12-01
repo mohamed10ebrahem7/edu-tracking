@@ -23,6 +23,7 @@ public static class DependencyInjection
 
         services.AddScoped<StudentPortalService>();
         services.AddScoped<StudentClassService>();
+        services.AddScoped<StudentScheduleService>();
 
         return services;
     }

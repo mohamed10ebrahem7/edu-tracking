@@ -3,6 +3,7 @@ using EduTracking.Domain;
 using EduTracking.Domain.Identity;
 using EduTracking.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EduTracking.IntegrationTests;
@@ -117,4 +118,80 @@ public static class Seed
     /// <summary>Tomorrow in the seed time zone, so generated meetings are in the future.</summary>
     public static DateOnly Tomorrow() =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(Zone))).AddDays(1);
+}
+
+/// <summary>Helpers for what teachers will record once their screens exist.</summary>
+public static class Classroom
+{
+    /// <summary>Asks to join and has the teacher approve, through the real services.</summary>
+    public static Task JoinAsync(TestApp app, Guid studentId, int groupId) =>
+        app.Run(async sp =>
+        {
+            var students = sp.GetRequiredService<EduTracking.Application.Students.StudentClassService>();
+            var groups = sp.GetRequiredService<ClassGroupService>();
+            var asked = await students.RequestToJoinAsync(studentId, groupId, null, studentId);
+            Assert.True(asked.Succeeded, asked.Error);
+            var db = sp.GetRequiredService<ApplicationDbContext>();
+            var request = db.BookingRequests.Single(r => r.ClassGroupId == groupId && r.StudentId == studentId
+                && r.Status == BookingRequestStatus.Pending);
+            var approved = await groups.ApproveRequestAsync(request.TeacherId, request.Id, request.TeacherId);
+            Assert.True(approved.Succeeded, approved.Error);
+        });
+
+    /// <summary>
+    /// Moves every meeting of a class back by <paramref name="weeks"/> weeks (and its member's
+    /// join dates with it), so tests can have history without waiting for time to pass.
+    /// </summary>
+    public static Task<int> ShiftIntoPastAsync(TestApp app, int groupId, int weeks) =>
+        app.Db(async db =>
+        {
+            var shift = TimeSpan.FromDays(7 * weeks);
+            foreach (var session in db.Sessions.Include(s => s.Slot).Where(s => s.ClassGroupId == groupId).ToList())
+            {
+                session.StartUtc -= shift;
+                session.EndUtc -= shift;
+                session.Slot.StartUtc -= shift;
+                session.Slot.EndUtc -= shift;
+            }
+            foreach (var member in db.ClassGroupMembers.Where(m => m.ClassGroupId == groupId).ToList())
+            {
+                member.JoinedAtUtc -= shift;
+            }
+            return await db.SaveChangesAsync();
+        });
+
+    public static Task<List<long>> SessionIdsAsync(TestApp app, int groupId) =>
+        app.Db(db => db.Sessions.Where(s => s.ClassGroupId == groupId).OrderBy(s => s.StartUtc).Select(s => s.Id).ToListAsync());
+
+    public static Task<int> MarkAsync(TestApp app, long sessionId, Guid studentId, AttendanceStatus attendance,
+        byte? rating = null, string? comment = null) =>
+        app.Db(async db =>
+        {
+            var session = await db.Sessions.SingleAsync(s => s.Id == sessionId);
+            db.SessionParticipants.Add(new SessionParticipant
+            {
+                SessionId = sessionId,
+                StudentId = studentId,
+                BookedByUserId = studentId,
+                BookedAtUtc = session.StartUtc.AddDays(-1),
+                Attendance = attendance,
+                PerformanceRating = rating,
+                TeacherComment = comment,
+                MarkedByUserId = session.TeacherId,
+                MarkedAtUtc = session.EndUtc
+            });
+            session.SeatsTaken++;
+            return await db.SaveChangesAsync();
+        });
+
+    public static Task<int> ReportAsync(TestApp app, long sessionId, string topics, string? homework) =>
+        app.Db(async db =>
+        {
+            var session = await db.Sessions.SingleAsync(s => s.Id == sessionId);
+            db.SessionReports.Add(new SessionReport
+            {
+                SessionId = sessionId, TopicsCovered = topics, Homework = homework, CreatedByUserId = session.TeacherId
+            });
+            return await db.SaveChangesAsync();
+        });
 }

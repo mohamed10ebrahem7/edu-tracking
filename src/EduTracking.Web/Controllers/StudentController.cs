@@ -12,7 +12,10 @@ namespace EduTracking.Web.Controllers;
 /// so one student can never see or change another's classes, requests or marks.
 /// </summary>
 [Authorize(Roles = AppRoles.Student)]
-public class StudentController(StudentPortalService portal, StudentClassService classes) : Controller
+public class StudentController(
+    StudentPortalService portal,
+    StudentClassService classes,
+    StudentScheduleService schedule) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -73,6 +76,22 @@ public class StudentController(StudentPortalService portal, StudentClassService 
     {
         Report(await classes.LeaveClassAsync(StudentId, id, StudentId));
         return RedirectToAction(nameof(MyClasses));
+    }
+
+    // ---------- schedule ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Schedule(DateOnly? week)
+    {
+        var model = await schedule.GetWeekAsync(StudentId, week);
+        return model is null ? MissingProfile() : View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> History(int page = 1)
+    {
+        var model = await schedule.GetHistoryAsync(StudentId, page);
+        return model is null ? MissingProfile() : View(model);
     }
 
     // ---------- account ----------
