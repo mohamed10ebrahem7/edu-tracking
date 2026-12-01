@@ -84,12 +84,12 @@ public static class Seed
 
     /// <summary>
     /// A weekly class created through the teacher's own service, meeting on
-    /// <paramref name="day"/> at 16:00-17:00 (teacher's time) from <paramref name="start"/> for
+    /// <paramref name="day"/> at <paramref name="hour"/>:00 for an hour (teacher's time) from <paramref name="start"/> for
     /// <paramref name="weeks"/> weeks.
     /// </summary>
     public static async Task<int> ClassAsync(TestApp app, Guid teacherId, int subjectId, DateOnly start,
         DayOfWeek day, GradeLevel grade = GradeLevel.Grade7, int maxStudents = 5, int weeks = 4,
-        string? title = null, bool open = true)
+        string? title = null, bool open = true, int hour = 16)
     {
         var form = new ClassGroupFormViewModel
         {
@@ -106,8 +106,8 @@ public static class Seed
         };
         var row = form.Days.Single(d => d.DayOfWeek == day);
         row.Selected = true;
-        row.StartTime = new TimeOnly(16, 0);
-        row.EndTime = new TimeOnly(17, 0);
+        row.StartTime = new TimeOnly(hour, 0);
+        row.EndTime = new TimeOnly(hour + 1, 0);
 
         var result = await app.Service<ClassGroupService, GroupResult>(s => s.CreateAsync(teacherId, form));
         Assert.True(result.Succeeded, result.Error);

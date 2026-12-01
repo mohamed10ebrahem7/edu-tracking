@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using EduTracking.Application.Students;
+using EduTracking.Application.Teaching;
 using EduTracking.Domain.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,13 +12,42 @@ namespace EduTracking.Web.Controllers;
 /// so one student can never see or change another's classes, requests or marks.
 /// </summary>
 [Authorize(Roles = AppRoles.Student)]
-public class StudentController(StudentPortalService portal) : Controller
+public class StudentController(StudentPortalService portal, StudentClassService classes) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
     {
         var model = await portal.GetHomeAsync(StudentId);
         return model is null ? MissingProfile() : View(model);
+    }
+
+    // ---------- finding a class ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Classes(int? subjectId, string? search)
+    {
+        var model = await classes.GetCatalogAsync(StudentId, new ClassCatalogFilter { SubjectId = subjectId, Search = search });
+        return model is null ? MissingProfile() : View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Class(int id)
+    {
+        if (await portal.GetHeaderAsync(StudentId) is null)
+        {
+            return MissingProfile();
+        }
+
+        var model = await classes.GetClassAsync(StudentId, id);
+        return model is null ? NotFound() : View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RequestToJoin(int id, string? message)
+    {
+        Report(await classes.RequestToJoinAsync(StudentId, id, message, StudentId));
+        return RedirectToAction(nameof(Class), new { id });
     }
 
     // ---------- account ----------
@@ -30,6 +60,18 @@ public class StudentController(StudentPortalService portal) : Controller
     }
 
     // ---------- shared ----------
+
+    private void Report(GroupResult result)
+    {
+        if (result.Succeeded)
+        {
+            TempData["Success"] = result.Notice;
+        }
+        else
+        {
+            TempData["Error"] = result.Error;
+        }
+    }
 
     /// <summary>
     /// A student login without a profile (or a deactivated one) has nothing to show; send
