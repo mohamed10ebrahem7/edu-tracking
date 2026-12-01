@@ -50,6 +50,31 @@ public class StudentController(StudentPortalService portal, StudentClassService 
         return RedirectToAction(nameof(Class), new { id });
     }
 
+    // ---------- my classes and requests ----------
+
+    [HttpGet]
+    public async Task<IActionResult> MyClasses()
+    {
+        var model = await classes.GetMyClassesAsync(StudentId);
+        return model is null ? MissingProfile() : View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> WithdrawRequest(long id)
+    {
+        Report(await classes.WithdrawRequestAsync(StudentId, id, StudentId));
+        return RedirectToAction(nameof(MyClasses));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LeaveClass(int id)
+    {
+        Report(await classes.LeaveClassAsync(StudentId, id, StudentId));
+        return RedirectToAction(nameof(MyClasses));
+    }
+
     // ---------- account ----------
 
     [HttpGet]

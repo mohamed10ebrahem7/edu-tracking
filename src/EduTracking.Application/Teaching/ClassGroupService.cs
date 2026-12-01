@@ -398,7 +398,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
             if (member?.Status != MemberStatus.Active)
             {
-                if (!await ClaimPlaceAsync(request.ClassGroupId))
+                if (!await db.ClaimPlaceAsync(request.ClassGroupId))
                 {
                     return GroupResult.Fail("The class filled up before this request could be approved.");
                 }
@@ -479,7 +479,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             member.EndedByUserId = actingUserId;
 
             await db.SaveChangesAsync();
-            await ReleasePlaceAsync(groupId);
+            await db.ReleasePlaceAsync(groupId);
 
             return GroupResult.Ok(groupId, "Student removed from the class.");
         }, r => r.Succeeded);
@@ -884,34 +884,6 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
         group.Title = Clean(form.Title);
         group.MaxStudents = form.MaxStudents;
         group.IsOpenForEnrollment = form.IsOpenForEnrollment;
-    }
-
-    /// <summary>
-    /// The only way a place is taken. Zero rows affected means the class filled up first,
-    /// which is the whole point of doing it conditionally in the database.
-    /// </summary>
-    private async Task<bool> ClaimPlaceAsync(int groupId)
-    {
-        var now = DateTime.UtcNow;
-
-        var affected = await db.ClassGroups
-            .Where(g => g.Id == groupId && g.MembersCount < g.MaxStudents)
-            .ExecuteUpdateAsync(set => set
-                .SetProperty(g => g.MembersCount, g => g.MembersCount + 1)
-                .SetProperty(g => g.UpdatedAtUtc, now));
-
-        return affected == 1;
-    }
-
-    private Task ReleasePlaceAsync(int groupId)
-    {
-        var now = DateTime.UtcNow;
-
-        return db.ClassGroups
-            .Where(g => g.Id == groupId && g.MembersCount > 0)
-            .ExecuteUpdateAsync(set => set
-                .SetProperty(g => g.MembersCount, g => g.MembersCount - 1)
-                .SetProperty(g => g.UpdatedAtUtc, now));
     }
 
     private static DateOnly Min(DateOnly a, DateOnly b) => a < b ? a : b;

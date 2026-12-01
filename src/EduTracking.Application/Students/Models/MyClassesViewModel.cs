@@ -1,0 +1,60 @@
+using EduTracking.Domain;
+
+namespace EduTracking.Application.Students;
+
+/// <summary>"My Classes": the classes the student is in, was in, and has asked to join.</summary>
+public class MyClassesViewModel : StudentPageModel
+{
+    public string ZoneName { get; init; } = "";
+    public IReadOnlyList<MyClassRow> Current { get; init; } = [];
+    public IReadOnlyList<MyClassRow> Past { get; init; } = [];
+    public IReadOnlyList<MyRequestRow> Requests { get; init; } = [];
+
+    public int PendingCount => Requests.Count(r => r.Status == BookingRequestStatus.Pending);
+}
+
+public record MyClassRow(
+    int GroupId,
+    string Name,
+    string Subject,
+    string Teacher,
+    ClassKind Kind,
+    IReadOnlyList<string> WeeklyPattern,
+    DateTime? NextMeetingLocal,
+    int MeetingsLeft,
+    DateOnly EndDate,
+    DateTime JoinedAtUtc,
+    MemberStatus Status,
+    DateTime? EndedAtUtc)
+{
+    /// <summary>Why a past class is past: the student left, was removed, or it finished.</summary>
+    public string PastLabel => Status switch
+    {
+        MemberStatus.Left => "You left",
+        MemberStatus.Removed => "Removed by the teacher",
+        _ => "Finished"
+    };
+}
+
+public record MyRequestRow(
+    long Id,
+    int GroupId,
+    string ClassName,
+    string Teacher,
+    DateTime RequestedAtUtc,
+    string? Message,
+    BookingRequestStatus Status,
+    DateTime? DecidedAtUtc,
+    string? TeacherMessage)
+{
+    public bool CanWithdraw => Status == BookingRequestStatus.Pending;
+
+    public (string Tone, string Label) Badge => Status switch
+    {
+        BookingRequestStatus.Pending => ("orange", "Waiting for the teacher"),
+        BookingRequestStatus.Approved => ("green", "Approved"),
+        BookingRequestStatus.Declined => ("red", "Declined"),
+        BookingRequestStatus.WithdrawnByStudent => ("gray", "Withdrawn"),
+        _ => ("gray", "Expired")
+    };
+}

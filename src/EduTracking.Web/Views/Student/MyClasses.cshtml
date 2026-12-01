@@ -1,0 +1,138 @@
+@model MyClassesViewModel
+@{
+    ViewData["Title"] = "My Classes";
+    ViewData["ActiveNav"] = "myclasses";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.PanelSubtitle;
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h5 fw-bold mb-1">My Classes</h1>
+        <span class="text-secondary small">Times shown in @Model.ZoneName.</span>
+    </div>
+    <a class="btn btn-panel ms-auto" asp-action="Classes"><i class="bi bi-search"></i> Find a class</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-7">
+        <div class="card-soft mb-3">
+            <div class="card-soft-header pb-3">
+                <h2 class="card-soft-title">Current classes (@Model.Current.Count)</h2>
+            </div>
+
+            @if (Model.Current.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">
+                    You are not in a class yet. <a asp-action="Classes">Find one</a> and ask to join.
+                </p>
+            }
+            else
+            {
+                <ul class="tidy-list">
+                    @foreach (var c in Model.Current)
+                    {
+                        <li>
+                            <span class="icon-bubble tone-green"><i class="bi bi-journal-text"></i></span>
+                            <div>
+                                <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-id="@c.GroupId">@c.Name</a>
+                                <div class="text-secondary small">
+                                    @c.Subject · @c.Kind · @c.Teacher
+                                    @if (c.WeeklyPattern.Count > 0)
+                                    {
+                                        <text>· @string.Join(", ", c.WeeklyPattern)</text>
+                                    }
+                                </div>
+                                <div class="text-secondary small">
+                                    @if (c.NextMeetingLocal is { } next)
+                                    {
+                                        <text>Next: @next.ToString("ddd, MMM d · HH:mm") · @c.MeetingsLeft left</text>
+                                    }
+                                    else
+                                    {
+                                        <text>No meetings left</text>
+                                    }
+                                </div>
+                            </div>
+
+                            <form class="ms-auto" asp-action="LeaveClass" asp-route-id="@c.GroupId" method="post"
+                                  onsubmit="return confirm('Leave @c.Name? Your place goes to someone else.');">
+                                <button class="btn btn-sm btn-panel-outline" type="submit">Leave</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        @if (Model.Past.Count > 0)
+        {
+            <div class="card-soft">
+                <div class="card-soft-header pb-3">
+                    <h2 class="card-soft-title">Past classes</h2>
+                </div>
+                <ul class="tidy-list">
+                    @foreach (var c in Model.Past)
+                    {
+                        <li>
+                            <span class="icon-bubble tone-gray"><i class="bi bi-journal"></i></span>
+                            <div>
+                                <div class="fw-semibold">@c.Name</div>
+                                <div class="text-secondary small">@c.Subject · @c.Teacher · joined @c.JoinedAtUtc.ToString("MMM d, yyyy")</div>
+                            </div>
+                            <span class="badge-soft tone-gray ms-auto">@c.PastLabel</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    <div class="col-xl-5">
+        <div class="card-soft">
+            <div class="card-soft-header pb-3">
+                <h2 class="card-soft-title">My requests</h2>
+            </div>
+
+            @if (Model.Requests.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">You have not asked to join a class yet.</p>
+            }
+            else
+            {
+                <ul class="tidy-list">
+                    @foreach (var r in Model.Requests)
+                    {
+                        var (tone, label) = r.Badge;
+                        <li class="align-items-start">
+                            <div>
+                                <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-id="@r.GroupId">@r.ClassName</a>
+                                <div class="text-secondary small">
+                                    @r.Teacher · asked @r.RequestedAtUtc.ToString("MMM d")
+                                    @if (r.DecidedAtUtc is { } decided && r.Status != BookingRequestStatus.Pending)
+                                    {
+                                        <text>· answered @decided.ToString("MMM d")</text>
+                                    }
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(r.TeacherMessage))
+                                {
+                                    <div class="small mt-1"><i class="bi bi-chat-left-text text-secondary"></i> “@r.TeacherMessage”</div>
+                                }
+                            </div>
+
+                            <div class="ms-auto d-flex flex-column align-items-end gap-1">
+                                <span class="badge-soft tone-@tone">@label</span>
+                                @if (r.CanWithdraw)
+                                {
+                                    <form asp-action="WithdrawRequest" asp-route-id="@r.Id" method="post">
+                                        <button class="btn btn-sm btn-link link-muted p-0" type="submit">Withdraw</button>
+                                    </form>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

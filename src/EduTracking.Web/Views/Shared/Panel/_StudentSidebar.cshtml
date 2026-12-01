@@ -26,7 +26,9 @@
         <a class="panel-nav-link @IsActive("classes")" asp-controller="Student" asp-action="Classes">
             <i class="bi bi-search"></i> Find a Class
         </a>
-        <span class="panel-nav-link disabled"><i class="bi bi-collection"></i> My Classes <span class="nav-soon">Soon</span></span>
+        <a class="panel-nav-link @IsActive("myclasses")" asp-controller="Student" asp-action="MyClasses">
+            <i class="bi bi-collection"></i> My Classes
+        </a>
         <span class="panel-nav-link disabled"><i class="bi bi-calendar-week"></i> My Schedule <span class="nav-soon">Soon</span></span>
         <span class="panel-nav-link disabled"><i class="bi bi-bar-chart"></i> Reports &amp; Marks <span class="nav-soon">Soon</span></span>
 

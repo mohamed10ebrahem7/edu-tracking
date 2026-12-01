@@ -71,9 +71,23 @@
                 }
             </p>
 
-            @if (Model.BlockedReason is { } reason)
+            @if (Model.State == JoinState.Member)
             {
-                <div class="alert alert-@(Model.State == JoinState.Member ? "success" : "secondary") small mb-0">@reason</div>
+                <div class="alert alert-success small">You are in this class and in every meeting it has.</div>
+                <form asp-action="LeaveClass" asp-route-id="@Model.Id" method="post"
+                      onsubmit="return confirm('Leave @Model.Name? Your place goes to someone else.');">
+                    <button class="btn btn-panel-outline w-100" type="submit">Leave class</button>
+                </form>
+            }
+            else if (Model.BlockedReason is { } reason)
+            {
+                <div class="alert alert-secondary small mb-0">
+                    @reason
+                    @if (Model.State == JoinState.Pending)
+                    {
+                        <a asp-action="MyClasses">See my requests</a>
+                    }
+                </div>
             }
             else
             {

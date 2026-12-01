@@ -10,7 +10,11 @@ namespace EduTracking.Application.Students;
 /// teacher's side (approve, decline, remove) stays in <see cref="ClassGroupService"/>, and
 /// auto-approval goes through that same code so places are only ever claimed one way.
 /// </summary>
-public class StudentClassService(IApplicationDbContext db, StudentPortalService portal, ClassGroupService groups)
+public class StudentClassService(
+    IApplicationDbContext db,
+    StudentPortalService portal,
+    ClassGroupService groups,
+    AccountAdminService accounts)
 {
     public const int MaxMessageLength = 1000;
 
@@ -197,6 +201,131 @@ public class StudentClassService(IApplicationDbContext db, StudentPortalService 
             ? GroupResult.Ok(groupId, "You have joined the class.")
             : GroupResult.Ok(groupId, "Request sent. The class filled up just now, so the teacher will decide.");
     }
+
+    // ---------- my classes and requests ----------
+
+    public async Task<MyClassesViewModel?> GetMyClassesAsync(Guid studentId)
+    {
+        if (await portal.GetHeaderAsync(studentId) is not { } student)
+        {
+            return null;
+        }
+
+        var clock = new WallClock(student.TimeZoneId);
+        var now = DateTime.UtcNow;
+        var today = clock.Today();
+
+        var memberships = await db.ClassGroupMembers
+            .AsNoTracking()
+            .Where(m => m.StudentId == studentId)
+            .Select(m => new
+            {
+                m.ClassGroupId,
+                m.ClassGroup.Title,
+                Subject = m.ClassGroup.Subject.Name,
+                Teacher = m.ClassGroup.Teacher.User.FullName,
+                m.ClassGroup.Kind,
+                m.ClassGroup.EndDate,
+                m.JoinedAtUtc,
+                m.Status,
+                m.EndedAtUtc,
+                Meetings = m.ClassGroup.Sessions
+                    .Where(s => s.StartUtc > now && s.Status == SessionStatus.Scheduled)
+                    .OrderBy(s => s.StartUtc)
+                    .Select(s => new { s.StartUtc, s.EndUtc })
+                    .ToList()
+            })
+            .ToListAsync();
+
+        var rows = memberships
+            .Select(m => new MyClassRow(
+                m.ClassGroupId,
+                string.IsNullOrWhiteSpace(m.Title) ? m.Subject : m.Title,
+                m.Subject,
+                m.Teacher,
+                m.Kind,
+                WeeklyPattern(clock, m.Meetings.Select(x => (x.StartUtc, x.EndUtc))),
+                m.Meetings.Count > 0 ? Local(clock, m.Meetings[0].StartUtc) : null,
+                m.Meetings.Count,
+                m.EndDate,
+                m.JoinedAtUtc,
+                m.Status,
+                m.EndedAtUtc))
+            .ToList();
+
+        bool IsCurrent(MyClassRow r) => r.Status == MemberStatus.Active && (r.EndDate >= today || r.MeetingsLeft > 0);
+
+        var requests = await db.BookingRequests
+            .AsNoTracking()
+            .Where(r => r.StudentId == studentId)
+            .OrderByDescending(r => r.RequestedAtUtc)
+            .Select(r => new MyRequestRow(
+                r.Id,
+                r.ClassGroupId,
+                r.ClassGroup.Title ?? r.ClassGroup.Subject.Name,
+                r.Teacher.User.FullName,
+                r.RequestedAtUtc,
+                r.StudentMessage,
+                r.Status,
+                r.DecidedAtUtc,
+                r.DeclineMessageToStudent))
+            .ToListAsync();
+
+        return student.Apply(new MyClassesViewModel
+        {
+            ZoneName = clock.ZoneName,
+            Current = [.. rows.Where(IsCurrent).OrderBy(r => r.NextMeetingLocal ?? DateTime.MaxValue)],
+            Past = [.. rows.Where(r => !IsCurrent(r)).OrderByDescending(r => r.EndedAtUtc ?? r.EndDate.ToDateTime(TimeOnly.MinValue))],
+            Requests = requests
+        });
+    }
+
+    /// <summary>Takes back a request the teacher has not answered yet.</summary>
+    public async Task<GroupResult> WithdrawRequestAsync(Guid studentId, long requestId, Guid actingUserId)
+    {
+        var request = await db.BookingRequests.FirstOrDefaultAsync(r => r.Id == requestId && r.StudentId == studentId);
+        if (request is null)
+        {
+            return GroupResult.Fail("That request no longer exists.");
+        }
+
+        if (request.Status != BookingRequestStatus.Pending)
+        {
+            return GroupResult.Fail("The teacher has already answered that request.");
+        }
+
+        request.Status = BookingRequestStatus.WithdrawnByStudent;
+        request.DecidedByUserId = actingUserId;
+        request.DecidedAtUtc = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+
+        return GroupResult.Ok(request.ClassGroupId, "Request withdrawn.");
+    }
+
+    /// <summary>
+    /// Leaves a class and gives the place back. The membership row is kept (as Left) so the
+    /// attendance already recorded against past meetings still makes sense.
+    /// </summary>
+    public Task<GroupResult> LeaveClassAsync(Guid studentId, int groupId, Guid actingUserId) =>
+        accounts.InTransactionAsync(async () =>
+        {
+            var member = await db.ClassGroupMembers
+                .FirstOrDefaultAsync(m => m.ClassGroupId == groupId && m.StudentId == studentId);
+
+            if (member is null || member.Status != MemberStatus.Active)
+            {
+                return GroupResult.Fail("You are not in that class.");
+            }
+
+            member.Status = MemberStatus.Left;
+            member.EndedAtUtc = DateTime.UtcNow;
+            member.EndedByUserId = actingUserId;
+
+            await db.SaveChangesAsync();
+            await db.ReleasePlaceAsync(groupId);
+
+            return GroupResult.Ok(groupId, "You have left the class.");
+        }, r => r.Succeeded);
 
     // ---------- rules ----------
 
