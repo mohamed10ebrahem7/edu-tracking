@@ -1,0 +1,24 @@
+using EduTracking.Application.Admin;
+using EduTracking.Application.Teaching;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace EduTracking.Application;
+
+public static class DependencyInjection
+{
+    /// <summary>Registers the use-case services the controllers call.</summary>
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        services.AddScoped<AccountAdminService>();
+        services.AddScoped<TeacherAdminService>();
+        services.AddScoped<StudentAdminService>();
+        services.AddScoped<ParentAdminService>();
+        services.AddScoped<AdminUserService>();
+
+        services.AddScoped<ClassGroupService>();
+        services.AddScoped<TeacherScheduleService>();
+        services.AddScoped<TeacherAvailabilityService>();
+
+        return services;
+    }
+}

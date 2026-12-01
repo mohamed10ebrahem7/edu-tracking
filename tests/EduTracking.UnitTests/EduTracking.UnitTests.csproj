@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EduTracking.Web\EduTracking.Web.csproj" />
+  </ItemGroup>
+</Project>

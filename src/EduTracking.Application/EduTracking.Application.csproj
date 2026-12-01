@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\EduTracking.Domain\EduTracking.Domain.csproj" />
+  </ItemGroup>
+
+  <!--
+    Use cases query through IApplicationDbContext with LINQ, so they need EF Core's
+    abstractions (not a database provider), plus UserManager for account changes.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.17" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="9.0.17" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="EduTracking.Application.Common" />
+    <Using Include="EduTracking.Application.Accounts" />
+  </ItemGroup>
+
+</Project>

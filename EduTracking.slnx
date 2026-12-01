@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EduTracking.Application/EduTracking.Application.csproj" />
+    <Project Path="src/EduTracking.Domain/EduTracking.Domain.csproj" />
+    <Project Path="src/EduTracking.Infrastructure/EduTracking.Infrastructure.csproj" />
+    <Project Path="src/EduTracking.Web/EduTracking.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EduTracking.UnitTests/EduTracking.UnitTests.csproj" />
+  </Folder>
+</Solution>

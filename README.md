@@ -1,78 +1,84 @@
 # Edu Tracking
 
-An ASP.NET Core MVC application for managing and tracking educational activities.
+An ASP.NET Core MVC platform for running tutoring classes. Admins manage teacher, student,
+parent and admin accounts; teachers publish their weekly working hours and time off, create
+class groups with a weekly schedule, approve join requests and manage members on a week
+schedule grid. Parent and student panels are in progress.
+
+The solution follows **Clean Architecture** with an MVC presentation layer.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Features
 
-- ASP.NET Core MVC
-- Entity Framework Core
-- SQL Server
-- Razor Views
+- Sign-in with ASP.NET Core Identity and four roles: Admin, Teacher, Parent, Student
+- Admin panel: dashboard and user management (create, edit, activate/deactivate, reset password)
+- Teacher panel: week schedule grid, class groups (create/edit, join requests, members,
+  closing a single meeting), working hours and time off
+- Times stored in UTC and shown in each user's time zone, safe across daylight-saving changes
 
 ## Prerequisites
 
-- .NET SDK 8.0+
-- Visual Studio 2022 or Visual Studio Code
-- SQL Server (if applicable)
+- .NET SDK 9.0+
+- SQL Server (or LocalDB)
 
-## Getting Started
-
-### Clone the repository
+## Getting started
 
 ```bash
 git clone https://github.com/<your-username>/edu-tracking.git
-```
-
-### Navigate to the project
-
-```bash
 cd edu-tracking
-```
-
-### Restore packages
-
-```bash
 dotnet restore
+dotnet tool restore
 ```
 
-### Build
+Set `ConnectionStrings:DefaultConnection` in `src/EduTracking.Web/appsettings.json`
+(or with user secrets), then create the database:
 
 ```bash
-dotnet build
+dotnet ef database update -p src/EduTracking.Infrastructure -s src/EduTracking.Web
 ```
 
-### Run
+To create a first admin on startup, configure the `SeedAdmin` section
+(`UserName`, `Password`, optional `Email` and `FullName`), preferably with user secrets:
 
 ```bash
-dotnet run --project edu-tracking/edu-tracking.csproj
+dotnet user-secrets --project src/EduTracking.Web set "SeedAdmin:UserName" "admin"
+dotnet user-secrets --project src/EduTracking.Web set "SeedAdmin:Password" "<a strong password>"
 ```
 
-The application will be available at:
+Run and test:
+
+```bash
+dotnet run --project src/EduTracking.Web
+dotnet test
+```
+
+### Adding a migration
+
+```bash
+dotnet ef migrations add <Name> -p src/EduTracking.Infrastructure -s src/EduTracking.Web -o Persistence/Migrations
+```
+
+## Project structure
 
 ```
-https://localhost:7115
-```
-
-## Project Structure
-
-```
-edu-tracking/
-│
-├── edu-tracking.sln
-├── Controllers/
-├── Models/
-├── Views/
-├── wwwroot/
-└── Program.cs
+EduTracking.sln
+├── src/
+│   ├── EduTracking.Domain/          # Entities, enums, Identity user/role, WallClock
+│   ├── EduTracking.Application/     # Use-case services, page/form models, IApplicationDbContext
+│   │   ├── Accounts/                #   account creation, activation, password reset
+│   │   ├── Admin/                   #   teacher/student/parent/admin management
+│   │   ├── Teaching/                #   class groups, schedule grid, availability
+│   │   └── Common/                  #   DbContext port, shared UI helpers
+│   ├── EduTracking.Infrastructure/  # EF Core DbContext, configurations, migrations, seeding, Identity
+│   └── EduTracking.Web/             # MVC controllers, Razor views, static assets, composition root
+└── tests/
+    └── EduTracking.UnitTests/       # Architecture rules, time-zone logic, helpers
 ```
 
 ## Technologies
 
-- ASP.NET Core
-- C#
-- Razor
-- Bootstrap
-- jQuery
+ASP.NET Core MVC 9, C#, Razor, ASP.NET Core Identity, Entity Framework Core (SQL Server),
+Bootstrap, xUnit.
 
 ## License
 

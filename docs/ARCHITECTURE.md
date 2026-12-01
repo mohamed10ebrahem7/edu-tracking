@@ -1,0 +1,86 @@
+# Architecture
+
+Edu Tracking is split into four projects. Dependencies point **inward only**:
+
+```
+          ┌────────────────────────────┐
+          │  Web (MVC, composition)    │────────────┐
+          └─────────────┬──────────────┘            │ registers
+                        │ calls use cases           │
+          ┌─────────────▼──────────────┐   ┌────────▼─────────────────┐
+          │        Application         │◄──│      Infrastructure      │
+          │ services, page/form models │   │ EF Core, Identity stores,│
+          │ IApplicationDbContext      │   │ migrations, seeding      │
+          └─────────────┬──────────────┘   └────────┬─────────────────┘
+          ┌─────────────▼──────────────┐            │
+          │           Domain           │◄───────────┘
+          │ entities, enums, WallClock │
+          └────────────────────────────┘
+```
+
+`tests/EduTracking.UnitTests/ArchitectureTests.cs` fails the build's tests if a layer
+starts referencing an outer one.
+
+## Domain — `EduTracking.Domain`
+
+The business model, with no ASP.NET Core or EF Core reference.
+
+- **People:** `ApplicationUser` (login, name, time zone, active flag) with one profile:
+  `Teacher`, `Student` or `Parent`. Profiles share the user's id. `ParentStudent` links parents
+  and children. Roles are listed in `AppRoles`.
+- **Catalogue:** `Subject`, `TeacherSubject`.
+- **Teacher availability:** `TeacherWeeklyAvailability` (working hours), `TeacherTimeOff`,
+  `TeacherSlot` (a dated block on the schedule).
+- **Classes:** `ClassGroup` (subject, grade, kind, capacity, date range) with its
+  `ClassGroupSchedule` (weekday rows) and `ClassGroupMember`s; each dated meeting is a
+  `Session` with `SessionParticipant`s and an optional `SessionReport`.
+  `BookingRequest` is a student's request to join a group.
+- **Exams:** `Exam`, `ExamAttempt`.
+- **`WallClock`:** converts between a user's local wall-clock time and UTC, date by date,
+  so schedules stay correct across daylight-saving changes.
+
+**Compromise:** `ApplicationUser`/`ApplicationRole` extend the Identity base classes, so the
+Domain references `Microsoft.Extensions.Identity.Stores`. That package contains only plain
+classes (no ASP.NET Core, no EF Core). Removing it would mean a separate user table and
+mapping, which isn't worth it for this app.
+
+## Application — `EduTracking.Application`
+
+The use cases, grouped by feature:
+
+| Folder | Services |
+| --- | --- |
+| `Accounts/` | `AccountAdminService`: create login, activate/deactivate, reset password, transactions |
+| `Admin/` | `TeacherAdminService`, `StudentAdminService`, `ParentAdminService`, `AdminUserService` |
+| `Teaching/` | `ClassGroupService`, `TeacherScheduleService`, `TeacherAvailabilityService` |
+
+Each feature folder has a `Models/` folder with the page and form models the services build
+and accept. Services query through **`IApplicationDbContext`** (in `Common/`): a port that lists
+the `DbSet`s, `Database` (for transactions) and `SaveChangesAsync`. The Application layer
+references EF Core's base package for LINQ (`ToListAsync`, `ExecuteUpdateAsync`), but never a
+database provider or the concrete context. `AddApplication()` registers the services.
+
+## Infrastructure — `EduTracking.Infrastructure`
+
+- `Persistence/ApplicationDbContext`: the `IdentityDbContext` that implements
+  `IApplicationDbContext` and stamps `IAuditable` timestamps.
+- `Persistence/Configurations`: Fluent API mappings; `Persistence/Migrations`: SQL Server migrations.
+- `Persistence/DbInitializer`: seeds roles, the first admin (from `SeedAdmin` config) and subjects.
+- `AddInfrastructure()` registers SQL Server, the context and ASP.NET Core Identity.
+
+## Web — `EduTracking.Web` (MVC)
+
+- **Controllers:** `Account` (sign in/out), `Admin`, `Teacher`, `Parent`, `Student`, `Home`.
+  They are protected by role, read the current user id from claims, call one service method,
+  and render a view or redirect with a message.
+- **Views:** Razor with a shared panel layout (`_PanelLayout`, sidebars, topbar, stat cards) and `panel.css`.
+- `Infrastructure/RolePanel` sends a signed-in user to their role's panel.
+- `Program.cs` is the composition root: `AddApplication()`, `AddInfrastructure()`, cookie settings, pipeline.
+
+## Adding a feature
+
+1. Add or change entities in Domain; map them in `Infrastructure/Persistence/Configurations`.
+2. Add a migration (see README).
+3. Add the use case to a service (and any page/form model) in the matching Application folder;
+   expose new `DbSet`s on `IApplicationDbContext` if needed.
+4. Add the controller action and view in Web.
