@@ -1,0 +1,77 @@
+@model StudentAccountViewModel
+@{
+    ViewData["Title"] = "My Account";
+    ViewData["ActiveNav"] = "account";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.PanelSubtitle;
+
+    string OrDash(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h5 fw-bold mb-1">My Account</h1>
+        <span class="text-secondary small">Your details are kept by the school. Ask an administrator if anything is wrong.</span>
+    </div>
+    <a class="btn btn-panel ms-auto" asp-controller="Account" asp-action="ChangePassword">
+        <i class="bi bi-key"></i> Change password
+    </a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card-soft p-3">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="avatar-initials tone-purple">@Ui.Initials(Model.FullName)</span>
+                <div>
+                    <div class="fw-semibold">@Model.FullName</div>
+                    <div class="text-secondary small">@Model.UserName</div>
+                </div>
+            </div>
+
+            <dl class="row small mb-0">
+                <dt class="col-sm-4 text-secondary fw-normal">Grade</dt>
+                <dd class="col-sm-8"><span class="badge-soft tone-blue">@Ui.GradeLabel(Model.GradeLevel)</span></dd>
+
+                <dt class="col-sm-4 text-secondary fw-normal">School</dt>
+                <dd class="col-sm-8">@OrDash(Model.School)</dd>
+
+                <dt class="col-sm-4 text-secondary fw-normal">Date of birth</dt>
+                <dd class="col-sm-8">@(Model.DateOfBirth?.ToString("MMM d, yyyy") ?? "—")</dd>
+
+                <dt class="col-sm-4 text-secondary fw-normal">Email</dt>
+                <dd class="col-sm-8">@OrDash(Model.Email)</dd>
+
+                <dt class="col-sm-4 text-secondary fw-normal">Phone</dt>
+                <dd class="col-sm-8">@OrDash(Model.Phone)</dd>
+
+                <dt class="col-sm-4 text-secondary fw-normal">Time zone</dt>
+                <dd class="col-sm-8">@Model.TimeZone <span class="text-secondary">(class times are shown in this zone)</span></dd>
+
+                <dt class="col-sm-4 text-secondary fw-normal">Member since</dt>
+                <dd class="col-sm-8 mb-0">@Model.MemberSinceUtc.ToString("MMM d, yyyy")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card-soft p-3">
+            <h2 class="card-soft-title mb-2">Parents &amp; guardians</h2>
+            @if (Model.Guardians.Count == 0)
+            {
+                <p class="text-secondary small mb-0">No parent account is linked to you yet.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled small mb-0">
+                    @foreach (var guardian in Model.Guardians)
+                    {
+                        <li class="d-flex align-items-center gap-2 py-1">
+                            <span class="avatar-initials tone-orange">@Ui.Initials(guardian)</span> @guardian
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

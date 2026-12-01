@@ -30,7 +30,9 @@
 
         <div class="panel-nav-heading">Account</div>
 
-        <span class="panel-nav-link disabled"><i class="bi bi-person-circle"></i> My Account <span class="nav-soon">Soon</span></span>
+        <a class="panel-nav-link @IsActive("account")" asp-controller="Student" asp-action="Account">
+            <i class="bi bi-person-circle"></i> My Account
+        </a>
     </nav>
 
     <div class="panel-sidebar-footer">

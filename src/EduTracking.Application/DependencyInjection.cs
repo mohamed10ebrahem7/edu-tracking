@@ -11,6 +11,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<AccountAdminService>();
+        services.AddScoped<AccountSelfService>();
         services.AddScoped<TeacherAdminService>();
         services.AddScoped<StudentAdminService>();
         services.AddScoped<ParentAdminService>();

@@ -16,6 +16,48 @@ public class StudentPortalService(IApplicationDbContext db)
             .Select(s => new StudentProfileHeader(s.UserId, s.User.FullName, s.GradeLevel, s.User.TimeZoneId))
             .FirstOrDefaultAsync();
 
+    public async Task<StudentAccountViewModel?> GetAccountAsync(Guid studentId)
+    {
+        var account = await db.Students
+            .AsNoTracking()
+            .Where(s => s.UserId == studentId && s.User.IsActive)
+            .Select(s => new
+            {
+                s.User.FullName,
+                s.User.UserName,
+                s.User.Email,
+                s.User.PhoneNumber,
+                s.GradeLevel,
+                s.School,
+                s.DateOfBirth,
+                s.User.TimeZoneId,
+                s.User.CreatedAtUtc,
+                Guardians = s.Parents.OrderBy(p => p.Parent.User.FullName).Select(p => p.Parent.User.FullName).ToList()
+            })
+            .FirstOrDefaultAsync();
+
+        if (account is null)
+        {
+            return null;
+        }
+
+        var model = new StudentAccountViewModel
+        {
+            FullName = account.FullName,
+            UserName = account.UserName ?? "",
+            Email = account.Email,
+            Phone = account.PhoneNumber,
+            GradeLevel = account.GradeLevel,
+            School = account.School,
+            DateOfBirth = account.DateOfBirth,
+            TimeZone = new Domain.Common.WallClock(account.TimeZoneId).ZoneName,
+            MemberSinceUtc = account.CreatedAtUtc,
+            Guardians = account.Guardians
+        };
+
+        return new StudentProfileHeader(studentId, account.FullName, account.GradeLevel, account.TimeZoneId).Apply(model);
+    }
+
     public async Task<StudentHomeViewModel?> GetHomeAsync(Guid studentId) =>
         await GetHeaderAsync(studentId) is { } header ? header.Apply(new StudentHomeViewModel()) : null;
 }

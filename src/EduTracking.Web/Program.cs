@@ -1,6 +1,7 @@
 using EduTracking.Application;
 using EduTracking.Infrastructure;
 using EduTracking.Infrastructure.Persistence;
+using EduTracking.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +18,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add<RequirePasswordChangeFilter>());
 
 var app = builder.Build();
 

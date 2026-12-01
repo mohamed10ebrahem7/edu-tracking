@@ -20,6 +20,15 @@ public class StudentController(StudentPortalService portal) : Controller
         return model is null ? MissingProfile() : View(model);
     }
 
+    // ---------- account ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Account()
+    {
+        var model = await portal.GetAccountAsync(StudentId);
+        return model is null ? MissingProfile() : View(model);
+    }
+
     // ---------- shared ----------
 
     /// <summary>

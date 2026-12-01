@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using EduTracking.Application.Accounts;
 using EduTracking.Domain.Identity;
 using EduTracking.Domain.Common;
 using EduTracking.Application.Common;
@@ -11,7 +13,8 @@ namespace EduTracking.Web.Controllers;
 
 public class AccountController(
     SignInManager<ApplicationUser> signInManager,
-    UserManager<ApplicationUser> userManager) : Controller
+    UserManager<ApplicationUser> userManager,
+    AccountSelfService self) : Controller
 {
     [HttpGet]
     [AllowAnonymous]
@@ -60,6 +63,11 @@ public class AccountController(
             return View(model);
         }
 
+        if (user.MustChangePassword)
+        {
+            return RedirectToAction(nameof(ChangePassword));
+        }
+
         if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
         {
             return Redirect(model.ReturnUrl);
@@ -67,6 +75,40 @@ public class AccountController(
 
         var roles = await userManager.GetRolesAsync(user);
         return RedirectToAction("Index", RolePanel.ControllerFor(roles));
+    }
+
+    [HttpGet]
+    [Authorize]
+    public IActionResult ChangePassword() =>
+        View(new ChangePasswordViewModel { IsRequired = User.HasClaim(c => c.Type == AccountClaims.MustChangePassword) });
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+    {
+        model.IsRequired = User.HasClaim(c => c.Type == AccountClaims.MustChangePassword);
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var userId = Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
+        var result = await self.ChangePasswordAsync(userId, model.CurrentPassword, model.NewPassword);
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            return View(model);
+        }
+
+        // Re-issues the cookie so the "must change password" claim disappears straight away.
+        if (await userManager.FindByIdAsync(userId.ToString()) is { } user)
+        {
+            await signInManager.RefreshSignInAsync(user);
+        }
+
+        TempData["Success"] = "Your password has been changed.";
+        return RedirectToAction("Index", RolePanel.ControllerFor(User));
     }
 
     [HttpPost]

@@ -29,3 +29,18 @@ public record StudentProfileHeader(
 
 /// <summary>The placeholder landing page until the dashboard is built.</summary>
 public class StudentHomeViewModel : StudentPageModel;
+
+/// <summary>The student's own details. Admins maintain them, so the page is read-only.</summary>
+public class StudentAccountViewModel : StudentPageModel
+{
+    public string FullName { get; init; } = "";
+    public string UserName { get; init; } = "";
+    public string? Email { get; init; }
+    public string? Phone { get; init; }
+    public Domain.GradeLevel GradeLevel { get; init; }
+    public string? School { get; init; }
+    public DateOnly? DateOfBirth { get; init; }
+    public string TimeZone { get; init; } = "";
+    public DateTime MemberSinceUtc { get; init; }
+    public IReadOnlyList<string> Guardians { get; init; } = [];
+}
