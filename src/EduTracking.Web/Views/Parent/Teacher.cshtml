@@ -1,0 +1,28 @@
+@model ParentTeacherSlotsViewModel
+@{
+    var t = Model.Slots.Teacher;
+    ViewData["Title"] = t.Name;
+    ViewData["ActiveNav"] = "teachers";
+    ViewData["ChildId"] = Model.Child?.StudentId;
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.PanelSubtitle;
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div>
+        <div class="crumbs mb-1"><a asp-action="Teachers" asp-route-child="@Model.Child?.StudentId">Book a Teacher</a> / @t.Name</div>
+        <h1 class="h5 fw-bold mb-1">@t.Name</h1>
+        <span class="text-secondary small">@string.Join(", ", t.Subjects)</span>
+    </div>
+    <div class="ms-auto text-end">
+        <div class="fs-5 fw-bold">@t.HourlyRate.ToString("0.##")</div>
+        <div class="text-secondary small">per child per hour</div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(t.Bio))
+{
+    <div class="card-soft p-3 mb-3"><p class="small mb-0" style="white-space: pre-line">@t.Bio</p></div>
+}
+
+<partial name="Booking/_FreeSlots" model='(Model.Slots, "Teacher", Model.Child?.StudentId, Model.Children.Count > 0)' />

@@ -284,11 +284,12 @@ public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleServ
         await db.SaveChangesAsync();
 
         var total = slot.PricePerStudent * (studentIds.Count + invited.Count);
+        var whereToLook = studentIds.Contains(command.ActingUserId) ? "under My Classes" : "on each child's Classes page";
         var invitedNote = invited.Count == 0 ? "" : $" Your {(invited.Count == 1 ? "friend has" : "friends have")} been invited and join once they accept.";
         if (!teacher.AutoApproveBookings)
         {
             return new BookingResult(true, null, group.Id,
-                "Booked. The teacher confirms it soon; you will see the answer under My Classes." + invitedNote, total);
+                $"Booked. The teacher confirms it soon; you will see the answer {whereToLook}." + invitedNote, total);
         }
 
         foreach (var request in requests)
@@ -297,6 +298,34 @@ public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleServ
         }
 
         return new BookingResult(true, null, group.Id, "Booked and confirmed. It is on the schedule." + invitedNote, total);
+    }
+
+    /// <summary>
+    /// A parent books one session for some of their own children: each child takes a place
+    /// and the parent pays the per-student price for each. Children need not accept, and only
+    /// children linked to this parent can be booked.
+    /// </summary>
+    public async Task<BookingResult> BookForChildrenAsync(Guid parentId, Guid teacherId, DateTime startUtc, int subjectId,
+        IReadOnlyList<Guid> childIds, string? message)
+    {
+        var chosen = childIds.Distinct().ToList();
+        if (chosen.Count == 0)
+        {
+            return BookingResult.Fail("Choose at least one child.");
+        }
+
+        var linked = await db.Parents
+            .Where(p => p.UserId == parentId && p.User.IsActive)
+            .SelectMany(p => p.Children)
+            .Where(c => c.Student.User.IsActive)
+            .Select(c => c.StudentId)
+            .ToListAsync();
+        if (chosen.Any(id => !linked.Contains(id)))
+        {
+            return BookingResult.Fail("You can only book for your own children.");
+        }
+
+        return await BookAsync(new BookingCommand(teacherId, startUtc, subjectId, chosen, parentId, message));
     }
 
     // ---------- invitations ----------

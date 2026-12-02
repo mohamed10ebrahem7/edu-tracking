@@ -135,3 +135,28 @@ public class LinkChildViewModel : ParentPageModel
     public string? Relationship { get; init; }
     public string? Error { get; init; }
 }
+
+/// <summary>Teachers who take private sessions, for a parent to book for their children.</summary>
+public class ParentTeachersViewModel : ParentPageModel
+{
+    public int? SubjectId { get; init; }
+    public IReadOnlyList<Booking.SubjectOption> Subjects { get; init; } = [];
+    public IReadOnlyList<Booking.BookableTeacher> Teachers { get; init; } = [];
+    public string ZoneName { get; init; } = "";
+}
+
+/// <summary>One teacher's free slots, seen by a parent.</summary>
+public class ParentTeacherSlotsViewModel : ParentPageModel
+{
+    public Booking.TeacherSlotsView Slots { get; init; } = new();
+}
+
+/// <summary>A parent booking a private session for one or more of their children.</summary>
+public class ParentBookingViewModel : ParentPageModel
+{
+    public Booking.BookingFormView Booking { get; init; } = new();
+    public int? SubjectId { get; init; }
+    public string? Message { get; init; }
+    public string? Error { get; init; }
+    public IReadOnlyList<Guid> SelectedChildIds { get; init; } = [];
+}

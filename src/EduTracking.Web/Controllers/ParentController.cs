@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using EduTracking.Application.Accounts;
+using EduTracking.Application.Booking;
+using EduTracking.Domain.Common;
 using EduTracking.Web.Infrastructure;
 
 namespace EduTracking.Web.Controllers;
@@ -16,7 +18,8 @@ namespace EduTracking.Web.Controllers;
 /// opens for a child an admin linked to them; any other child id is a 404.
 /// </summary>
 [Authorize(Roles = AppRoles.Parent)]
-public class ParentController(ParentPortalService portal, RegistrationService registration, ParentLinkService links) : Controller
+public class ParentController(ParentPortalService portal, RegistrationService registration, ParentLinkService links,
+    PrivateBookingService booking) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -83,6 +86,100 @@ public class ParentController(ParentPortalService portal, RegistrationService re
             Report(await portal.LeaveClassAsync(header, c, id));
             return RedirectToAction(nameof(Classes), new { child });
         });
+
+    // ---------- private sessions for the children ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Teachers(Guid? child, int? subjectId)
+    {
+        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        var clock = new WallClock(header.TimeZoneId);
+        return View(header.Apply(new ParentTeachersViewModel
+        {
+            SubjectId = subjectId,
+            Subjects = await booking.SubjectsAsync(),
+            Teachers = await booking.ListTeachersAsync(clock, subjectId),
+            ZoneName = clock.ZoneName
+        }, header.Resolve(child)));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Teacher(Guid id, Guid? child, DateOnly? week)
+    {
+        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        var slots = await booking.GetSlotsAsync(id, new WallClock(header.TimeZoneId), week);
+        return slots is null
+            ? NotFound()
+            : View(header.Apply(new ParentTeacherSlotsViewModel { Slots = slots }, header.Resolve(child)));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Book(Guid teacher, string? start, Guid? child)
+    {
+        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        if (header.Children.Count == 0)
+        {
+            return View("NoChildren", header.Apply(new ParentHomeViewModel()));
+        }
+
+        var selected = header.Resolve(child) is { } c ? new List<Guid> { c.StudentId } : [];
+        return await BookingPageAsync(header, teacher, start, null, null, null, selected);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Book(Guid teacher, string? start, int subjectId, string? message, List<Guid>? children)
+    {
+        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        if (SlotKey.Parse(start) is not { } startUtc)
+        {
+            return NotFound();
+        }
+
+        var chosen = children ?? [];
+        var result = await booking.BookForChildrenAsync(ParentId, teacher, startUtc, subjectId, chosen, message);
+        if (!result.Succeeded)
+        {
+            return await BookingPageAsync(header, teacher, start, subjectId, message, result.Error, chosen);
+        }
+
+        TempData["Success"] = result.Notice;
+        return RedirectToAction(nameof(Classes), new { child = chosen[0] });
+    }
+
+    private async Task<IActionResult> BookingPageAsync(ParentHeader header, Guid teacher, string? start,
+        int? subjectId, string? message, string? error, IReadOnlyList<Guid> selected)
+    {
+        var clock = new WallClock(header.TimeZoneId);
+        var form = SlotKey.Parse(start) is { } startUtc ? await booking.GetBookingFormAsync(teacher, startUtc, clock) : null;
+        var child = selected.Count > 0 ? header.Resolve(selected[0]) : null;
+        if (form is null)
+        {
+            TempData["Error"] = error ?? "That time is no longer free. Pick another one.";
+            return RedirectToAction(nameof(Teacher), new { id = teacher, child = child?.StudentId });
+        }
+
+        return View("Book", header.Apply(new ParentBookingViewModel
+        {
+            Booking = form, SubjectId = subjectId, Message = message, Error = error, SelectedChildIds = selected
+        }, child));
+    }
 
     // ---------- adding a child ----------
 
