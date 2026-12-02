@@ -1,4 +1,5 @@
 using EduTracking.Application.Admin;
+using EduTracking.Application.Parents;
 using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +31,8 @@ public static class DependencyInjection
         services.AddScoped<StudentScheduleService>();
         services.AddScoped<StudentReportService>();
         services.AddScoped<StudentDashboardService>();
+
+        services.AddScoped<ParentPortalService>();
 
         return services;
     }

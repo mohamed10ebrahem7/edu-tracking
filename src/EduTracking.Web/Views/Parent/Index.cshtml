@@ -1,32 +1,62 @@
+@model ParentHomeViewModel
 @{
-    ViewData["Title"] = "Parent panel";
+    ViewData["Title"] = "My Children";
+    ViewData["ActiveNav"] = "home";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.PanelSubtitle;
 }
 
-<h1 class="h4 mb-4">Parent panel</h1>
-
-<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h6">My children</h2>
-                <p class="text-muted small mb-0">Sessions booked and upcoming.</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h6">Attendance &amp; reports</h2>
-                <p class="text-muted small mb-0">What was covered in each session.</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h6">Exam marks</h2>
-                <p class="text-muted small mb-0">Results per subject.</p>
-            </div>
-        </div>
-    </div>
+<div class="mb-3">
+    <h1 class="h5 fw-bold mb-1">My Children</h1>
+    <span class="text-secondary small">Follow each child's classes, schedule and results.</span>
 </div>
+
+@if (Model.Cards.Count == 0)
+{
+    <partial name="_NoChildren" />
+}
+else
+{
+    <div class="row g-3 row-cols-1 row-cols-lg-2">
+        @foreach (var card in Model.Cards)
+        {
+            var c = card.Child;
+            <div class="col">
+                <div class="card-soft h-100 p-3 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="avatar-initials tone-purple">@Ui.Initials(c.FullName)</span>
+                        <div>
+                            <div class="fw-semibold">@c.FullName</div>
+                            <div class="text-secondary small">
+                                @c.GradeLabel
+                                @if (!string.IsNullOrWhiteSpace(card.School))
+                                {
+                                    <text>· @card.School</text>
+                                }
+                                · linked as @c.Relationship.ToLowerInvariant()
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-4 mb-3">
+                        <div><div class="stat-label">Classes</div><div class="fw-bold fs-5">@card.CurrentClasses</div></div>
+                        <div><div class="stat-label">Waiting to join</div><div class="fw-bold fs-5">@card.PendingRequests</div></div>
+                    </div>
+
+                    <div class="small mt-auto">
+                        @if (card.NextMeeting is { } next)
+                        {
+                            <span class="text-secondary">Next class:</span>
+                            <span class="fw-semibold">@next.ClassName</span>
+                            <span class="text-secondary">· @next.Date.ToString("ddd, MMM d") · @next.TimeLabel</span>
+                        }
+                        else
+                        {
+                            <span class="text-secondary">No classes coming up.</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -51,6 +51,25 @@ public static class Seed
         return id;
     }
 
+    /// <summary>A parent linked to <paramref name="children"/>, as an admin would link them.</summary>
+    public static async Task<Guid> ParentAsync(TestApp app, string name, params Guid[] children)
+    {
+        var id = await UserAsync(app, name, AppRoles.Parent);
+        await app.Db(db =>
+        {
+            db.Parents.Add(new Parent { UserId = id });
+            foreach (var child in children)
+            {
+                db.ParentStudents.Add(new ParentStudent
+                {
+                    ParentId = id, StudentId = child, Relationship = "Mother", IsPrimaryContact = child == children[0]
+                });
+            }
+            return db.SaveChangesAsync();
+        });
+        return id;
+    }
+
     public static Task<int> SubjectAsync(TestApp app, string name = "Mathematics", string code = "MATH") =>
         app.Db(async db =>
         {

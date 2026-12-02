@@ -1,0 +1,43 @@
+@*
+    Navigation for the parent portal. Child pages carry the selected child in the query
+    string, so the links keep it when moving between sections.
+*@
+@{
+    var active = ViewData["ActiveNav"] as string ?? "home";
+    var child = ViewData["ChildId"] as Guid?;
+    string IsActive(string key) => active == key ? "active" : "";
+}
+
+<aside class="panel-sidebar">
+    <a class="panel-brand" asp-controller="Parent" asp-action="Index">
+        <span class="panel-brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+        <span>
+            <span class="panel-brand-name d-block">EduTrack</span>
+            <span class="panel-brand-sub">Parent Portal</span>
+        </span>
+    </a>
+
+    <nav class="panel-nav">
+        <a class="panel-nav-link @IsActive("home")" asp-controller="Parent" asp-action="Index">
+            <i class="bi bi-house"></i> My Children
+        </a>
+
+        <div class="panel-nav-heading">Your child</div>
+
+        <span class="panel-nav-link disabled"><i class="bi bi-calendar-week"></i> Schedule <span class="nav-soon">Soon</span></span>
+        <span class="panel-nav-link disabled"><i class="bi bi-collection"></i> Classes <span class="nav-soon">Soon</span></span>
+        <span class="panel-nav-link disabled"><i class="bi bi-bar-chart"></i> Reports &amp; Marks <span class="nav-soon">Soon</span></span>
+
+        <div class="panel-nav-heading">Account</div>
+
+        <a class="panel-nav-link @IsActive("account")" asp-controller="Parent" asp-action="Account">
+            <i class="bi bi-person-circle"></i> My Account
+        </a>
+    </nav>
+
+    <div class="panel-sidebar-footer">
+        <button class="panel-nav-link border-0 bg-transparent w-100" type="button" data-toggle-sidebar>
+            <i class="bi bi-chevron-double-left"></i> Collapse
+        </button>
+    </div>
+</aside>

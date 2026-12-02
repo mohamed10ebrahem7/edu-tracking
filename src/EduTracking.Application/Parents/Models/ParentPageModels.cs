@@ -1,0 +1,70 @@
+using EduTracking.Domain;
+
+namespace EduTracking.Application.Parents;
+
+/// <summary>A child linked to the signed-in parent by an admin.</summary>
+public record ChildSummary(Guid StudentId, string FullName, GradeLevel Grade, string Relationship, string? TimeZoneId)
+{
+    public string FirstName => FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? FullName;
+    public string GradeLabel => Ui.GradeLabel(Grade);
+}
+
+/// <summary>The signed-in parent and the children they may see.</summary>
+public record ParentHeader(Guid ParentId, string FullName, string? TimeZoneId, IReadOnlyList<ChildSummary> Children)
+{
+    public string Subtitle => Children.Count switch
+    {
+        0 => "Parent",
+        1 => $"Parent of {Children[0].FirstName}",
+        2 => $"Parent of {Children[0].FirstName} and {Children[1].FirstName}",
+        _ => $"Parent of {Children.Count} children"
+    };
+
+    /// <summary>The requested child if linked; with no request, the first child. Null otherwise.</summary>
+    public ChildSummary? Resolve(Guid? childId) =>
+        childId is { } id ? Children.FirstOrDefault(c => c.StudentId == id) : Children.FirstOrDefault();
+
+    public T Apply<T>(T page, ChildSummary? child = null) where T : ParentPageModel
+    {
+        page.CurrentUserName = FullName;
+        page.PanelSubtitle = Subtitle;
+        page.Children = Children;
+        page.Child = child;
+        return page;
+    }
+}
+
+/// <summary>What every parent page needs: the topbar, and the child switcher on child pages.</summary>
+public abstract class ParentPageModel
+{
+    public string CurrentUserName { get; set; } = "Parent";
+    public string? PanelSubtitle { get; set; }
+    public IReadOnlyList<ChildSummary> Children { get; set; } = [];
+
+    /// <summary>The child the page is about; null on family-wide pages.</summary>
+    public ChildSummary? Child { get; set; }
+}
+
+/// <summary>"My Children": one card per linked child.</summary>
+public class ParentHomeViewModel : ParentPageModel
+{
+    public IReadOnlyList<ChildCard> Cards { get; init; } = [];
+}
+
+public record ChildCard(
+    ChildSummary Child,
+    string? School,
+    int CurrentClasses,
+    int PendingRequests,
+    Students.StudentMeeting? NextMeeting);
+
+public class ParentAccountViewModel : ParentPageModel
+{
+    public string UserName { get; init; } = "";
+    public string? Email { get; init; }
+    public string? Phone { get; init; }
+    public string TimeZone { get; init; } = "";
+    public IReadOnlyList<LinkedChild> LinkedChildren { get; init; } = [];
+}
+
+public record LinkedChild(string Name, string GradeLabel, string Relationship, bool IsPrimaryContact);

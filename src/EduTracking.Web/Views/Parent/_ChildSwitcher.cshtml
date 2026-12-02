@@ -1,0 +1,34 @@
+@model ParentPageModel
+@*
+    Shown on child pages: the child the page is about, and a way to switch to a sibling on
+    the same page.
+*@
+@if (Model.Child is { } child)
+{
+    <div class="d-flex align-items-center gap-2">
+        <span class="avatar-initials tone-purple">@Ui.Initials(child.FullName)</span>
+        @if (Model.Children.Count > 1)
+        {
+            <div class="dropdown">
+                <button class="btn btn-panel-outline dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    @child.FullName <span class="text-secondary small">· @child.GradeLabel</span>
+                </button>
+                <ul class="dropdown-menu">
+                    @foreach (var c in Model.Children)
+                    {
+                        <li>
+                            <a class="dropdown-item @(c.StudentId == child.StudentId ? "active" : "")"
+                               asp-action="@ViewContext.RouteData.Values["action"]" asp-route-child="@c.StudentId">
+                                @c.FullName <span class="small">· @c.GradeLabel</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+        else
+        {
+            <span class="fw-semibold">@child.FullName <span class="text-secondary small">· @child.GradeLabel</span></span>
+        }
+    </div>
+}
