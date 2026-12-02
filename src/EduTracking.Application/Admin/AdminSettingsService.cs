@@ -32,21 +32,21 @@ public class AdminSettingsService(IApplicationDbContext db, AdminActivityService
     private static readonly Dictionary<string, (string Tone, string ListAction, string[] CanDo)> RoleInfo = new()
     {
         [AppRoles.Admin] = ("blue", "Admins", [
-            "Create, edit, deactivate and reset the password of every account",
-            "Link parents to children",
-            "See every class, meeting, exam and report (read-only)"]),
+            N("Create, edit, deactivate and reset the password of every account"),
+            N("Link parents to children"),
+            N("See every class, meeting, exam and report (read-only)")]),
         [AppRoles.Teacher] = ("green", "Teachers", [
-            "Set working hours and time off, create and run classes",
-            "Approve or decline join requests, remove students",
-            "Take attendance, rate students, write session reports",
-            "Set exams, mark them and release results"]),
+            N("Set working hours and time off, create and run classes"),
+            N("Approve or decline join requests, remove students"),
+            N("Take attendance, rate students, write session reports"),
+            N("Set exams, mark them and release results")]),
         [AppRoles.Student] = ("purple", "Students", [
-            "Find classes for their grade and ask to join",
-            "See their schedule, past sessions, feedback and released marks"]),
+            N("Find classes for their grade and ask to join"),
+            N("See their schedule, past sessions, feedback and released marks")]),
         [AppRoles.Parent] = ("orange", "Parents", [
-            "Follow each linked child's schedule, classes and released marks",
-            "Ask to join classes for a child, withdraw requests, leave classes",
-            "Teacher feedback marked as not for parents stays hidden"])
+            N("Follow each linked child's schedule, classes and released marks"),
+            N("Ask to join classes for a child, withdraw requests, leave classes"),
+            N("Teacher feedback marked as not for parents stays hidden")])
     };
 
     public async Task<AdminRolesViewModel> GetRolesAsync(string currentUserName)

@@ -29,7 +29,7 @@ public class ParentRow
     /// <summary>Normally one value; a parent could in principle differ per child.</summary>
     public string Relationships => Children.Count == 0
         ? "—"
-        : string.Join(", ", Children.Select(c => c.Relationship).Distinct());
+        : Ui.Join(Children.Select(c => c.Relationship).Distinct().Select(Ui.RelationshipLabel));
 }
 
 public record ChildLink(string Name, string Relationship, bool IsPrimaryContact);

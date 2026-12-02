@@ -12,16 +12,16 @@
 
 <section class="card-soft h-100">
     <div class="card-soft-header pb-3">
-        <h2 class="card-soft-title">Recent Users</h2>
+        <h2 class="card-soft-title">@T("Recent Users")</h2>
 
         <div class="d-flex align-items-center gap-3">
             <div class="filter-tabs">
                 @foreach (var (role, label) in tabs)
                 {
-                    <a class="@(Model.RecentUsersRole == role ? "active" : "")" asp-action="Index" asp-route-role="@role">@label</a>
+                    <a class="@(Model.RecentUsersRole == role ? "active" : "")" asp-action="Index" asp-route-role="@role">@T(label)</a>
                 }
             </div>
-            <a class="link-muted text-nowrap" asp-action="@listAction">View all</a>
+            <a class="link-muted text-nowrap" asp-action="@listAction">@T("View all")</a>
         </div>
     </div>
 
@@ -29,18 +29,18 @@
         <table class="panel-table">
             <thead>
                 <tr>
-                    <th>User</th>
-                    <th>Role</th>
-                    <th>Email</th>
-                    <th>Status</th>
-                    <th>Joined</th>
+                    <th>@T("User")</th>
+                    <th>@T("Role")</th>
+                    <th>@T("Email")</th>
+                    <th>@T("Status")</th>
+                    <th>@T("Joined")</th>
                     <th class="text-end"></th>
                 </tr>
             </thead>
             <tbody>
                 @if (Model.RecentUsers.Count == 0)
                 {
-                    <tr><td colspan="6" class="text-center text-secondary py-4">No accounts yet.</td></tr>
+                    <tr><td colspan="6" class="text-center text-secondary py-4">@T("No accounts yet.")</td></tr>
                 }
                 @foreach (var user in Model.RecentUsers)
                 {
@@ -52,12 +52,12 @@
                                 <span class="fw-semibold">@user.Name</span>
                             </div>
                         </td>
-                        <td><span class="badge-soft tone-@tone">@user.Role</span></td>
+                        <td><span class="badge-soft tone-@tone">@Ui.RoleLabel(user.Role)</span></td>
                         <td class="text-secondary">@(string.IsNullOrWhiteSpace(user.Email) ? "—" : user.Email)</td>
-                        <td><span class="badge-soft tone-@Ui.StatusTone(user.Status)">@user.Status</span></td>
+                        <td><span class="badge-soft tone-@Ui.StatusTone(user.Status)">@T(user.Status)</span></td>
                         <td class="text-secondary">@user.JoinedDate</td>
                         <td class="text-end">
-                            <a class="btn btn-sm btn-panel-outline" asp-action="@user.EditAction" asp-route-id="@user.Id">Edit</a>
+                            <a class="btn btn-sm btn-panel-outline" asp-action="@user.EditAction" asp-route-id="@user.Id">@T("Edit")</a>
                         </td>
                     </tr>
                 }

@@ -1,19 +1,19 @@
 @model TeacherFormViewModel
 @{
     var isEdit = Model.IsEdit;
-    ViewData["Title"] = isEdit ? "Edit teacher" : "Add teacher";
+    ViewData["Title"] = isEdit ? T("Edit teacher") : T("Add teacher");
     ViewData["ActiveNav"] = "teachers";
 }
 
 <div class="mb-3">
     <div class="crumbs mb-1">
-        <a asp-action="Index">Dashboard</a> / <a asp-action="Teachers">Teachers</a> / @(isEdit ? "Edit" : "New")
+        <a asp-action="Index">@T("Dashboard")</a> / <a asp-action="Teachers">@T("Teachers")</a> / @(isEdit ? T("Edit") : T("New"))
     </div>
-    <h1 class="h5 fw-bold mb-0">@(isEdit ? $"Edit {Model.FullName}" : "Add New Teacher")</h1>
+    <h1 class="h5 fw-bold mb-0">@(isEdit ? T("Edit {0}", Model.FullName) : T("Add New Teacher"))</h1>
     <span class="text-secondary small">
         @(isEdit
-            ? "Update the account, subjects and booking rules."
-            : "Creates the login, assigns the Teacher role and saves the profile.")
+            ? T("Update the account, subjects and booking rules.")
+            : T("Creates the login, assigns the Teacher role and saves the profile."))
     </span>
 </div>
 
@@ -24,7 +24,7 @@
     <div class="row g-3">
         <div class="col-md-6">
             <label asp-for="FullName" class="form-label small fw-semibold"></label>
-            <input asp-for="FullName" class="form-control" placeholder="Sarah Johnson" />
+            <input asp-for="FullName" class="form-control" placeholder="@T("Sarah Johnson")" />
             <span asp-validation-for="FullName" class="text-danger small"></span>
         </div>
 
@@ -35,18 +35,18 @@
                 @* The login name is fixed so a teacher's sign-in never changes underneath them. *@
                 <input class="form-control" value="@Model.UserName" disabled />
                 <input type="hidden" asp-for="UserName" />
-                <span class="text-secondary small">The username cannot be changed.</span>
+                <span class="text-secondary small">@T("The username cannot be changed.")</span>
             }
             else
             {
-                <input asp-for="UserName" class="form-control" placeholder="sarah.johnson" />
+                <input asp-for="UserName" class="form-control ltr-text" dir="ltr" placeholder="sarah.johnson" />
                 <span asp-validation-for="UserName" class="text-danger small"></span>
             }
         </div>
 
         <div class="col-md-6">
             <label asp-for="Email" class="form-label small fw-semibold"></label>
-            <input asp-for="Email" class="form-control" placeholder="sarah.j@email.com" />
+            <input asp-for="Email" class="form-control ltr-text" dir="ltr" placeholder="sarah.j@email.com" />
             <span asp-validation-for="Email" class="text-danger small"></span>
         </div>
 
@@ -57,7 +57,7 @@
         </div>
 
         <div class="col-12">
-            <label class="form-label small fw-semibold">Subjects</label>
+            <label class="form-label small fw-semibold">@T("Subjects")</label>
             <div class="d-flex flex-wrap gap-3">
                 @foreach (var subject in Model.AvailableSubjects)
                 {
@@ -98,10 +98,10 @@
         {
             <div class="col-md-6">
                 <label asp-for="TemporaryPassword" class="form-label small fw-semibold"></label>
-                <input asp-for="TemporaryPassword" class="form-control" placeholder="Leave blank to generate one" />
+                <input asp-for="TemporaryPassword" class="form-control" placeholder="@T("Leave blank to generate one")" />
                 <span asp-validation-for="TemporaryPassword" class="text-danger small"></span>
                 <span class="text-secondary small d-block">
-                    The teacher is asked to change it after signing in.
+                    @T("The teacher is asked to change it after signing in.")
                 </span>
             </div>
         }
@@ -109,7 +109,7 @@
         <div class="col-12">
             <label asp-for="Bio" class="form-label small fw-semibold"></label>
             <textarea asp-for="Bio" class="form-control" rows="2"
-                      placeholder="Short introduction shown to parents"></textarea>
+                      placeholder="@T("Short introduction shown to parents")"></textarea>
             <span asp-validation-for="Bio" class="text-danger small"></span>
         </div>
 
@@ -129,8 +129,8 @@
     </div>
 
     <div class="d-flex justify-content-end gap-2 mt-4">
-        <a class="btn btn-panel-outline" asp-action="Teachers">Cancel</a>
-        <button class="btn btn-panel" type="submit">@(isEdit ? "Save changes" : "Create teacher")</button>
+        <a class="btn btn-panel-outline" asp-action="Teachers">@T("Cancel")</a>
+        <button class="btn btn-panel" type="submit">@(isEdit ? T("Save changes") : T("Create teacher"))</button>
     </div>
 </form>
 

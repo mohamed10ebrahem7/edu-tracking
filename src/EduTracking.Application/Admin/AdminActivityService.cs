@@ -50,7 +50,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .ToListAsync();
 
             entries.AddRange(users.Select(u => new ActivityEntry(u.CreatedAtUtc, ActivityKind.Accounts,
-                $"New {(u.Role ?? "user").ToLowerInvariant()} account: {u.FullName}{(u.IsSelfRegistered ? " (signed up)" : "")}", "bi-person-plus", Ui.RoleTone(u.Role ?? ""),
+                (u.IsSelfRegistered ? T("New {0} account: {1} (signed up)", Ui.RoleLabel(u.Role ?? "").ToLower(System.Globalization.CultureInfo.CurrentCulture), u.FullName) : T("New {0} account: {1}", Ui.RoleLabel(u.Role ?? "").ToLower(System.Globalization.CultureInfo.CurrentCulture), u.FullName)), "bi-person-plus", Ui.RoleTone(u.Role ?? ""),
                 EditLink(u.Role, u.Id))));
         }
 
@@ -71,7 +71,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .ToListAsync();
 
             entries.AddRange(asked.Select(r => new ActivityEntry(r.RequestedAtUtc, ActivityKind.Requests,
-                $"{r.Student} asked to join {r.Class}{(r.ByParent ? " (sent by a parent)" : "")}", "bi-hourglass-split", "orange",
+                (r.ByParent ? T("{0} asked to join {1} (sent by a parent)", r.Student, r.Class) : T("{0} asked to join {1}", r.Student, r.Class)), "bi-hourglass-split", "orange",
                 ClassLink(r.ClassGroupId))));
 
             var answered = await db.BookingRequests
@@ -93,10 +93,10 @@ public class AdminActivityService(IApplicationDbContext db)
             entries.AddRange(answered.Select(r => new ActivityEntry(r.At, ActivityKind.Requests,
                 r.Status switch
                 {
-                    BookingRequestStatus.Approved => $"{r.Teacher} let {r.Student} into {r.Class}",
-                    BookingRequestStatus.Declined => $"{r.Teacher} declined {r.Student} for {r.Class}",
-                    BookingRequestStatus.WithdrawnByStudent => $"{r.Student}'s request for {r.Class} was withdrawn",
-                    _ => $"{r.Student}'s request for {r.Class} expired"
+                    BookingRequestStatus.Approved => T("{0} let {1} into {2}", r.Teacher, r.Student, r.Class),
+                    BookingRequestStatus.Declined => T("{0} declined {1} for {2}", r.Teacher, r.Student, r.Class),
+                    BookingRequestStatus.WithdrawnByStudent => T("{0}'s request for {1} was withdrawn", r.Student, r.Class),
+                    _ => T("{0}'s request for {1} expired", r.Student, r.Class)
                 },
                 r.Status == BookingRequestStatus.Approved ? "bi-check2-circle" : "bi-x-circle",
                 r.Status == BookingRequestStatus.Approved ? "green" : "gray",
@@ -113,7 +113,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .ToListAsync();
 
             entries.AddRange(classes.Select(g => new ActivityEntry(g.CreatedAtUtc, ActivityKind.Classes,
-                $"{g.Teacher} created the class {g.Name} ({Ui.GradeLabel(g.GradeLevel)})", "bi-collection", "purple",
+                T("{0} created the class {1} ({2})", g.Teacher, g.Name, Ui.GradeLabel(g.GradeLevel)), "bi-collection", "purple",
                 ClassLink(g.Id))));
         }
 
@@ -128,7 +128,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .ToListAsync();
 
             entries.AddRange(cancelled.Select(s => new ActivityEntry(s.At, ActivityKind.Meetings,
-                $"{s.Teacher} cancelled {s.Name} on {s.StartUtc:MMM d}", "bi-calendar-x", "red", ClassLink(s.ClassGroupId))));
+                T("{0} cancelled {1} on {2:MMM d}", s.Teacher, s.Name, s.StartUtc), "bi-calendar-x", "red", ClassLink(s.ClassGroupId))));
 
             var marked = await db.SessionParticipants
                 .AsNoTracking()
@@ -144,7 +144,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .ToListAsync();
 
             entries.AddRange(marked.Select(m => new ActivityEntry(m.At, ActivityKind.Meetings,
-                $"{m.Teacher} took attendance for {m.Name} on {m.StartUtc:MMM d} ({m.Count} student{(m.Count == 1 ? "" : "s")})",
+                T("{0} took attendance for {1} on {2:MMM d} ({3})", m.Teacher, m.Name, m.StartUtc, m.Count == 1 ? T("1 student") : T("{0} students", m.Count)),
                 "bi-clipboard-check", "green", ClassLink(m.ClassGroupId))));
         }
 
@@ -158,7 +158,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .ToListAsync();
 
             entries.AddRange(created.Select(e => new ActivityEntry(e.CreatedAtUtc, ActivityKind.Exams,
-                $"{e.Teacher} {(e.IsPublished ? "set" : "drafted")} the exam “{e.Title}”", "bi-file-earmark-text", "blue",
+                (e.IsPublished ? T("{0} set the exam “{1}”", e.Teacher, e.Title) : T("{0} drafted the exam “{1}”", e.Teacher, e.Title)), "bi-file-earmark-text", "blue",
                 ExamLink(e.Id))));
 
             var released = await db.Exams
@@ -170,7 +170,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .ToListAsync();
 
             entries.AddRange(released.Select(e => new ActivityEntry(e.At, ActivityKind.Exams,
-                $"{e.Teacher} released the results of “{e.Title}”", "bi-award", "indigo", ExamLink(e.Id))));
+                T("{0} released the results of “{1}”", e.Teacher, e.Title), "bi-award", "indigo", ExamLink(e.Id))));
         }
 
         return [.. entries.OrderByDescending(e => e.AtUtc).Skip(skip).Take(take)];
@@ -179,10 +179,10 @@ public class AdminActivityService(IApplicationDbContext db)
     public static string TimeAgo(DateTime utc, DateTime nowUtc)
     {
         var span = nowUtc - utc;
-        return span.TotalMinutes < 1 ? "just now"
-            : span.TotalMinutes < 60 ? $"{(int)span.TotalMinutes} min ago"
-            : span.TotalHours < 24 ? $"{(int)span.TotalHours} hour{((int)span.TotalHours == 1 ? "" : "s")} ago"
-            : span.TotalDays < 30 ? $"{(int)span.TotalDays} day{((int)span.TotalDays == 1 ? "" : "s")} ago"
+        return span.TotalMinutes < 1 ? T("just now")
+            : span.TotalMinutes < 60 ? T("{0} min ago", (int)span.TotalMinutes)
+            : span.TotalHours < 24 ? ((int)span.TotalHours == 1 ? T("1 hour ago") : T("{0} hours ago", (int)span.TotalHours))
+            : span.TotalDays < 30 ? ((int)span.TotalDays == 1 ? T("1 day ago") : T("{0} days ago", (int)span.TotalDays))
             : utc.ToString("MMM d, yyyy");
     }
 

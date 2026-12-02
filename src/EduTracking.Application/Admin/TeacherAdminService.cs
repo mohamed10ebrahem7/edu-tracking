@@ -140,7 +140,7 @@ public class TeacherAdminService(IApplicationDbContext db, AccountAdminService a
 
         if (teacher is null)
         {
-            return AccountResult.Fail("That teacher no longer exists.");
+            return AccountResult.Fail(T("That teacher no longer exists."));
         }
 
         teacher.User.FullName = form.FullName.Trim();
@@ -202,10 +202,10 @@ public class TeacherAdminService(IApplicationDbContext db, AccountAdminService a
 
         return
         [
-            new StatCard("Total Teachers", total.ToString(), null, "bi-person-badge", "purple"),
-            new StatCard("Active", active.ToString(), null, "bi-check2-circle", "green"),
-            new StatCard("Accepting Bookings", accepting.ToString(), null, "bi-calendar-check", "blue"),
-            new StatCard("Avg. Hourly Rate", $"EGP {averageRate:N0}", null, "bi-cash-coin", "orange")
+            new StatCard(N("Total Teachers"), total.ToString(), null, "bi-person-badge", "purple"),
+            new StatCard(N("Active"), active.ToString(), null, "bi-check2-circle", "green"),
+            new StatCard(N("Accepting Bookings"), accepting.ToString(), null, "bi-calendar-check", "blue"),
+            new StatCard(N("Avg. Hourly Rate"), $"EGP {averageRate:N0}", null, "bi-cash-coin", "orange")
         ];
     }
 

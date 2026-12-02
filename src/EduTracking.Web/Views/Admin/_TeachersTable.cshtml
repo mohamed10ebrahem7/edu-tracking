@@ -5,42 +5,42 @@
         <div class="panel-search me-auto">
             <i class="bi bi-search"></i>
             <input type="search" name="search" value="@Model.Filter.Search"
-                   placeholder="Search name, username or email..." aria-label="Search teachers" />
+                   placeholder="@T("Search name, username or email...")" aria-label="@T("Search teachers")" />
         </div>
 
-        <select class="form-select" name="subjectId" aria-label="Filter by subject">
-            <option value="">All subjects</option>
+        <select class="form-select" name="subjectId" aria-label="@T("Filter by subject")">
+            <option value="">@T("All subjects")</option>
             @foreach (var subject in Model.Subjects)
             {
                 <option value="@subject.Id" selected="@(Model.Filter.SubjectId == subject.Id)">@subject.Name</option>
             }
         </select>
 
-        <select class="form-select" name="status" aria-label="Filter by status">
-            <option value="">All statuses</option>
+        <select class="form-select" name="status" aria-label="@T("Filter by status")">
+            <option value="">@T("All statuses")</option>
             @foreach (var status in AccountStatus.All)
             {
-                <option value="@status" selected="@(Model.Filter.Status == status)">@status</option>
+                <option value="@status" selected="@(Model.Filter.Status == status)">@T(status)</option>
             }
         </select>
 
-        <button class="btn btn-panel-outline" type="submit">Apply</button>
-        <a class="btn btn-panel-outline" asp-action="Teachers">Reset</a>
+        <button class="btn btn-panel-outline" type="submit">@T("Apply")</button>
+        <a class="btn btn-panel-outline" asp-action="Teachers">@T("Reset")</a>
     </form>
 
     <div class="table-responsive">
         <table class="panel-table">
             <thead>
                 <tr>
-                    <th>Teacher</th>
-                    <th>Subjects</th>
-                    <th>Hourly Rate</th>
-                    <th>Students</th>
-                    <th>Sessions / Week</th>
-                    <th>Bookings</th>
-                    <th>Status</th>
-                    <th>Joined</th>
-                    <th class="text-end">Actions</th>
+                    <th>@T("Teacher")</th>
+                    <th>@T("Subjects")</th>
+                    <th>@T("Hourly Rate")</th>
+                    <th>@T("Students")</th>
+                    <th>@T("Sessions / Week")</th>
+                    <th>@T("Bookings")</th>
+                    <th>@T("Status")</th>
+                    <th>@T("Joined")</th>
+                    <th class="text-end">@T("Actions")</th>
                 </tr>
             </thead>
             <tbody>
@@ -48,8 +48,8 @@
                 {
                     <tr>
                         <td colspan="9" class="text-center text-secondary py-5">
-                            No teachers found.
-                            <a asp-action="CreateTeacher">Add the first one</a>.
+                            @T("No teachers found.")
+                            <a asp-action="CreateTeacher">@T("Add the first one")</a>.
                         </td>
                     </tr>
                 }
@@ -76,38 +76,38 @@
                                 <span class="subject-chip">@subject</span>
                             }
                         </td>
-                        <td class="fw-semibold text-nowrap">EGP @teacher.HourlyRate.ToString("N0")</td>
+                        <td class="fw-semibold text-nowrap">@T("{0:N0} EGP", teacher.HourlyRate)</td>
                         <td class="text-secondary">@teacher.Students</td>
                         <td class="text-secondary">@teacher.SessionsThisWeek</td>
                         <td>
                             @if (teacher.AcceptingBookings)
                             {
-                                <span class="badge-soft tone-green">Open</span>
+                                <span class="badge-soft tone-green">@T("Open")</span>
                             }
                             else
                             {
-                                <span class="badge-soft tone-gray">Closed</span>
+                                <span class="badge-soft tone-gray">@T("Closed")</span>
                             }
                         </td>
-                        <td><span class="badge-soft tone-@Ui.StatusTone(teacher.Status)">@teacher.Status</span></td>
+                        <td><span class="badge-soft tone-@Ui.StatusTone(teacher.Status)">@T(teacher.Status)</span></td>
                         <td class="text-secondary text-nowrap">@teacher.JoinedUtc.ToString("MMM dd, yyyy")</td>
                         <td class="text-end">
                             <div class="dropdown">
                                 <button class="icon-button" type="button" data-bs-toggle="dropdown"
-                                        aria-label="Actions for @teacher.Name">
+                                        aria-label="@T("Actions for {0}", teacher.Name)">
                                     <i class="bi bi-three-dots-vertical"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
                                         <a class="dropdown-item" asp-action="EditTeacher" asp-route-id="@teacher.Id">
-                                            <i class="bi bi-pencil me-2"></i>Edit
+                                            <i class="bi bi-pencil me-2"></i>@T("Edit")
                                         </a>
                                     </li>
                                     <li>
                                         <form asp-action="ResetTeacherPassword" method="post">
                                             <input type="hidden" name="id" value="@teacher.Id" />
                                             <button class="dropdown-item" type="submit">
-                                                <i class="bi bi-key me-2"></i>Reset password
+                                                <i class="bi bi-key me-2"></i>@T("Reset password")
                                             </button>
                                         </form>
                                     </li>
@@ -119,13 +119,13 @@
                                             @if (teacher.IsActive)
                                             {
                                                 <button class="dropdown-item text-danger" type="submit">
-                                                    <i class="bi bi-slash-circle me-2"></i>Deactivate
+                                                    <i class="bi bi-slash-circle me-2"></i>@T("Deactivate")
                                                 </button>
                                             }
                                             else
                                             {
                                                 <button class="dropdown-item" type="submit">
-                                                    <i class="bi bi-check2-circle me-2"></i>Reactivate
+                                                    <i class="bi bi-check2-circle me-2"></i>@T("Reactivate")
                                                 </button>
                                             }
                                         </form>
@@ -141,16 +141,16 @@
 
     <div class="table-footer">
         <span class="text-secondary small">
-            Showing @Model.Page.FirstShown–@Model.Page.LastShown of @Model.Page.TotalItems teachers
+            @T("Showing {0}–{1} of {2}", Model.Page.FirstShown, Model.Page.LastShown, Model.Page.TotalItems)
         </span>
 
         @if (Model.Page.TotalPages > 1)
         {
-            <nav aria-label="Teacher pages">
+            <nav aria-label="@T("Teacher pages")">
                 <ul class="pagination pagination-sm mb-0">
                     <li class="page-item @(Model.Page.Current == 1 ? "disabled" : "")">
                         <a class="page-link" asp-action="Teachers"
-                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current - 1)">Previous</a>
+                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current - 1)">@T("Previous")</a>
                     </li>
 
                     @* Named pageNumber, not page: Razor would read "@page" as the page directive. *@
@@ -164,7 +164,7 @@
 
                     <li class="page-item @(Model.Page.Current == Model.Page.TotalPages ? "disabled" : "")">
                         <a class="page-link" asp-action="Teachers"
-                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current + 1)">Next</a>
+                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current + 1)">@T("Next")</a>
                     </li>
                 </ul>
             </nav>

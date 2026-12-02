@@ -77,10 +77,10 @@ public class AdminClassService(IApplicationDbContext db)
             Teachers = await db.Teachers.OrderBy(t => t.User.FullName).Select(t => new PersonOption(t.UserId, t.User.FullName)).ToListAsync(),
             Stats =
             [
-                new("Running classes", running.ToString(), null, "bi-collection", "purple"),
-                new("Places taken", $"{taken}/{places}", places == 0 ? null : $"{Math.Round(taken * 100m / places)}% full", "bi-people", "green"),
-                new("Join requests waiting", waiting.ToString(), null, "bi-hourglass-split", "orange"),
-                new("All classes", (await db.ClassGroups.CountAsync()).ToString(), null, "bi-archive", "blue")
+                new(N("Running classes"), running.ToString(), null, "bi-collection", "purple"),
+                new(N("Places taken"), $"{taken}/{places}", places == 0 ? null : T("{0}% full", Math.Round(taken * 100m / places)), "bi-people", "green"),
+                new(N("Join requests waiting"), waiting.ToString(), null, "bi-hourglass-split", "orange"),
+                new(N("All classes"), (await db.ClassGroups.CountAsync()).ToString(), null, "bi-archive", "blue")
             ]
         };
     }
@@ -123,7 +123,7 @@ public class AdminClassService(IApplicationDbContext db)
             Id = g.Id, Name = name, Subject = g.Subject, TeacherId = g.TeacherId, Teacher = g.Teacher,
             GradeLevel = g.GradeLevel, Kind = g.Kind, Members = g.MembersCount, MaxStudents = g.MaxStudents,
             IsOpenForEnrollment = g.IsOpenForEnrollment, StartDate = g.StartDate, EndDate = g.EndDate,
-            Schedule = [.. g.Schedule.Select(s => $"{s.DayOfWeek} {s.StartTime:HH\\:mm} - {s.EndTime:HH\\:mm} (teacher's time)")],
+            Schedule = [.. g.Schedule.Select(s => T("{0} {1:HH:mm} - {2:HH:mm} (teacher's time)", Ui.DayName(s.DayOfWeek), s.StartTime, s.EndTime))],
             Roster = g.Roster,
             PendingRequests = [.. g.Requests.Select(r => new AdminRequestRow(r.Student, r.RequestedAtUtc, r.StudentMessage, r.SentBy))],
             Meetings = meetings

@@ -1,13 +1,13 @@
 @model AdminClassesViewModel
 @{
-    ViewData["Title"] = "Classes";
+    ViewData["Title"] = T("Classes");
     ViewData["ActiveNav"] = "classes";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
 }
 
 <div class="mb-3">
-    <h1 class="h5 fw-bold mb-1">Classes</h1>
-    <span class="text-secondary small">Every class, whoever teaches it. Teachers create and run their classes; this view is read-only.</span>
+    <h1 class="h5 fw-bold mb-1">@T("Classes")</h1>
+    <span class="text-secondary small">@T("Every class, whoever teaches it. Teachers create and run their classes; this view is read-only.")</span>
 </div>
 
 <partial name="Panel/_StatCards" model="Model.Stats" />
@@ -16,49 +16,49 @@
     <form class="toolbar flex-wrap" method="get" asp-action="Classes">
         <div class="panel-search me-auto">
             <i class="bi bi-search"></i>
-            <input type="search" name="search" value="@Model.Filter.Search" placeholder="Search class, subject or teacher..." aria-label="Search classes" />
+            <input type="search" name="search" value="@Model.Filter.Search" placeholder="@T("Search class, subject or teacher...")" aria-label="@T("Search classes")" />
         </div>
-        <select class="form-select w-auto" name="teacherId" aria-label="Filter by teacher">
-            <option value="">All teachers</option>
+        <select class="form-select w-auto" name="teacherId" aria-label="@T("Filter by teacher")">
+            <option value="">@T("All teachers")</option>
             @foreach (var t in Model.Teachers)
             {
                 <option value="@t.Id" selected="@(Model.Filter.TeacherId == t.Id)">@t.Name</option>
             }
         </select>
-        <select class="form-select w-auto" name="subjectId" aria-label="Filter by subject">
-            <option value="">All subjects</option>
+        <select class="form-select w-auto" name="subjectId" aria-label="@T("Filter by subject")">
+            <option value="">@T("All subjects")</option>
             @foreach (var s in Model.Subjects)
             {
                 <option value="@s.Id" selected="@(Model.Filter.SubjectId == s.Id)">@s.Name</option>
             }
         </select>
-        <select class="form-select w-auto" name="gradeLevel" aria-label="Filter by grade">
-            <option value="">All grades</option>
+        <select class="form-select w-auto" name="gradeLevel" aria-label="@T("Filter by grade")">
+            <option value="">@T("All grades")</option>
             @foreach (var g in StudentsPageViewModel.AllGrades)
             {
                 <option value="@((GradeLevel)g.Value)" selected="@((int?)Model.Filter.GradeLevel == g.Value)">@g.Label</option>
             }
         </select>
-        <select class="form-select w-auto" name="status" aria-label="Filter by status">
-            <option value="">Any status</option>
+        <select class="form-select w-auto" name="status" aria-label="@T("Filter by status")">
+            <option value="">@T("Any status")</option>
             @foreach (var status in ClassFilter.Statuses)
             {
-                <option value="@status" selected="@(Model.Filter.Status == status)">@status</option>
+                <option value="@status" selected="@(Model.Filter.Status == status)">@T(status)</option>
             }
         </select>
-        <button class="btn btn-panel-outline" type="submit">Apply</button>
-        <a class="btn btn-panel-outline" asp-action="Classes">Reset</a>
+        <button class="btn btn-panel-outline" type="submit">@T("Apply")</button>
+        <a class="btn btn-panel-outline" asp-action="Classes">@T("Reset")</a>
     </form>
 
     <div class="table-responsive">
         <table class="panel-table">
             <thead>
-                <tr><th>Class</th><th>Teacher</th><th>Students</th><th>Meetings</th><th>Dates</th><th>Status</th></tr>
+                <tr><th>@T("Class")</th><th>@T("Teacher")</th><th>@T("Students")</th><th>@T("Meetings")</th><th>@T("Dates")</th><th>@T("Status")</th></tr>
             </thead>
             <tbody>
                 @if (Model.Classes.Count == 0)
                 {
-                    <tr><td colspan="6" class="text-center text-secondary py-5">No classes match.</td></tr>
+                    <tr><td colspan="6" class="text-center text-secondary py-5">@T("No classes match.")</td></tr>
                 }
                 @foreach (var c in Model.Classes)
                 {
@@ -73,27 +73,27 @@
                             <span class="@(c.IsFull ? "text-danger" : "")">@c.Members/@c.MaxStudents</span>
                             @if (c.Pending > 0)
                             {
-                                <div><span class="badge-soft tone-orange">@c.Pending waiting</span></div>
+                                <div><span class="badge-soft tone-orange">@T("{0} waiting", c.Pending)</span></div>
                             }
                         </td>
-                        <td class="small">@c.MeetingsHeld held · @c.MeetingsLeft left</td>
+                        <td class="small">@T("{0} held", c.MeetingsHeld) · @T("{0} left", c.MeetingsLeft)</td>
                         <td class="text-secondary small">@c.StartDate.ToString("MMM d") – @c.EndDate.ToString("MMM d, yyyy")</td>
                         <td>
                             @if (finished)
                             {
-                                <span class="badge-soft tone-gray">Finished</span>
+                                <span class="badge-soft tone-gray">@T("Finished")</span>
                             }
                             else if (c.IsFull)
                             {
-                                <span class="badge-soft tone-red">Full</span>
+                                <span class="badge-soft tone-red">@T("Full")</span>
                             }
                             else if (!c.IsOpenForEnrollment)
                             {
-                                <span class="badge-soft tone-orange">Closed to new</span>
+                                <span class="badge-soft tone-orange">@T("Closed to new")</span>
                             }
                             else
                             {
-                                <span class="badge-soft tone-green">Open</span>
+                                <span class="badge-soft tone-green">@T("Open")</span>
                             }
                         </td>
                     </tr>

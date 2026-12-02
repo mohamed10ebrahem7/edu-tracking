@@ -53,7 +53,7 @@ public record AdminClassRow(
     int MeetingsHeld,
     int MeetingsLeft)
 {
-    public string Detail => $"{Ui.GradeLabel(GradeLevel)} - {Kind}";
+    public string Detail => $"{Ui.GradeLabel(GradeLevel)} - {Ui.KindLabel(Kind)}";
     public bool IsFull => Members >= MaxStudents;
 }
 
@@ -80,7 +80,7 @@ public class AdminClassDetailViewModel
     public IReadOnlyList<AdminRequestRow> PendingRequests { get; init; } = [];
     public IReadOnlyList<AdminMeetingRow> Meetings { get; init; } = [];
 
-    public string Detail => $"{Ui.GradeLabel(GradeLevel)} - {Kind}";
+    public string Detail => $"{Ui.GradeLabel(GradeLevel)} - {Ui.KindLabel(Kind)}";
 }
 
 public record AdminMemberRow(Guid StudentId, string Name, MemberStatus Status, DateTime JoinedAtUtc);
@@ -97,7 +97,7 @@ public record AdminMeetingRow(long SessionId, int GroupId, string ClassName, str
 
     public (string Tone, string Label) Badge =>
         IsCancelled ? ("red", T("Cancelled"))
-        : NeedsAttention ? ("orange", Status == SessionStatus.Completed ? "No report" : "No attendance")
+        : NeedsAttention ? ("orange", Status == SessionStatus.Completed ? T("No report") : T("No attendance"))
         : Status == SessionStatus.Completed ? ("blue", T("Completed"))
         : HasEnded ? ("gray", T("No students"))
         : ("purple", T("Upcoming"));

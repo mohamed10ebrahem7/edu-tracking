@@ -61,19 +61,13 @@ public partial class TranslationCoverageTests
             $"{missing.Count} texts have no Arabic (add them with tools/i18n.py):\n  " + string.Join("\n  ", missing.Take(200)));
     }
 
-    /// <summary>Resource names are case-insensitive, so "My classes" and "My Classes" would share one translation.</summary>
+    /// <summary>Keys are case-sensitive: "Open" (a class) and "open" (sign-up) are different texts.</summary>
     [Fact]
-    public void No_two_texts_differ_only_in_case()
+    public void Texts_that_differ_only_in_case_keep_their_own_translation()
     {
-        var clashes = SourceKeys()
-            .Select(k => k.Key)
-            .Distinct()
-            .GroupBy(k => k, StringComparer.OrdinalIgnoreCase)
-            .Where(g => g.Count() > 1)
-            .Select(g => string.Join(" / ", g))
-            .ToList();
-
-        Assert.True(clashes.Count == 0, "Use one spelling for each text:\n  " + string.Join("\n  ", clashes));
+        Assert.Equal("مفتوحة", Text.Arabic("Open"));
+        Assert.Equal("مفتوح", Text.Arabic("open"));
+        Assert.Null(Text.Arabic("OPEN"));
     }
 
     [Fact]

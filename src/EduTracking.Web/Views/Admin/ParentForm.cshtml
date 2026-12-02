@@ -1,19 +1,19 @@
 @model ParentFormViewModel
 @{
     var isEdit = Model.IsEdit;
-    ViewData["Title"] = isEdit ? "Edit parent" : "Add parent";
+    ViewData["Title"] = isEdit ? T("Edit parent") : T("Add parent");
     ViewData["ActiveNav"] = "parents";
 }
 
 <div class="mb-3">
     <div class="crumbs mb-1">
-        <a asp-action="Index">Dashboard</a> / <a asp-action="Parents">Parents</a> / @(isEdit ? "Edit" : "New")
+        <a asp-action="Index">@T("Dashboard")</a> / <a asp-action="Parents">@T("Parents")</a> / @(isEdit ? T("Edit") : T("New"))
     </div>
-    <h1 class="h5 fw-bold mb-0">@(isEdit ? $"Edit {Model.FullName}" : "Add New Parent")</h1>
+    <h1 class="h5 fw-bold mb-0">@(isEdit ? T("Edit {0}", Model.FullName) : T("Add New Parent"))</h1>
     <span class="text-secondary small">
         @(isEdit
-            ? "Update the account and the children this parent follows."
-            : "Creates the login, assigns the Parent role and links the children.")
+            ? T("Update the account and the children this parent follows.")
+            : T("Creates the login, assigns the Parent role and links the children."))
     </span>
 </div>
 
@@ -24,7 +24,7 @@
     <div class="row g-3">
         <div class="col-md-6">
             <label asp-for="FullName" class="form-label small fw-semibold"></label>
-            <input asp-for="FullName" class="form-control" placeholder="Nadia Hassan" />
+            <input asp-for="FullName" class="form-control" placeholder="@T("Nadia Hassan")" />
             <span asp-validation-for="FullName" class="text-danger small"></span>
         </div>
 
@@ -35,20 +35,20 @@
                 @* The login name is fixed so a parent's sign-in never changes underneath them. *@
                 <input class="form-control" value="@Model.UserName" disabled />
                 <input type="hidden" asp-for="UserName" />
-                <span class="text-secondary small">The username cannot be changed.</span>
+                <span class="text-secondary small">@T("The username cannot be changed.")</span>
             }
             else
             {
-                <input asp-for="UserName" class="form-control" placeholder="nadia.hassan" />
+                <input asp-for="UserName" class="form-control ltr-text" dir="ltr" placeholder="nadia.hassan" />
                 <span asp-validation-for="UserName" class="text-danger small"></span>
             }
         </div>
 
         <div class="col-md-6">
             <label asp-for="Email" class="form-label small fw-semibold"></label>
-            <input asp-for="Email" class="form-control" placeholder="nadia.h@email.com" />
+            <input asp-for="Email" class="form-control ltr-text" dir="ltr" placeholder="nadia.h@email.com" />
             <span asp-validation-for="Email" class="text-danger small"></span>
-            <span class="text-secondary small">Reports and session notices go here.</span>
+            <span class="text-secondary small">@T("Reports and session notices go here.")</span>
         </div>
 
         <div class="col-md-6">
@@ -58,11 +58,11 @@
         </div>
 
         <div class="col-12">
-            <label class="form-label small fw-semibold">Children</label>
+            <label class="form-label small fw-semibold">@T("Children")</label>
             @if (Model.AvailableStudents.Count == 0)
             {
                 <div class="text-secondary small">
-                    No student accounts yet. Create students first, then link them here.
+                    @T("No student accounts yet. Create students first, then link them here.")
                 </div>
             }
             else
@@ -87,7 +87,7 @@
             <select asp-for="Relationship" class="form-select">
                 @foreach (var relationship in ParentRelationship.All)
                 {
-                    <option value="@relationship">@relationship</option>
+                    <option value="@relationship">@Ui.RelationshipLabel(relationship)</option>
                 }
             </select>
             <span asp-validation-for="Relationship" class="text-danger small"></span>
@@ -98,8 +98,7 @@
                 <input asp-for="IsPrimaryContact" class="form-check-input" role="switch" />
                 <label asp-for="IsPrimaryContact" class="form-check-label small"></label>
                 <span class="text-secondary small d-block">
-                    Every child has exactly one primary contact, so turning this on takes it over
-                    from their other guardians.
+                    @T("Every child has exactly one primary contact, so turning this on takes it over from their other guardians.")
                 </span>
             </div>
         </div>
@@ -108,18 +107,18 @@
         {
             <div class="col-md-6">
                 <label asp-for="TemporaryPassword" class="form-label small fw-semibold"></label>
-                <input asp-for="TemporaryPassword" class="form-control" placeholder="Leave blank to generate one" />
+                <input asp-for="TemporaryPassword" class="form-control" placeholder="@T("Leave blank to generate one")" />
                 <span asp-validation-for="TemporaryPassword" class="text-danger small"></span>
                 <span class="text-secondary small d-block">
-                    The parent is asked to change it after signing in.
+                    @T("The parent is asked to change it after signing in.")
                 </span>
             </div>
         }
     </div>
 
     <div class="d-flex justify-content-end gap-2 mt-4">
-        <a class="btn btn-panel-outline" asp-action="Parents">Cancel</a>
-        <button class="btn btn-panel" type="submit">@(isEdit ? "Save changes" : "Create parent")</button>
+        <a class="btn btn-panel-outline" asp-action="Parents">@T("Cancel")</a>
+        <button class="btn btn-panel" type="submit">@(isEdit ? T("Save changes") : T("Create parent"))</button>
     </div>
 </form>
 

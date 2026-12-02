@@ -1,29 +1,29 @@
 @model AdminReportViewModel
 @{
-    ViewData["Title"] = "Reports";
+    ViewData["Title"] = T("Reports");
     ViewData["ActiveNav"] = "reports";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
 }
 
 <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
     <div class="me-auto">
-        <h1 class="h5 fw-bold mb-1">Reports</h1>
+        <h1 class="h5 fw-bold mb-1">@T("Reports")</h1>
         <span class="text-secondary small">
-            @Model.From.ToString("MMM d, yyyy") – @Model.To.ToString("MMM d, yyyy") (@Model.ZoneName).
-            Attendance counts late as attended and leaves excused absences out. Exam figures use released results only.
+            @Model.From.ToString("MMM d, yyyy") – @Model.To.ToString("MMM d, yyyy") (@Ui.ZoneLabel(Model.ZoneName)).
+            @T("Attendance counts late as attended and leaves excused absences out. Exam figures use released results only.")
         </span>
     </div>
     <form class="d-flex flex-wrap align-items-end gap-2" method="get" asp-action="Reports">
         <div>
-            <label class="form-label small mb-1" for="from">From</label>
+            <label class="form-label small mb-1" for="from">@T("From")</label>
             <input class="form-control" type="date" id="from" name="from" value="@Model.From.ToString("yyyy-MM-dd")" />
         </div>
         <div>
-            <label class="form-label small mb-1" for="to">To</label>
+            <label class="form-label small mb-1" for="to">@T("To")</label>
             <input class="form-control" type="date" id="to" name="to" value="@Model.To.ToString("yyyy-MM-dd")" />
         </div>
-        <button class="btn btn-panel" type="submit">Show</button>
-        <a class="btn btn-panel-outline" asp-action="Reports">Last @AdminReportViewModel.DefaultDays days</a>
+        <button class="btn btn-panel" type="submit">@T("Show")</button>
+        <a class="btn btn-panel-outline" asp-action="Reports">@T("Last {0} days", AdminReportViewModel.DefaultDays)</a>
     </form>
 </div>
 
@@ -35,27 +35,27 @@
 <partial name="Panel/_StatCards" model="Model.Stats" />
 
 <div class="row g-3 mt-0">
-    <div class="col-xl-4 col-lg-6"><partial name="_AttendanceRows" model='("Attendance by subject", Model.BySubject)' /></div>
-    <div class="col-xl-4 col-lg-6"><partial name="_AttendanceRows" model='("Attendance by grade", Model.ByGrade)' /></div>
+    <div class="col-xl-4 col-lg-6"><partial name="_AttendanceRows" model='(T("Attendance by subject"), Model.BySubject)' /></div>
+    <div class="col-xl-4 col-lg-6"><partial name="_AttendanceRows" model='(T("Attendance by grade"), Model.ByGrade)' /></div>
     <div class="col-xl-4">
         <div class="card-soft h-100">
-            <div class="card-soft-header pb-3"><h2 class="card-soft-title">Exam results by subject</h2></div>
+            <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Exam results by subject")</h2></div>
             @if (Model.Exams.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">No published exams in this period.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("No published exams in this period.")</p>
             }
             else
             {
                 <div class="table-responsive">
                     <table class="panel-table">
-                        <thead><tr><th>Subject</th><th>Average</th><th>Pass</th></tr></thead>
+                        <thead><tr><th>@T("Subject")</th><th>@T("Average")</th><th>@T("Pass")</th></tr></thead>
                         <tbody>
                             @foreach (var e in Model.Exams)
                             {
                                 <tr>
                                     <td>
                                         <span class="fw-semibold d-block">@e.Subject</span>
-                                        <span class="text-secondary small">@e.Exams exam@(e.Exams == 1 ? "" : "s") · @e.Marked released marks</span>
+                                        <span class="text-secondary small">@(e.Exams == 1 ? T("1 exam") : T("{0} exams", e.Exams)) · @T("{0} released marks", e.Marked)</span>
                                     </td>
                                     <td>@(e.AveragePercent is { } avg ? $"{avg:0.#}%" : "—")</td>
                                     <td>@(e.PassRate is { } rate ? $"{rate}%" : "—")</td>
@@ -72,16 +72,16 @@
 <div class="row g-3 mt-0">
     <div class="col-xl-7">
         <div class="card-soft">
-            <div class="card-soft-header pb-3"><h2 class="card-soft-title">Teachers</h2></div>
+            <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Teachers")</h2></div>
             @if (Model.ByTeacher.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">No meetings held in this period.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("No meetings held in this period.")</p>
             }
             else
             {
                 <div class="table-responsive">
                     <table class="panel-table">
-                        <thead><tr><th>Teacher</th><th>Meetings held</th><th>Written up</th><th>Attendance</th><th>Avg rating</th></tr></thead>
+                        <thead><tr><th>@T("Teacher")</th><th>@T("Meetings held")</th><th>@T("Written up")</th><th>@T("Attendance")</th><th>@T("Avg rating")</th></tr></thead>
                         <tbody>
                             @foreach (var t in Model.ByTeacher)
                             {
@@ -92,7 +92,7 @@
                                         @(t.WriteUpRate is { } w ? $"{w}%" : "—")
                                         @if (t.MeetingsHeld > t.WrittenUp)
                                         {
-                                            <a class="small ms-1" asp-action="Sessions" asp-route-status="NeedsAttention" asp-route-teacherId="@t.TeacherId">@(t.MeetingsHeld - t.WrittenUp) to finish</a>
+                                            <a class="small ms-1" asp-action="Sessions" asp-route-status="NeedsAttention" asp-route-teacherId="@t.TeacherId">@T("{0} to finish", t.MeetingsHeld - t.WrittenUp)</a>
                                         }
                                     </td>
                                     <td>@(t.Attendance.Rate is { } rate ? $"{rate}%" : "—")</td>
@@ -102,17 +102,17 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="text-secondary small px-3 py-2 mb-0">"Written up" means attendance and a report were both recorded.</p>
+                <p class="text-secondary small px-3 py-2 mb-0">@T("\"Written up\" means attendance and a report were both recorded.")</p>
             }
         </div>
     </div>
 
     <div class="col-xl-5">
         <div class="card-soft">
-            <div class="card-soft-header pb-3"><h2 class="card-soft-title">How full running classes are</h2></div>
+            <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("How full running classes are")</h2></div>
             @if (Model.ClassFill.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">No running classes.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("No running classes.")</p>
             }
             else
             {
@@ -125,13 +125,13 @@
                                 <span class="text-secondary small">@c.Teacher</span>
                                 <span class="ms-auto small">@c.Members/@c.MaxStudents</span>
                             </div>
-                            <div class="progress" style="height: 6px" role="progressbar" aria-label="@c.Name is @c.FillPercent% full"
+                            <div class="progress" style="height: 6px" role="progressbar" aria-label="@T("{0} is {1}% full", c.Name, c.FillPercent)"
                                  aria-valuenow="@c.FillPercent" aria-valuemin="0" aria-valuemax="100">
                                 <div class="progress-bar" style="width: @c.FillPercent%"></div>
                             </div>
                             @if (c.Pending > 0)
                             {
-                                <div class="text-secondary small mt-1">@c.Pending waiting to join</div>
+                                <div class="text-secondary small mt-1">@T("{0} waiting to join", c.Pending)</div>
                             }
                         </li>
                     }

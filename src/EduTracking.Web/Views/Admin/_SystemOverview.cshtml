@@ -2,7 +2,7 @@
 
 <section class="card-soft h-100">
     <div class="card-soft-header">
-        <h2 class="card-soft-title">System Overview</h2>
+        <h2 class="card-soft-title">@T("System Overview")</h2>
     </div>
 
     <ul class="tidy-list mt-2">
@@ -11,7 +11,7 @@
             <li>
                 <span class="icon-bubble icon-bubble-sm tone-@item.Tone"><i class="bi @item.Icon"></i></span>
                 <span class="flex-grow-1">
-                    <span class="d-block text-secondary small">@item.Title</span>
+                    <span class="d-block text-secondary small">@T(item.Title)</span>
                     @if (item.Link is { } link)
                     {
                         <a class="fw-semibold text-reset text-decoration-none" href="@link">@item.Detail</a>
@@ -21,7 +21,7 @@
                         <span class="fw-semibold">@item.Detail</span>
                     }
                 </span>
-                <span class="badge-soft tone-@item.Tone">@item.Badge</span>
+                <span class="badge-soft tone-@item.Tone">@T(item.Badge)</span>
             </li>
         }
     </ul>

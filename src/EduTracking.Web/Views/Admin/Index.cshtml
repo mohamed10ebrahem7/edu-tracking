@@ -1,12 +1,12 @@
 @model AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = T("Dashboard");
     ViewData["CurrentUserName"] = Model.CurrentUserName;
 }
 
 <div class="d-flex align-items-baseline gap-2 mb-3">
-    <h1 class="h5 fw-bold mb-0">Dashboard</h1>
-    <span class="text-secondary small">Overview of your institution, live from the database. Times in @Model.ZoneName.</span>
+    <h1 class="h5 fw-bold mb-0">@T("Dashboard")</h1>
+    <span class="text-secondary small">@T("Overview of your institution, live from the database.") @T("Times in {0}.", Ui.ZoneLabel(Model.ZoneName))</span>
 </div>
 
 <partial name="Panel/_StatCards" model="Model.Stats" />

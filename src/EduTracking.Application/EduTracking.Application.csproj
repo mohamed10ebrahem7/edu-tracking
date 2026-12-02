@@ -19,4 +19,15 @@
     <Using Include="EduTracking.Application.Localization.Text" Static="true" />
   </ItemGroup>
 
+  <!--
+    The Arabic is read straight from the .resx (see Text). Compiling it into a satellite
+    assembly would drop keys that differ only in case ("Open" / "open"), because compiled
+    resource names are case-insensitive; the English keys need to stay case-sensitive.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Remove="Localization\SharedResource.ar.resx" />
+    <EmbeddedResource Include="Localization\SharedResource.ar.resx" LogicalName="EduTracking.Localization.ar.resx"
+                      Type="Non-Resx" WithCulture="false" />
+  </ItemGroup>
+
 </Project>

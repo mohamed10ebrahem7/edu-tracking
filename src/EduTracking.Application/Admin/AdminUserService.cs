@@ -84,7 +84,7 @@ public class AdminUserService(IApplicationDbContext db, AccountAdminService acco
         var user = await AdminUsers().FirstOrDefaultAsync(u => u.Id == form.Id);
         if (user is null)
         {
-            return AccountResult.Fail("That admin no longer exists.");
+            return AccountResult.Fail(T("That admin no longer exists."));
         }
 
         user.FullName = form.FullName.Trim();
@@ -107,13 +107,13 @@ public class AdminUserService(IApplicationDbContext db, AccountAdminService acco
         {
             if (id == currentUserId)
             {
-                return AccountResult.Fail("You cannot deactivate your own account.");
+                return AccountResult.Fail(T("You cannot deactivate your own account."));
             }
 
             var othersRemain = await AdminUsers().AnyAsync(u => u.IsActive && u.Id != id);
             if (!othersRemain)
             {
-                return AccountResult.Fail("At least one admin must stay active.");
+                return AccountResult.Fail(T("At least one admin must stay active."));
             }
         }
 
@@ -126,7 +126,7 @@ public class AdminUserService(IApplicationDbContext db, AccountAdminService acco
     /// </summary>
     public Task<AccountResult> ResetPasswordAsync(Guid id, Guid currentUserId) =>
         id == currentUserId
-            ? Task.FromResult(AccountResult.Fail("You cannot reset your own password here."))
+            ? Task.FromResult(AccountResult.Fail(T("You cannot reset your own password here.")))
             : accounts.ResetPasswordAsync(id);
 
     // ---------- helpers ----------
@@ -172,10 +172,10 @@ public class AdminUserService(IApplicationDbContext db, AccountAdminService acco
 
         return
         [
-            new StatCard("Total Admins", total.ToString(), null, "bi-shield-lock", "purple"),
-            new StatCard("Active", active.ToString(), null, "bi-check2-circle", "green"),
-            new StatCard("Awaiting First Sign-in", pending.ToString(), null, "bi-hourglass-split", "orange"),
-            new StatCard("Added This Month", addedThisMonth.ToString(), null, "bi-person-plus", "blue")
+            new StatCard(N("Total Admins"), total.ToString(), null, "bi-shield-lock", "purple"),
+            new StatCard(N("Active"), active.ToString(), null, "bi-check2-circle", "green"),
+            new StatCard(N("Awaiting First Sign-in"), pending.ToString(), null, "bi-hourglass-split", "orange"),
+            new StatCard(N("Added This Month"), addedThisMonth.ToString(), null, "bi-person-plus", "blue")
         ];
     }
 }

@@ -8,12 +8,12 @@
 }
 
 <div class="mb-3">
-    <div class="crumbs mb-1"><a asp-action="Classes">Classes</a> / @Model.Name</div>
+    <div class="crumbs mb-1"><a asp-action="Classes">@T("Classes")</a> / @Model.Name</div>
     <h1 class="h5 fw-bold mb-1">@Model.Name</h1>
     <span class="text-secondary small">
-        @Model.Subject · @Model.Detail · taught by <a asp-action="EditTeacher" asp-route-id="@Model.TeacherId">@Model.Teacher</a> ·
+        @Model.Subject · @Model.Detail · @T("taught by") <a asp-action="EditTeacher" asp-route-id="@Model.TeacherId">@Model.Teacher</a> ·
         @Model.StartDate.ToString("MMM d") – @Model.EndDate.ToString("MMM d, yyyy") ·
-        @Model.Members/@Model.MaxStudents students · @(Model.IsOpenForEnrollment ? "open to new students" : "closed to new students")
+        @T("{0}/{1} students", Model.Members, Model.MaxStudents) · @(Model.IsOpenForEnrollment ? T("Open to join") : T("Closed to new students"))
     </span>
 </div>
 
@@ -21,8 +21,8 @@
     <div class="col-xl-8">
         <div class="card-soft">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Meetings (@Model.Meetings.Count)</h2>
-                <span class="text-secondary small">Times in @Model.ZoneName</span>
+                <h2 class="card-soft-title">@T("Meetings ({0})", Model.Meetings.Count)</h2>
+                <span class="text-secondary small">@T("Times in {0}.", Ui.ZoneLabel(Model.ZoneName))</span>
             </div>
             <partial name="_MeetingsTable" model="(Model.Meetings, false)" />
         </div>
@@ -30,7 +30,7 @@
 
     <div class="col-xl-4">
         <div class="card-soft p-3 mb-3">
-            <h2 class="card-soft-title mb-2">Weekly pattern</h2>
+            <h2 class="card-soft-title mb-2">@T("Weekly pattern")</h2>
             <ul class="list-unstyled small mb-0">
                 @foreach (var line in Model.Schedule)
                 {
@@ -40,10 +40,10 @@
         </div>
 
         <div class="card-soft mb-3">
-            <div class="card-soft-header pb-3"><h2 class="card-soft-title">Students (@current.Count)</h2></div>
+            <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Students ({0})", current.Count)</h2></div>
             @if (current.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">Nobody has joined yet.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("Nobody has joined yet.")</p>
             }
             else
             {
@@ -54,7 +54,7 @@
                             <span class="avatar-initials tone-green">@Ui.Initials(m.Name)</span>
                             <div>
                                 <a class="fw-semibold text-decoration-none" asp-action="EditStudent" asp-route-id="@m.StudentId">@m.Name</a>
-                                <div class="text-secondary small">joined @m.JoinedAtUtc.ToString("MMM d, yyyy")</div>
+                                <div class="text-secondary small">@T("joined {0:MMM d, yyyy}", m.JoinedAtUtc)</div>
                             </div>
                         </li>
                     }
@@ -63,7 +63,7 @@
             @if (past.Count > 0)
             {
                 <p class="text-secondary small px-3 py-2 mb-0 border-top">
-                    Previously: @string.Join(", ", past.Select(p => $"{p.Name} ({p.Status})"))
+                    @T("Previously in this class:") @Ui.Join(past.Select(p => $"{p.Name} ({Ui.MemberLabel(p.Status)})"))
                 </p>
             }
         </div>
@@ -71,7 +71,7 @@
         @if (Model.PendingRequests.Count > 0)
         {
             <div class="card-soft">
-                <div class="card-soft-header pb-3"><h2 class="card-soft-title">Waiting to join (@Model.PendingRequests.Count)</h2></div>
+                <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Waiting to join ({0})", Model.PendingRequests.Count)</h2></div>
                 <ul class="tidy-list">
                     @foreach (var r in Model.PendingRequests)
                     {
@@ -79,10 +79,10 @@
                             <div>
                                 <div class="fw-semibold">@r.Student</div>
                                 <div class="text-secondary small">
-                                    asked @r.RequestedAtUtc.ToString("MMM d")
+                                    @T("asked {0:MMM d}", r.RequestedAtUtc)
                                     @if (r.SentBy is { } by)
                                     {
-                                        <text>by @by (parent)&nbsp;</text>
+                                        <text>@T("by {0} (parent)", by)&nbsp;</text>
                                     }
                                     @if (!string.IsNullOrWhiteSpace(r.Message))
                                     {
@@ -93,7 +93,7 @@
                         </li>
                     }
                 </ul>
-                <p class="text-secondary small px-3 pb-3 mb-0">The teacher answers these from their class page.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("The teacher answers these from their class page.")</p>
             </div>
         }
     </div>

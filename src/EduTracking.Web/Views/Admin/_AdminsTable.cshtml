@@ -5,31 +5,31 @@
         <div class="panel-search me-auto">
             <i class="bi bi-search"></i>
             <input type="search" name="search" value="@Model.Filter.Search"
-                   placeholder="Search name, username or email..." aria-label="Search admins" />
+                   placeholder="@T("Search name, username or email...")" aria-label="@T("Search admins")" />
         </div>
 
-        <select class="form-select" name="status" aria-label="Filter by status">
-            <option value="">All statuses</option>
+        <select class="form-select" name="status" aria-label="@T("Filter by status")">
+            <option value="">@T("All statuses")</option>
             @foreach (var status in AccountStatus.All)
             {
-                <option value="@status" selected="@(Model.Filter.Status == status)">@status</option>
+                <option value="@status" selected="@(Model.Filter.Status == status)">@T(status)</option>
             }
         </select>
 
-        <button class="btn btn-panel-outline" type="submit">Apply</button>
-        <a class="btn btn-panel-outline" asp-action="Admins">Reset</a>
+        <button class="btn btn-panel-outline" type="submit">@T("Apply")</button>
+        <a class="btn btn-panel-outline" asp-action="Admins">@T("Reset")</a>
     </form>
 
     <div class="table-responsive">
         <table class="panel-table">
             <thead>
                 <tr>
-                    <th>Admin</th>
-                    <th>Username</th>
-                    <th>Phone</th>
-                    <th>Status</th>
-                    <th>Joined</th>
-                    <th class="text-end">Actions</th>
+                    <th>@T("Admin")</th>
+                    <th>@T("Username")</th>
+                    <th>@T("Phone")</th>
+                    <th>@T("Status")</th>
+                    <th>@T("Joined")</th>
+                    <th class="text-end">@T("Actions")</th>
                 </tr>
             </thead>
             <tbody>
@@ -37,8 +37,8 @@
                 {
                     <tr>
                         <td colspan="6" class="text-center text-secondary py-5">
-                            No admins found.
-                            <a asp-action="CreateAdmin">Add one</a>.
+                            @T("No admins found.")
+                            <a asp-action="CreateAdmin">@T("Add one")</a>.
                         </td>
                     </tr>
                 }
@@ -54,7 +54,7 @@
                                         @admin.Name
                                         @if (admin.IsCurrentUser)
                                         {
-                                            <span class="badge-soft tone-gray ms-1">You</span>
+                                            <span class="badge-soft tone-gray ms-1">@T("You")</span>
                                         }
                                     </span>
                                     <span class="text-secondary small">@admin.Email</span>
@@ -63,18 +63,18 @@
                         </td>
                         <td class="text-secondary">@admin.UserName</td>
                         <td class="text-secondary">@(string.IsNullOrWhiteSpace(admin.Phone) ? "—" : admin.Phone)</td>
-                        <td><span class="badge-soft tone-@Ui.StatusTone(admin.Status)">@admin.Status</span></td>
+                        <td><span class="badge-soft tone-@Ui.StatusTone(admin.Status)">@T(admin.Status)</span></td>
                         <td class="text-secondary text-nowrap">@admin.JoinedUtc.ToString("MMM dd, yyyy")</td>
                         <td class="text-end">
                             <div class="dropdown">
                                 <button class="icon-button" type="button" data-bs-toggle="dropdown"
-                                        aria-label="Actions for @admin.Name">
+                                        aria-label="@T("Actions for {0}", admin.Name)">
                                     <i class="bi bi-three-dots-vertical"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
                                         <a class="dropdown-item" asp-action="EditAdmin" asp-route-id="@admin.Id">
-                                            <i class="bi bi-pencil me-2"></i>Edit
+                                            <i class="bi bi-pencil me-2"></i>@T("Edit")
                                         </a>
                                     </li>
 
@@ -84,7 +84,7 @@
                                             <form asp-action="ResetAdminPassword" method="post">
                                                 <input type="hidden" name="id" value="@admin.Id" />
                                                 <button class="dropdown-item" type="submit">
-                                                    <i class="bi bi-key me-2"></i>Reset password
+                                                    <i class="bi bi-key me-2"></i>@T("Reset password")
                                                 </button>
                                             </form>
                                         </li>
@@ -98,7 +98,7 @@
                                                 <input type="hidden" name="id" value="@admin.Id" />
                                                 <input type="hidden" name="isActive" value="False" />
                                                 <button class="dropdown-item text-danger" type="submit">
-                                                    <i class="bi bi-slash-circle me-2"></i>Deactivate
+                                                    <i class="bi bi-slash-circle me-2"></i>@T("Deactivate")
                                                 </button>
                                             </form>
                                         </li>
@@ -110,7 +110,7 @@
                                                 <input type="hidden" name="id" value="@admin.Id" />
                                                 <input type="hidden" name="isActive" value="True" />
                                                 <button class="dropdown-item" type="submit">
-                                                    <i class="bi bi-check2-circle me-2"></i>Reactivate
+                                                    <i class="bi bi-check2-circle me-2"></i>@T("Reactivate")
                                                 </button>
                                             </form>
                                         </li>
@@ -120,8 +120,8 @@
                                         <li>
                                             <span class="dropdown-item-text text-secondary small">
                                                 @(admin.IsCurrentUser
-                                                    ? "You cannot deactivate yourself"
-                                                    : "The last active admin must stay")
+                                                    ? T("You cannot deactivate yourself")
+                                                    : T("The last active admin must stay"))
                                             </span>
                                         </li>
                                     }
@@ -136,16 +136,16 @@
 
     <div class="table-footer">
         <span class="text-secondary small">
-            Showing @Model.Page.FirstShown–@Model.Page.LastShown of @Model.Page.TotalItems admins
+            @T("Showing {0}–{1} of {2}", Model.Page.FirstShown, Model.Page.LastShown, Model.Page.TotalItems)
         </span>
 
         @if (Model.Page.TotalPages > 1)
         {
-            <nav aria-label="Admin pages">
+            <nav aria-label="@T("Admin pages")">
                 <ul class="pagination pagination-sm mb-0">
                     <li class="page-item @(Model.Page.Current == 1 ? "disabled" : "")">
                         <a class="page-link" asp-action="Admins"
-                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current - 1)">Previous</a>
+                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current - 1)">@T("Previous")</a>
                     </li>
 
                     @* Named pageNumber, not page: Razor would read "@page" as the page directive. *@
@@ -159,7 +159,7 @@
 
                     <li class="page-item @(Model.Page.Current == Model.Page.TotalPages ? "disabled" : "")">
                         <a class="page-link" asp-action="Admins"
-                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current + 1)">Next</a>
+                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current + 1)">@T("Next")</a>
                     </li>
                 </ul>
             </nav>

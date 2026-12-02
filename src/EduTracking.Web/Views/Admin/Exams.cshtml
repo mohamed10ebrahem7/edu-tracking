@@ -1,13 +1,13 @@
 @model AdminExamsViewModel
 @{
-    ViewData["Title"] = "Exams";
+    ViewData["Title"] = T("Exams");
     ViewData["ActiveNav"] = "exams";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
 }
 
 <div class="mb-3">
-    <h1 class="h5 fw-bold mb-1">Exams</h1>
-    <span class="text-secondary small">Every exam, whoever set it. Teachers set, mark and release their own exams. Times in @Model.ZoneName.</span>
+    <h1 class="h5 fw-bold mb-1">@T("Exams")</h1>
+    <span class="text-secondary small">@T("Every exam, whoever set it. Teachers set, mark and release their own exams.") @T("Times in {0}.", Ui.ZoneLabel(Model.ZoneName))</span>
 </div>
 
 <partial name="Panel/_StatCards" model="Model.Stats" />
@@ -16,42 +16,42 @@
     <form class="toolbar flex-wrap" method="get" asp-action="Exams">
         <div class="panel-search me-auto">
             <i class="bi bi-search"></i>
-            <input type="search" name="search" value="@Model.Filter.Search" placeholder="Search exam, subject or teacher..." aria-label="Search exams" />
+            <input type="search" name="search" value="@Model.Filter.Search" placeholder="@T("Search exam, subject or teacher...")" aria-label="@T("Search exams")" />
         </div>
-        <select class="form-select w-auto" name="teacherId" aria-label="Filter by teacher">
-            <option value="">All teachers</option>
+        <select class="form-select w-auto" name="teacherId" aria-label="@T("Filter by teacher")">
+            <option value="">@T("All teachers")</option>
             @foreach (var t in Model.Teachers)
             {
                 <option value="@t.Id" selected="@(Model.Filter.TeacherId == t.Id)">@t.Name</option>
             }
         </select>
-        <select class="form-select w-auto" name="subjectId" aria-label="Filter by subject">
-            <option value="">All subjects</option>
+        <select class="form-select w-auto" name="subjectId" aria-label="@T("Filter by subject")">
+            <option value="">@T("All subjects")</option>
             @foreach (var s in Model.Subjects)
             {
                 <option value="@s.Id" selected="@(Model.Filter.SubjectId == s.Id)">@s.Name</option>
             }
         </select>
-        <select class="form-select w-auto" name="status" aria-label="Filter by status">
-            <option value="">Any status</option>
+        <select class="form-select w-auto" name="status" aria-label="@T("Filter by status")">
+            <option value="">@T("Any status")</option>
             @foreach (var (value, label) in ExamFilter.Statuses)
             {
-                <option value="@value" selected="@(Model.Filter.Status == value)">@label</option>
+                <option value="@value" selected="@(Model.Filter.Status == value)">@T(label)</option>
             }
         </select>
-        <button class="btn btn-panel-outline" type="submit">Apply</button>
-        <a class="btn btn-panel-outline" asp-action="Exams">Reset</a>
+        <button class="btn btn-panel-outline" type="submit">@T("Apply")</button>
+        <a class="btn btn-panel-outline" asp-action="Exams">@T("Reset")</a>
     </form>
 
     <div class="table-responsive">
         <table class="panel-table">
             <thead>
-                <tr><th>Exam</th><th>Teacher</th><th>When</th><th>Marked</th><th>Average</th><th>Pass rate</th><th>Status</th></tr>
+                <tr><th>@T("Exam")</th><th>@T("Teacher")</th><th>@T("When")</th><th>@T("Marked")</th><th>@T("Average")</th><th>@T("Pass rate")</th><th>@T("Status")</th></tr>
             </thead>
             <tbody>
                 @if (Model.Exams.Count == 0)
                 {
-                    <tr><td colspan="7" class="text-center text-secondary py-5">No exams match.</td></tr>
+                    <tr><td colspan="7" class="text-center text-secondary py-5">@T("No exams match.")</td></tr>
                 }
                 @foreach (var e in Model.Exams)
                 {
@@ -66,7 +66,7 @@
                         <td>@e.Statistics.Marked/@e.Expected</td>
                         <td>@(e.Statistics.AveragePercent is { } avg ? $"{avg:0.#}%" : "—")</td>
                         <td>@(e.Statistics.PassRate is { } rate ? $"{rate}%" : "—")</td>
-                        <td><span class="badge-soft tone-@tone">@label</span></td>
+                        <td><span class="badge-soft tone-@tone">@T(label)</span></td>
                     </tr>
                 }
             </tbody>

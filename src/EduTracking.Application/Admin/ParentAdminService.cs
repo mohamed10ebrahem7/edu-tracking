@@ -140,7 +140,7 @@ public class ParentAdminService(IApplicationDbContext db, AccountAdminService ac
 
         if (parent is null)
         {
-            return AccountResult.Fail("That parent no longer exists.");
+            return AccountResult.Fail(T("That parent no longer exists."));
         }
 
         return await accounts.InTransactionAsync(async () =>
@@ -270,10 +270,10 @@ public class ParentAdminService(IApplicationDbContext db, AccountAdminService ac
 
         return
         [
-            new StatCard("Total Parents", total.ToString(), null, "bi-people", "purple"),
-            new StatCard("Active", active.ToString(), null, "bi-check2-circle", "green"),
-            new StatCard("Awaiting First Sign-in", pending.ToString(), null, "bi-hourglass-split", "orange"),
-            new StatCard("No Child Linked", withoutChildren.ToString(), null, "bi-person-dash", "red")
+            new StatCard(N("Total Parents"), total.ToString(), null, "bi-people", "purple"),
+            new StatCard(N("Active"), active.ToString(), null, "bi-check2-circle", "green"),
+            new StatCard(N("Awaiting First Sign-in"), pending.ToString(), null, "bi-hourglass-split", "orange"),
+            new StatCard(N("No Child Linked"), withoutChildren.ToString(), null, "bi-person-dash", "red")
         ];
     }
 }

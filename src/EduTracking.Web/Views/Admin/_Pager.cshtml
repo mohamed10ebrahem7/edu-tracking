@@ -2,15 +2,15 @@
 
 <div class="table-footer">
     <span class="text-secondary small">
-        Showing @Model.Page.FirstShown–@Model.Page.LastShown of @Model.Page.TotalItems @Model.Noun
+        @T("Showing {0}–{1} of {2}", Model.Page.FirstShown, Model.Page.LastShown, Model.Page.TotalItems)
     </span>
 
     @if (Model.Page.TotalPages > 1)
     {
-        <nav aria-label="@Model.Noun pages">
+        <nav aria-label="@T("Pages")">
             <ul class="pagination pagination-sm mb-0">
                 <li class="page-item @(Model.Page.Current == 1 ? "disabled" : "")">
-                    <a class="page-link" asp-action="@Model.Action" asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current - 1)">Previous</a>
+                    <a class="page-link" asp-action="@Model.Action" asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current - 1)">@T("Previous")</a>
                 </li>
                 @for (var pageNumber = 1; pageNumber <= Model.Page.TotalPages; pageNumber++)
                 {
@@ -19,7 +19,7 @@
                     </li>
                 }
                 <li class="page-item @(Model.Page.Current == Model.Page.TotalPages ? "disabled" : "")">
-                    <a class="page-link" asp-action="@Model.Action" asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current + 1)">Next</a>
+                    <a class="page-link" asp-action="@Model.Action" asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current + 1)">@T("Next")</a>
                 </li>
             </ul>
         </nav>

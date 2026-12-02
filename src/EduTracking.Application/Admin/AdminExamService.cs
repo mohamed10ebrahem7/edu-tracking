@@ -59,10 +59,10 @@ public class AdminExamService(IApplicationDbContext db, AdminClassService classe
             Teachers = await db.Teachers.OrderBy(t => t.User.FullName).Select(t => new PersonOption(t.UserId, t.User.FullName)).ToListAsync(),
             Stats =
             [
-                new("Upcoming exams", upcoming.ToString(), null, "bi-calendar-event", "purple"),
-                new("Results released", released.ToString(), null, "bi-award", "blue"),
-                new("Marks not released", awaiting.ToString(), awaiting == 0 ? null : "Teachers to release", "bi-eye-slash", awaiting == 0 ? "green" : "orange"),
-                new("Pass rate", passRate is { } rate ? $"{rate}%" : "—", "Released results", "bi-check2-circle", "green")
+                new(N("Upcoming exams"), upcoming.ToString(), null, "bi-calendar-event", "purple"),
+                new(N("Results released"), released.ToString(), null, "bi-award", "blue"),
+                new(N("Marks not released"), awaiting.ToString(), awaiting == 0 ? null : T("Teachers to release"), "bi-eye-slash", awaiting == 0 ? "green" : "orange"),
+                new(N("Pass rate"), passRate is { } rate ? $"{rate}%" : "—", N("Released results"), "bi-check2-circle", "green")
             ]
         };
     }

@@ -137,7 +137,7 @@ public class StudentAdminService(IApplicationDbContext db, AccountAdminService a
 
         if (student is null)
         {
-            return AccountResult.Fail("That student no longer exists.");
+            return AccountResult.Fail(T("That student no longer exists."));
         }
 
         student.User.FullName = form.FullName.Trim();
@@ -206,10 +206,10 @@ public class StudentAdminService(IApplicationDbContext db, AccountAdminService a
 
         return
         [
-            new StatCard("Total Students", total.ToString(), null, "bi-mortarboard", "purple"),
-            new StatCard("Active", active.ToString(), null, "bi-check2-circle", "green"),
-            new StatCard("Sessions This Week", sessionsThisWeek.ToString(), null, "bi-calendar-week", "blue"),
-            new StatCard("Attendance Rate", attendance, null, "bi-clipboard-check", "orange")
+            new StatCard(N("Total Students"), total.ToString(), null, "bi-mortarboard", "purple"),
+            new StatCard(N("Active"), active.ToString(), null, "bi-check2-circle", "green"),
+            new StatCard(N("Sessions This Week"), sessionsThisWeek.ToString(), null, "bi-calendar-week", "blue"),
+            new StatCard(N("Attendance Rate"), attendance, null, "bi-clipboard-check", "orange")
         ];
     }
 

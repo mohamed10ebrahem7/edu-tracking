@@ -27,7 +27,7 @@ public class AdminReportService(IApplicationDbContext db, AdminClassService clas
         if (end.DayNumber - start.DayNumber + 1 > AdminReportViewModel.MaxDays)
         {
             start = end.AddDays(-(AdminReportViewModel.MaxDays - 1));
-            notice = $"Reports cover at most {AdminReportViewModel.MaxDays} days, so the start date was moved.";
+            notice = T("Reports cover at most {0} days, so the start date was moved.", AdminReportViewModel.MaxDays);
         }
 
         var fromUtc = clock.StartOfDayUtc(start);
@@ -155,13 +155,13 @@ public class AdminReportService(IApplicationDbContext db, AdminClassService clas
             ClassFill = [.. fill.OrderByDescending(f => f.FillPercent).ThenBy(f => f.Name)],
             Stats =
             [
-                new("Attendance", overall.Rate is { } rate ? $"{rate}%" : "—", $"{overall.Marked} marks", "bi-calendar-check", "green"),
-                new("Meetings held", held.Count.ToString(), cancelled == 0 ? null : $"{cancelled} cancelled", "bi-calendar-week", "purple"),
-                new("Written up", held.Count == 0 ? "—" : $"{Math.Round(held.Count(m => m.Status == SessionStatus.Completed && m.HasReport) * 100m / held.Count, 0)}%",
+                new(N("Attendance"), overall.Rate is { } rate ? $"{rate}%" : "—", T("{0} marks", overall.Marked), "bi-calendar-check", "green"),
+                new(N("Meetings held"), held.Count.ToString(), cancelled == 0 ? null : T("{0} cancelled", cancelled), "bi-calendar-week", "purple"),
+                new(N("Written up"), held.Count == 0 ? "—" : $"{Math.Round(held.Count(m => m.Status == SessionStatus.Completed && m.HasReport) * 100m / held.Count, 0)}%",
                     "Attendance and report", "bi-clipboard-check", "blue"),
-                new("Exam average", examAverage is { } avg ? $"{avg:0.0}%" : "—", allScores == 0 ? "No released results" : $"{allScores} released marks", "bi-award", "orange"),
-                new("Active students", marks.Where(m => m.Attendance is AttendanceStatus.Present or AttendanceStatus.Late)
-                    .Select(m => m.StudentId).Distinct().Count().ToString(), "Attended at least once", "bi-mortarboard", "indigo")
+                new(N("Exam average"), examAverage is { } avg ? $"{avg:0.0}%" : "—", allScores == 0 ? T("No released results") : T("{0} released marks", allScores), "bi-award", "orange"),
+                new(N("Active students"), marks.Where(m => m.Attendance is AttendanceStatus.Present or AttendanceStatus.Late)
+                    .Select(m => m.StudentId).Distinct().Count().ToString(), N("Attended at least once"), "bi-mortarboard", "indigo")
             ]
         };
     }

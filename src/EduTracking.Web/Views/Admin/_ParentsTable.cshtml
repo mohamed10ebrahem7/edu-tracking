@@ -5,38 +5,38 @@
         <div class="panel-search me-auto">
             <i class="bi bi-search"></i>
             <input type="search" name="search" value="@Model.Filter.Search"
-                   placeholder="Search parent or child name..." aria-label="Search parents" />
+                   placeholder="@T("Search parent or child name...")" aria-label="@T("Search parents")" />
         </div>
 
-        <select class="form-select" name="status" aria-label="Filter by status">
-            <option value="">All statuses</option>
+        <select class="form-select" name="status" aria-label="@T("Filter by status")">
+            <option value="">@T("All statuses")</option>
             @foreach (var status in AccountStatus.All)
             {
-                <option value="@status" selected="@(Model.Filter.Status == status)">@status</option>
+                <option value="@status" selected="@(Model.Filter.Status == status)">@T(status)</option>
             }
         </select>
 
         <div class="form-check">
             <input class="form-check-input" type="checkbox" name="withoutChildren" value="true"
                    id="withoutChildren" checked="@(Model.Filter.WithoutChildren == true)" />
-            <label class="form-check-label small text-nowrap" for="withoutChildren">No child linked</label>
+            <label class="form-check-label small text-nowrap" for="withoutChildren">@T("No child linked")</label>
         </div>
 
-        <button class="btn btn-panel-outline" type="submit">Apply</button>
-        <a class="btn btn-panel-outline" asp-action="Parents">Reset</a>
+        <button class="btn btn-panel-outline" type="submit">@T("Apply")</button>
+        <a class="btn btn-panel-outline" asp-action="Parents">@T("Reset")</a>
     </form>
 
     <div class="table-responsive">
         <table class="panel-table">
             <thead>
                 <tr>
-                    <th>Parent</th>
-                    <th>Children</th>
-                    <th>Relationship</th>
-                    <th>Phone</th>
-                    <th>Status</th>
-                    <th>Joined</th>
-                    <th class="text-end">Actions</th>
+                    <th>@T("Parent")</th>
+                    <th>@T("Children")</th>
+                    <th>@T("Relationship")</th>
+                    <th>@T("Phone")</th>
+                    <th>@T("Status")</th>
+                    <th>@T("Joined")</th>
+                    <th class="text-end">@T("Actions")</th>
                 </tr>
             </thead>
             <tbody>
@@ -44,8 +44,8 @@
                 {
                     <tr>
                         <td colspan="7" class="text-center text-secondary py-5">
-                            No parents found.
-                            <a asp-action="CreateParent">Add the first one</a>.
+                            @T("No parents found.")
+                            <a asp-action="CreateParent">@T("Add the first one")</a>.
                         </td>
                     </tr>
                 }
@@ -65,7 +65,7 @@
                         <td>
                             @if (parent.Children.Count == 0)
                             {
-                                <span class="text-secondary small">None linked</span>
+                                <span class="text-secondary small">@T("None linked")</span>
                             }
                             @foreach (var child in parent.Children)
                             {
@@ -73,36 +73,36 @@
                                     @child.Name
                                     @if (child.IsPrimaryContact)
                                     {
-                                        <i class="bi bi-star-fill ms-1" title="Primary contact"></i>
+                                        <i class="bi bi-star-fill ms-1" title="@T("Primary contact")"></i>
                                     }
                                 </span>
                             }
                         </td>
                         <td class="text-secondary">@parent.Relationships</td>
                         <td class="text-secondary">@(string.IsNullOrWhiteSpace(parent.Phone) ? "—" : parent.Phone)</td>
-                        <td><span class="badge-soft tone-@Ui.StatusTone(parent.Status)">@parent.Status</span>
+                        <td><span class="badge-soft tone-@Ui.StatusTone(parent.Status)">@T(parent.Status)</span>
                             @if (parent.IsSelfRegistered)
                             {
-                                <span class="badge-soft tone-gray" title="Signed up on their own">Signed up</span>
+                                <span class="badge-soft tone-gray" title="@T("Signed up on their own")">@T("Signed up")</span>
                             }</td>
                         <td class="text-secondary text-nowrap">@parent.JoinedUtc.ToString("MMM dd, yyyy")</td>
                         <td class="text-end">
                             <div class="dropdown">
                                 <button class="icon-button" type="button" data-bs-toggle="dropdown"
-                                        aria-label="Actions for @parent.Name">
+                                        aria-label="@T("Actions for {0}", parent.Name)">
                                     <i class="bi bi-three-dots-vertical"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
                                         <a class="dropdown-item" asp-action="EditParent" asp-route-id="@parent.Id">
-                                            <i class="bi bi-pencil me-2"></i>Edit
+                                            <i class="bi bi-pencil me-2"></i>@T("Edit")
                                         </a>
                                     </li>
                                     <li>
                                         <form asp-action="ResetParentPassword" method="post">
                                             <input type="hidden" name="id" value="@parent.Id" />
                                             <button class="dropdown-item" type="submit">
-                                                <i class="bi bi-key me-2"></i>Reset password
+                                                <i class="bi bi-key me-2"></i>@T("Reset password")
                                             </button>
                                         </form>
                                     </li>
@@ -114,13 +114,13 @@
                                             @if (parent.IsActive)
                                             {
                                                 <button class="dropdown-item text-danger" type="submit">
-                                                    <i class="bi bi-slash-circle me-2"></i>Deactivate
+                                                    <i class="bi bi-slash-circle me-2"></i>@T("Deactivate")
                                                 </button>
                                             }
                                             else
                                             {
                                                 <button class="dropdown-item" type="submit">
-                                                    <i class="bi bi-check2-circle me-2"></i>@(parent.Status == AccountStatus.AwaitingApproval ? "Approve" : "Reactivate")
+                                                    <i class="bi bi-check2-circle me-2"></i>@(parent.Status == AccountStatus.AwaitingApproval ? T("Approve") : T("Reactivate"))
                                                 </button>
                                             }
                                         </form>
@@ -136,16 +136,16 @@
 
     <div class="table-footer">
         <span class="text-secondary small">
-            Showing @Model.Page.FirstShown–@Model.Page.LastShown of @Model.Page.TotalItems parents
+            @T("Showing {0}–{1} of {2}", Model.Page.FirstShown, Model.Page.LastShown, Model.Page.TotalItems)
         </span>
 
         @if (Model.Page.TotalPages > 1)
         {
-            <nav aria-label="Parent pages">
+            <nav aria-label="@T("Parent pages")">
                 <ul class="pagination pagination-sm mb-0">
                     <li class="page-item @(Model.Page.Current == 1 ? "disabled" : "")">
                         <a class="page-link" asp-action="Parents"
-                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current - 1)">Previous</a>
+                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current - 1)">@T("Previous")</a>
                     </li>
 
                     @* Named pageNumber, not page: Razor would read "@page" as the page directive. *@
@@ -159,7 +159,7 @@
 
                     <li class="page-item @(Model.Page.Current == Model.Page.TotalPages ? "disabled" : "")">
                         <a class="page-link" asp-action="Parents"
-                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current + 1)">Next</a>
+                           asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current + 1)">@T("Next")</a>
                     </li>
                 </ul>
             </nav>

@@ -1,6 +1,6 @@
 @model StudentsPageViewModel
 @{
-    ViewData["Title"] = "Students";
+    ViewData["Title"] = T("Students");
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["ActiveNav"] = "students";
 }
@@ -8,14 +8,14 @@
 <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
     <div>
         <div class="crumbs mb-1">
-            <a asp-action="Index">Dashboard</a> / Users / Students
+            <a asp-action="Index">@T("Dashboard")</a> / @T("Users / Students")
         </div>
-        <h1 class="h5 fw-bold mb-0">Students</h1>
-        <span class="text-secondary small">Manage student accounts, grades and guardians</span>
+        <h1 class="h5 fw-bold mb-0">@T("Students")</h1>
+        <span class="text-secondary small">@T("Manage student accounts, grades and guardians")</span>
     </div>
 
     <a class="btn btn-panel" asp-action="CreateStudent">
-        <i class="bi bi-plus-lg me-1"></i> Add New Student
+        <i class="bi bi-plus-lg me-1"></i> @T("Add New Student")
     </a>
 </div>
 

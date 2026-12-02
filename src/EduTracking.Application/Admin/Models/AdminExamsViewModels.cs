@@ -9,7 +9,7 @@ public class ExamFilter : ListFilter
     public const string AwaitingRelease = "AwaitingRelease";
     public const string Released = "Released";
     public static readonly (string Value, string Label)[] Statuses =
-        [(Upcoming, "Upcoming"), (Draft, "Draft"), (AwaitingRelease, "Marks not released"), (Released, "Results released")];
+        [(Upcoming, N("Upcoming")), (Draft, N("Draft")), (AwaitingRelease, N("Marks not released")), (Released, N("Results released"))];
 
     public Guid? TeacherId { get; init; }
     public int? SubjectId { get; init; }

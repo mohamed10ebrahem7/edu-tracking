@@ -44,16 +44,16 @@ public class AdminDashboardService(IApplicationDbContext db, AdminActivityServic
         var lastWeek = await meetings.CountAsync(s => s.StartUtc >= lastWeekFromUtc && s.StartUtc < weekFromUtc);
 
         int Count(string role) => roleCounts.GetValueOrDefault(role);
-        string? Growth(int added) => added > 0 ? $"+{added} this month" : "No new accounts this month";
+        string? Growth(int added) => added > 0 ? T("+{0} this month", added) : T("No new accounts this month");
 
         var stats = new List<StatCard>
         {
-            new("Total Users", totalUsers.ToString(), Growth(totalNew), "bi-people", "purple"),
-            new("Students", Count(AppRoles.Student).ToString(), Growth(newThisMonth.GetValueOrDefault(AppRoles.Student)), "bi-mortarboard", "green"),
-            new("Teachers", Count(AppRoles.Teacher).ToString(), Growth(newThisMonth.GetValueOrDefault(AppRoles.Teacher)), "bi-person-badge", "blue"),
-            new("Parents", Count(AppRoles.Parent).ToString(), Growth(newThisMonth.GetValueOrDefault(AppRoles.Parent)), "bi-people-fill", "orange"),
-            new("Meetings (This Week)", thisWeek.ToString(),
-                thisWeek > lastWeek ? $"+{thisWeek - lastWeek} on last week" : $"{lastWeek} last week", "bi-calendar-week", "indigo")
+            new(N("Total Users"), totalUsers.ToString(), Growth(totalNew), "bi-people", "purple"),
+            new(N("Students"), Count(AppRoles.Student).ToString(), Growth(newThisMonth.GetValueOrDefault(AppRoles.Student)), "bi-mortarboard", "green"),
+            new(N("Teachers"), Count(AppRoles.Teacher).ToString(), Growth(newThisMonth.GetValueOrDefault(AppRoles.Teacher)), "bi-person-badge", "blue"),
+            new(N("Parents"), Count(AppRoles.Parent).ToString(), Growth(newThisMonth.GetValueOrDefault(AppRoles.Parent)), "bi-people-fill", "orange"),
+            new(N("Meetings (This Week)"), thisWeek.ToString(),
+                thisWeek > lastWeek ? T("+{0} on last week", thisWeek - lastWeek) : T("{0} last week", lastWeek), "bi-calendar-week", "indigo")
         };
 
         // ---------- system overview ----------
@@ -70,16 +70,16 @@ public class AdminDashboardService(IApplicationDbContext db, AdminActivityServic
 
         var overview = new List<OverviewItem>
         {
-            new("Accounts Awaiting Approval", awaitingApproval.ToString(), awaitingApproval == 0 ? "None" : "Sign-ups to check",
+            new(N("Accounts Awaiting Approval"), awaitingApproval.ToString(), awaitingApproval == 0 ? T("None") : T("Sign-ups to check"),
                 awaitingApproval == 0 ? "green" : "orange", "bi-person-check", "/Admin/Approvals"),
-            new("Meetings Today", $"{meetingsToday} scheduled", inProgress > 0 ? $"{inProgress} live" : "Today",
+            new(N("Meetings Today"), T("{0} scheduled", meetingsToday), inProgress > 0 ? T("{0} live", inProgress) : T("Today"),
                 inProgress > 0 ? "green" : "blue", "bi-broadcast", "/Admin/Sessions"),
-            new("Exams This Week", examsThisWeek.ToString(), "Published", "blue", "bi-file-earmark-text", "/Admin/Exams?status=Upcoming"),
-            new("Meetings Needing Attention", needsAttention.ToString(), needsAttention == 0 ? "All done" : "No attendance or report",
+            new(N("Exams This Week"), examsThisWeek.ToString(), N("Published"), "blue", "bi-file-earmark-text", "/Admin/Exams?status=Upcoming"),
+            new(N("Meetings Needing Attention"), needsAttention.ToString(), needsAttention == 0 ? T("All done") : T("No attendance or report"),
                 needsAttention == 0 ? "green" : "orange", "bi-clipboard-data", "/Admin/Sessions?status=NeedsAttention"),
-            new("Join Requests Waiting", waiting.ToString(), waiting == 0 ? "None" : "Teachers to answer",
+            new(N("Join Requests Waiting"), waiting.ToString(), waiting == 0 ? T("None") : T("Teachers to answer"),
                 waiting == 0 ? "green" : "orange", "bi-hourglass-split", "/Admin/Classes"),
-            new("Marks Not Released", awaitingRelease.ToString(), awaitingRelease == 0 ? "None" : "Exams with hidden marks",
+            new(N("Marks Not Released"), awaitingRelease.ToString(), awaitingRelease == 0 ? T("None") : T("Exams with hidden marks"),
                 awaitingRelease == 0 ? "green" : "gray", "bi-award", "/Admin/Exams?status=AwaitingRelease")
         };
 
@@ -120,10 +120,10 @@ public class AdminDashboardService(IApplicationDbContext db, AdminActivityServic
                 Total = totalUsers,
                 Slices =
                 [
-                    new("Students", Count(AppRoles.Student), "purple"),
-                    new("Teachers", Count(AppRoles.Teacher), "green"),
-                    new("Parents", Count(AppRoles.Parent), "orange"),
-                    new("Admins", Count(AppRoles.Admin), "blue")
+                    new(N("Students"), Count(AppRoles.Student), "purple"),
+                    new(N("Teachers"), Count(AppRoles.Teacher), "green"),
+                    new(N("Parents"), Count(AppRoles.Parent), "orange"),
+                    new(N("Admins"), Count(AppRoles.Admin), "blue")
                 ]
             },
             RecentActivities = [.. feed.Select(e => new ActivityItem(e.Title, AdminActivityService.TimeAgo(e.AtUtc, now), e.Icon, e.Tone, e.Link))],
@@ -134,10 +134,10 @@ public class AdminDashboardService(IApplicationDbContext db, AdminActivityServic
                 Local(clock, u.CreatedAtUtc).ToString("MMM d, yyyy")))],
             QuickActions =
             [
-                new("Add New Student", "bi-person-plus", "purple", "CreateStudent"),
-                new("Add New Teacher", "bi-person-badge", "green", "CreateTeacher"),
-                new("Add New Parent", "bi-people", "blue", "CreateParent"),
-                new("Add New Admin", "bi-shield-plus", "orange", "CreateAdmin")
+                new(N("Add New Student"), "bi-person-plus", "purple", "CreateStudent"),
+                new(N("Add New Teacher"), "bi-person-badge", "green", "CreateTeacher"),
+                new(N("Add New Parent"), "bi-people", "blue", "CreateParent"),
+                new(N("Add New Admin"), "bi-shield-plus", "orange", "CreateAdmin")
             ]
         };
     }

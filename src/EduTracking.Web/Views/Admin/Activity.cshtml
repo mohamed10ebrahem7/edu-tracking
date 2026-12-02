@@ -1,32 +1,32 @@
 @model AdminActivityLogViewModel
 @{
-    ViewData["Title"] = "Activity Log";
+    ViewData["Title"] = T("Activity Log");
     ViewData["ActiveNav"] = "activity";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
 }
 
 <div class="mb-3">
-    <h1 class="h5 fw-bold mb-1">Activity Log</h1>
+    <h1 class="h5 fw-bold mb-1">@T("Activity Log")</h1>
     <span class="text-secondary small">
-        What happened across the school, newest first, in @Model.ZoneName. Built from the dates the system records
-        (accounts, join requests, classes, attendance, cancellations, exams); it is not a full audit trail of every edit.
+        @T("What happened across the school, newest first, in {0}.", Ui.ZoneLabel(Model.ZoneName))
+        @T("Built from the dates the system records (accounts, join requests, classes, attendance, cancellations, exams); it is not a full audit trail of every edit.")
     </span>
 </div>
 
 <div class="card-soft">
     <div class="toolbar">
         <div class="filter-tabs">
-            <a class="@(Model.Kind is null ? "active" : "")" asp-action="Activity">All</a>
+            <a class="@(Model.Kind is null ? "active" : "")" asp-action="Activity">@T("All")</a>
             @foreach (var kind in Enum.GetValues<ActivityKind>())
             {
-                <a class="@(Model.Kind == kind ? "active" : "")" asp-action="Activity" asp-route-kind="@kind">@kind</a>
+                <a class="@(Model.Kind == kind ? "active" : "")" asp-action="Activity" asp-route-kind="@kind">@T(kind.ToString())</a>
             }
         </div>
     </div>
 
     @if (Model.Entries.Count == 0)
     {
-        <p class="text-secondary small px-3 py-4 mb-0 text-center">Nothing to show.</p>
+        <p class="text-secondary small px-3 py-4 mb-0 text-center">@T("Nothing to show.")</p>
     }
     else
     {
@@ -45,7 +45,7 @@
                         {
                             @e.Title
                         }
-                        <span class="d-block text-secondary small">@e.Kind</span>
+                        <span class="d-block text-secondary small">@T(e.Kind.ToString())</span>
                     </span>
                     <span class="text-end text-nowrap small">
                         <span class="d-block">@row.WhenLocal.ToString("MMM d, yyyy · HH:mm")</span>
@@ -61,11 +61,11 @@
         <div class="d-flex gap-2 p-3 border-top">
             @if (Model.Page > 1)
             {
-                <a class="btn btn-panel-outline" asp-action="Activity" asp-route-kind="@Model.Kind" asp-route-page="@(Model.Page - 1)">Newer</a>
+                <a class="btn btn-panel-outline" asp-action="Activity" asp-route-kind="@Model.Kind" asp-route-page="@(Model.Page - 1)">@T("Newer")</a>
             }
             @if (Model.HasMore)
             {
-                <a class="btn btn-panel-outline ms-auto" asp-action="Activity" asp-route-kind="@Model.Kind" asp-route-page="@(Model.Page + 1)">Older</a>
+                <a class="btn btn-panel-outline ms-auto" asp-action="Activity" asp-route-kind="@Model.Kind" asp-route-page="@(Model.Page + 1)">@T("Older")</a>
             }
         </div>
     }

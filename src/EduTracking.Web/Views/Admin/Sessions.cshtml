@@ -1,14 +1,14 @@
 @model AdminSessionsViewModel
 @{
-    ViewData["Title"] = "Sessions";
+    ViewData["Title"] = T("Sessions");
     ViewData["ActiveNav"] = "sessions";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     var week = Model.WeekStart.ToString("yyyy-MM-dd");
 }
 
 <div class="mb-3">
-    <h1 class="h5 fw-bold mb-1">Sessions</h1>
-    <span class="text-secondary small">Every meeting of every class. Times in @Model.ZoneName. Teachers take attendance and write reports from their own panel.</span>
+    <h1 class="h5 fw-bold mb-1">@T("Sessions")</h1>
+    <span class="text-secondary small">@T("Every meeting of every class.") @T("Times in {0}.", Ui.ZoneLabel(Model.ZoneName)) @T("Teachers take attendance and write reports from their own panel.")</span>
 </div>
 
 <partial name="Panel/_StatCards" model="Model.Stats" />
@@ -19,44 +19,44 @@
         {
             <div class="btn-group">
                 <a class="btn btn-panel-outline" asp-action="Sessions" asp-route-week="@Model.WeekStart.AddDays(-7).ToString("yyyy-MM-dd")"
-                   asp-route-teacherId="@Model.TeacherId" asp-route-status="@Model.Status" aria-label="Previous week"><i class="bi bi-chevron-left"></i></a>
+                   asp-route-teacherId="@Model.TeacherId" asp-route-status="@Model.Status" aria-label="@T("Previous week")"><i class="bi bi-chevron-left"></i></a>
                 <a class="btn btn-panel-outline" asp-action="Sessions" asp-route-week="@Model.WeekStart.AddDays(7).ToString("yyyy-MM-dd")"
-                   asp-route-teacherId="@Model.TeacherId" asp-route-status="@Model.Status" aria-label="Next week"><i class="bi bi-chevron-right"></i></a>
+                   asp-route-teacherId="@Model.TeacherId" asp-route-status="@Model.Status" aria-label="@T("Next week")"><i class="bi bi-chevron-right"></i></a>
             </div>
             <span class="fw-semibold">@Model.WeekLabel</span>
             @if (!Model.IsCurrentWeek)
             {
-                <a class="link-muted" asp-action="Sessions" asp-route-teacherId="@Model.TeacherId" asp-route-status="@Model.Status">This week</a>
+                <a class="link-muted" asp-action="Sessions" asp-route-teacherId="@Model.TeacherId" asp-route-status="@Model.Status">@T("This week")</a>
             }
             <input type="hidden" name="week" value="@week" />
         }
         else
         {
-            <span class="fw-semibold">Past meetings missing attendance or a report</span>
+            <span class="fw-semibold">@T("Past meetings missing attendance or a report")</span>
         }
 
-        <select class="form-select w-auto ms-auto" name="teacherId" aria-label="Filter by teacher">
-            <option value="">All teachers</option>
+        <select class="form-select w-auto ms-auto" name="teacherId" aria-label="@T("Filter by teacher")">
+            <option value="">@T("All teachers")</option>
             @foreach (var t in Model.Teachers)
             {
                 <option value="@t.Id" selected="@(Model.TeacherId == t.Id)">@t.Name</option>
             }
         </select>
-        <select class="form-select w-auto" name="status" aria-label="Filter by status">
-            <option value="">Any status</option>
+        <select class="form-select w-auto" name="status" aria-label="@T("Filter by status")">
+            <option value="">@T("Any status")</option>
             @foreach (var (value, label) in AdminSessionsViewModel.Statuses)
             {
-                <option value="@value" selected="@(Model.Status == value)">@label</option>
+                <option value="@value" selected="@(Model.Status == value)">@T(label)</option>
             }
         </select>
-        <button class="btn btn-panel-outline" type="submit">Apply</button>
-        <a class="btn btn-panel-outline" asp-action="Sessions">Reset</a>
+        <button class="btn btn-panel-outline" type="submit">@T("Apply")</button>
+        <a class="btn btn-panel-outline" asp-action="Sessions">@T("Reset")</a>
     </form>
 
     <partial name="_MeetingsTable" model="(Model.Meetings, true)" />
 
     @if (Model.IsAttentionList && Model.Meetings.Count == AdminSessionsViewModel.AttentionLimit)
     {
-        <p class="text-secondary small px-3 py-2 mb-0">Showing the newest @AdminSessionsViewModel.AttentionLimit.</p>
+        <p class="text-secondary small px-3 py-2 mb-0">@T("Showing the newest {0}.", AdminSessionsViewModel.AttentionLimit)</p>
     }
 </section>

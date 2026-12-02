@@ -1,32 +1,32 @@
 @model AdminApprovalsViewModel
 @{
-    ViewData["Title"] = "Approvals";
+    ViewData["Title"] = T("Approvals");
     ViewData["ActiveNav"] = "approvals";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
 }
 
 <div class="mb-3">
-    <h1 class="h5 fw-bold mb-1">Approvals</h1>
-    <span class="text-secondary small">Accounts that signed up on their own (or were added by a parent) and are waiting for you.</span>
+    <h1 class="h5 fw-bold mb-1">@T("Approvals")</h1>
+    <span class="text-secondary small">@T("Accounts that signed up on their own (or were added by a parent) and are waiting for you.")</span>
 </div>
 
 <div class="card-soft p-3 mb-3 d-flex flex-wrap gap-4 small">
-    <span>Sign-up: <strong>@(Model.SignUpEnabled ? "open" : "closed")</strong></span>
-    <span>Approval: <strong>@(Model.ApprovalRequired ? "required" : "not required — new accounts can sign in straight away")</strong></span>
-    <span class="text-secondary">Change these in the <code>Registration</code> section of appsettings.json.</span>
+    <span>@T("Sign-up:") <strong>@(Model.SignUpEnabled ? T("open") : T("closed"))</strong></span>
+    <span>@T("Approval:") <strong>@(Model.ApprovalRequired ? T("required") : T("not required — new accounts can sign in straight away"))</strong></span>
+    <span class="text-secondary">@T("Change these in the settings file:") <code>appsettings.json → Registration</code></span>
 </div>
 
 <div class="card-soft">
-    <div class="card-soft-header pb-3"><h2 class="card-soft-title">Waiting (@Model.Waiting.Count)</h2></div>
+    <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Waiting ({0})", Model.Waiting.Count)</h2></div>
     @if (Model.Waiting.Count == 0)
     {
-        <p class="text-secondary small px-3 pb-3 mb-0">Nobody is waiting.</p>
+        <p class="text-secondary small px-3 pb-3 mb-0">@T("Nobody is waiting.")</p>
     }
     else
     {
         <div class="table-responsive">
             <table class="panel-table">
-                <thead><tr><th>Account</th><th>Role</th><th>Details</th><th>Signed up</th><th class="text-end"></th></tr></thead>
+                <thead><tr><th>@T("Account")</th><th>@T("Role")</th><th>@T("Details")</th><th>@T("Signed up")</th><th class="text-end"></th></tr></thead>
                 <tbody>
                     @foreach (var a in Model.Waiting)
                     {
@@ -35,7 +35,7 @@
                                 <span class="d-block fw-semibold">@a.Name</span>
                                 <span class="text-secondary small">@a.UserName</span>
                             </td>
-                            <td><span class="badge-soft tone-@Ui.RoleTone(a.Role)">@a.Role</span></td>
+                            <td><span class="badge-soft tone-@Ui.RoleTone(a.Role)">@Ui.RoleLabel(a.Role)</span></td>
                             <td class="small">
                                 @if (a.Grade is { } grade)
                                 {
@@ -43,7 +43,7 @@
                                 }
                                 @if (a.Parents.Count > 0)
                                 {
-                                    <div class="text-secondary">Added by @string.Join(", ", a.Parents)</div>
+                                    <div class="text-secondary">@T("Added by {0}", Ui.Join(a.Parents))</div>
                                 }
                                 @if (!string.IsNullOrWhiteSpace(a.Email))
                                 {
@@ -57,11 +57,11 @@
                             <td class="text-secondary small text-nowrap">@a.SignedUpUtc.ToString("MMM d, yyyy")</td>
                             <td class="text-end text-nowrap">
                                 <form class="d-inline" asp-action="Approve" asp-route-id="@a.Id" method="post">
-                                    <button class="btn btn-sm btn-panel" type="submit">Approve</button>
+                                    <button class="btn btn-sm btn-panel" type="submit">@T("Approve")</button>
                                 </form>
                                 <form class="d-inline" asp-action="Decline" asp-route-id="@a.Id" method="post"
                                       data-confirm="@T("Decline {0}? The account stays deactivated.", a.Name)">
-                                    <button class="btn btn-sm btn-panel-outline" type="submit">Decline</button>
+                                    <button class="btn btn-sm btn-panel-outline" type="submit">@T("Decline")</button>
                                 </form>
                             </td>
                         </tr>

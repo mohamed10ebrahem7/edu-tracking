@@ -7,54 +7,54 @@
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     var stats = new List<StatCard>
     {
-        new("Marked", $"{e.Statistics.Marked}/{e.Expected}", null, "bi-pencil-square", "purple"),
-        new("Average", e.Statistics.AveragePercent is { } avg ? $"{avg:0.#}%" : "—", null, "bi-graph-up", "blue"),
-        new("Pass rate", e.Statistics.PassRate is { } rate ? $"{rate}%" : "—", $"Pass at {Model.PassMarks:0.##}/{Model.TotalMarks:0.##}", "bi-check2-circle", "green"),
-        new("Highest / lowest", e.Statistics.Highest is { } hi ? $"{hi:0.##} / {e.Statistics.Lowest:0.##}" : "—", null, "bi-arrow-down-up", "orange")
+        new(N("Marked"), $"{e.Statistics.Marked}/{e.Expected}", null, "bi-pencil-square", "purple"),
+        new(N("Average"), e.Statistics.AveragePercent is { } avg ? $"{avg:0.#}%" : "—", null, "bi-graph-up", "blue"),
+        new(N("Pass rate"), e.Statistics.PassRate is { } rate ? $"{rate}%" : "—", T("Pass at {0:0.##}/{1:0.##}", Model.PassMarks, Model.TotalMarks), "bi-check2-circle", "green"),
+        new(N("Highest / lowest"), e.Statistics.Highest is { } hi ? $"{hi:0.##} / {e.Statistics.Lowest:0.##}" : "—", null, "bi-arrow-down-up", "orange")
     };
 }
 
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
-        <div class="crumbs mb-1"><a asp-action="Exams">Exams</a> / @e.Title</div>
+        <div class="crumbs mb-1"><a asp-action="Exams">@T("Exams")</a> / @e.Title</div>
         <h1 class="h5 fw-bold mb-1">@e.Title</h1>
         <span class="text-secondary small">
-            @e.Subject · @Ui.GradeLabel(e.GradeLevel) · set by <a asp-action="EditTeacher" asp-route-id="@e.TeacherId">@e.Teacher</a>
+            @e.Subject · @Ui.GradeLabel(e.GradeLevel) · @T("set by") <a asp-action="EditTeacher" asp-route-id="@e.TeacherId">@e.Teacher</a>
             @if (e.WhenLocal is { } when)
             {
                 <text>· @when.ToString("ddd, MMM d, yyyy · HH:mm")&nbsp;</text>
             }
             @if (Model.DurationMinutes is { } minutes)
             {
-                <text>· @minutes min</text>
+                <text>· @T("{0} min", minutes)</text>
             }
         </span>
     </div>
-    <span class="badge-soft tone-@tone ms-auto align-self-center">@label</span>
+    <span class="badge-soft tone-@tone ms-auto align-self-center">@T(label)</span>
 </div>
 
 @if (!e.Released && e.Statistics.Marked > 0)
 {
-    <div class="alert alert-info small">These marks are not released yet, so students and parents cannot see them. The teacher releases them from their marking sheet.</div>
+    <div class="alert alert-info small">@T("These marks are not released yet, so students and parents cannot see them. The teacher releases them from their marking sheet.")</div>
 }
 
 <partial name="Panel/_StatCards" model="stats" />
 
 <div class="card-soft mt-3">
     <div class="card-soft-header pb-3">
-        <h2 class="card-soft-title">Results (@Model.Results.Count)</h2>
+        <h2 class="card-soft-title">@T("Results ({0})", Model.Results.Count)</h2>
         @if (Model.ReleasedLocal is { } released)
         {
-            <span class="text-secondary small">Released @released.ToString("MMM d, yyyy")</span>
+            <span class="text-secondary small">@T("Released {0:MMM d, yyyy}", released)</span>
         }
     </div>
     <div class="table-responsive">
         <table class="panel-table">
-            <thead><tr><th>Student</th><th>Score</th><th>Grade</th><th>Result</th><th>Feedback</th></tr></thead>
+            <thead><tr><th>@T("Student")</th><th>@T("Score")</th><th>@T("Grade")</th><th>@T("Result")</th><th>@T("Feedback")</th></tr></thead>
             <tbody>
                 @if (Model.Results.Count == 0)
                 {
-                    <tr><td colspan="5" class="text-center text-secondary py-4">No marks entered yet.</td></tr>
+                    <tr><td colspan="5" class="text-center text-secondary py-4">@T("No marks entered yet.")</td></tr>
                 }
                 @foreach (var r in Model.Results)
                 {
@@ -68,14 +68,14 @@
                             }
                             else
                             {
-                                <span class="text-secondary small">Not marked</span>
+                                <span class="text-secondary small">@T("Not marked")</span>
                             }
                         </td>
                         <td>@(r.Grade ?? "—")</td>
                         <td>
                             @if (r.Passed is { } passed)
                             {
-                                <span class="badge-soft tone-@(passed ? "green" : "red")">@(passed ? "Pass" : "Below pass")</span>
+                                <span class="badge-soft tone-@(passed ? "green" : "red")">@(passed ? T("Pass") : T("Below pass"))</span>
                             }
                         </td>
                         <td class="small">@(r.Feedback ?? "—")</td>

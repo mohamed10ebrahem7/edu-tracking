@@ -49,7 +49,7 @@ public class AdminApprovalService(
     {
         if (!await db.Users.AnyAsync(u => u.Id == id && u.AwaitingApproval))
         {
-            return AccountResult.Fail("That account is not waiting for approval.");
+            return AccountResult.Fail(T("That account is not waiting for approval."));
         }
 
         return await accounts.SetActiveAsync(id, true);
@@ -61,7 +61,7 @@ public class AdminApprovalService(
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id && u.AwaitingApproval);
         if (user is null)
         {
-            return AccountResult.Fail("That account is not waiting for approval.");
+            return AccountResult.Fail(T("That account is not waiting for approval."));
         }
 
         user.AwaitingApproval = false;

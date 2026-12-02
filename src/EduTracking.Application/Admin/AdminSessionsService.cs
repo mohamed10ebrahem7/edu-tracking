@@ -57,10 +57,10 @@ public class AdminSessionsService(IApplicationDbContext db, AdminClassService cl
             Meetings = [.. shown],
             Stats =
             [
-                new("Meetings this week", weekMeetings.Count(m => !m.IsCancelled).ToString(), null, "bi-calendar-week", "purple"),
-                new("Completed", weekMeetings.Count(m => m.Status == SessionStatus.Completed).ToString(), "This week", "bi-check2-circle", "green"),
-                new("Cancelled", weekMeetings.Count(m => m.IsCancelled).ToString(), "This week", "bi-calendar-x", "red"),
-                new("Needs attention", attention.ToString(), "All past meetings", "bi-clipboard-data", attention == 0 ? "blue" : "orange")
+                new(N("Meetings this week"), weekMeetings.Count(m => !m.IsCancelled).ToString(), null, "bi-calendar-week", "purple"),
+                new(N("Completed"), weekMeetings.Count(m => m.Status == SessionStatus.Completed).ToString(), N("This week"), "bi-check2-circle", "green"),
+                new(N("Cancelled"), weekMeetings.Count(m => m.IsCancelled).ToString(), N("This week"), "bi-calendar-x", "red"),
+                new(N("Needs attention"), attention.ToString(), N("All past meetings"), "bi-clipboard-data", attention == 0 ? "blue" : "orange")
             ]
         };
     }

@@ -8,7 +8,7 @@ public class AdminSessionsViewModel
     public const string Completed = "Completed";
     public const string Cancelled = "Cancelled";
     public static readonly (string Value, string Label)[] Statuses =
-        [(Upcoming, "Upcoming"), (NeedsAttention, "Needs attention"), (Completed, "Completed"), (Cancelled, "Cancelled")];
+        [(Upcoming, N("Upcoming")), (NeedsAttention, N("Needs attention")), (Completed, N("Completed")), (Cancelled, N("Cancelled"))];
 
     /// <summary>How many "needs attention" meetings are listed at most, newest first.</summary>
     public const int AttentionLimit = 100;

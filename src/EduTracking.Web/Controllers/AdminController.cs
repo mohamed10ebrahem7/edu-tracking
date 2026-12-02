@@ -42,8 +42,8 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Approve(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? "The account";
-        Report(await approvals.ApproveAsync(id), $"{name} is approved and can sign in.");
+        var name = await accounts.GetNameAsync(id) ?? T("The account");
+        Report(await approvals.ApproveAsync(id), T("{0} is approved and can sign in.", name));
         return RedirectToAction(nameof(Approvals));
     }
 
@@ -51,8 +51,8 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Decline(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? "The account";
-        Report(await approvals.DeclineAsync(id), $"{name} was declined and stays deactivated.");
+        var name = await accounts.GetNameAsync(id) ?? T("The account");
+        Report(await approvals.DeclineAsync(id), T("{0} was declined and stays deactivated.", name));
         return RedirectToAction(nameof(Approvals));
     }
 
@@ -165,7 +165,7 @@ public class AdminController(
             return await RedisplayTeacherAsync(form);
         }
 
-        TempData["Success"] = $"{form.FullName} was created. Temporary password: {result.TemporaryPassword}";
+        TempData["Success"] = T("{0} was created. Temporary password: {1}", form.FullName, result.TemporaryPassword);
         return RedirectToAction(nameof(Teachers));
     }
 
@@ -197,7 +197,7 @@ public class AdminController(
             return await RedisplayTeacherAsync(form);
         }
 
-        TempData["Success"] = $"{form.FullName} was updated.";
+        TempData["Success"] = T("{0} was updated.", form.FullName);
         return RedirectToAction(nameof(Teachers));
     }
 
@@ -205,10 +205,10 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetTeacherActive(Guid id, bool isActive)
     {
-        var name = await accounts.GetNameAsync(id) ?? "The teacher";
+        var name = await accounts.GetNameAsync(id) ?? T("The teacher");
         var result = await accounts.SetActiveAsync(id, isActive);
 
-        Report(result, isActive ? $"{name} was reactivated." : $"{name} was deactivated.");
+        Report(result, isActive ? T("{0} was reactivated.", name) : T("{0} was deactivated.", name));
         return RedirectToAction(nameof(Teachers));
     }
 
@@ -216,10 +216,10 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetTeacherPassword(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? "The teacher";
+        var name = await accounts.GetNameAsync(id) ?? T("The teacher");
         var result = await accounts.ResetPasswordAsync(id);
 
-        Report(result, $"New temporary password for {name}: {result.TemporaryPassword}");
+        Report(result, T("New temporary password for {0}: {1}", name, result.TemporaryPassword));
         return RedirectToAction(nameof(Teachers));
     }
 
@@ -266,7 +266,7 @@ public class AdminController(
             return await RedisplayStudentAsync(form);
         }
 
-        TempData["Success"] = $"{form.FullName} was created. Temporary password: {result.TemporaryPassword}";
+        TempData["Success"] = T("{0} was created. Temporary password: {1}", form.FullName, result.TemporaryPassword);
         return RedirectToAction(nameof(Students));
     }
 
@@ -298,7 +298,7 @@ public class AdminController(
             return await RedisplayStudentAsync(form);
         }
 
-        TempData["Success"] = $"{form.FullName} was updated.";
+        TempData["Success"] = T("{0} was updated.", form.FullName);
         return RedirectToAction(nameof(Students));
     }
 
@@ -306,10 +306,10 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetStudentActive(Guid id, bool isActive)
     {
-        var name = await accounts.GetNameAsync(id) ?? "The student";
+        var name = await accounts.GetNameAsync(id) ?? T("The student");
         var result = await accounts.SetActiveAsync(id, isActive);
 
-        Report(result, isActive ? $"{name} was reactivated." : $"{name} was deactivated.");
+        Report(result, isActive ? T("{0} was reactivated.", name) : T("{0} was deactivated.", name));
         return RedirectToAction(nameof(Students));
     }
 
@@ -317,10 +317,10 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetStudentPassword(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? "The student";
+        var name = await accounts.GetNameAsync(id) ?? T("The student");
         var result = await accounts.ResetPasswordAsync(id);
 
-        Report(result, $"New temporary password for {name}: {result.TemporaryPassword}");
+        Report(result, T("New temporary password for {0}: {1}", name, result.TemporaryPassword));
         return RedirectToAction(nameof(Students));
     }
 
@@ -367,7 +367,7 @@ public class AdminController(
             return await RedisplayParentAsync(form);
         }
 
-        TempData["Success"] = $"{form.FullName} was created. Temporary password: {result.TemporaryPassword}";
+        TempData["Success"] = T("{0} was created. Temporary password: {1}", form.FullName, result.TemporaryPassword);
         return RedirectToAction(nameof(Parents));
     }
 
@@ -399,7 +399,7 @@ public class AdminController(
             return await RedisplayParentAsync(form);
         }
 
-        TempData["Success"] = $"{form.FullName} was updated.";
+        TempData["Success"] = T("{0} was updated.", form.FullName);
         return RedirectToAction(nameof(Parents));
     }
 
@@ -407,10 +407,10 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetParentActive(Guid id, bool isActive)
     {
-        var name = await accounts.GetNameAsync(id) ?? "The parent";
+        var name = await accounts.GetNameAsync(id) ?? T("The parent");
         var result = await accounts.SetActiveAsync(id, isActive);
 
-        Report(result, isActive ? $"{name} was reactivated." : $"{name} was deactivated.");
+        Report(result, isActive ? T("{0} was reactivated.", name) : T("{0} was deactivated.", name));
         return RedirectToAction(nameof(Parents));
     }
 
@@ -418,10 +418,10 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetParentPassword(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? "The parent";
+        var name = await accounts.GetNameAsync(id) ?? T("The parent");
         var result = await accounts.ResetPasswordAsync(id);
 
-        Report(result, $"New temporary password for {name}: {result.TemporaryPassword}");
+        Report(result, T("New temporary password for {0}: {1}", name, result.TemporaryPassword));
         return RedirectToAction(nameof(Parents));
     }
 
@@ -462,7 +462,7 @@ public class AdminController(
             return View("AdminForm", form);
         }
 
-        TempData["Success"] = $"{form.FullName} was created. Temporary password: {result.TemporaryPassword}";
+        TempData["Success"] = T("{0} was created. Temporary password: {1}", form.FullName, result.TemporaryPassword);
         return RedirectToAction(nameof(Admins));
     }
 
@@ -494,7 +494,7 @@ public class AdminController(
             return View("AdminForm", form);
         }
 
-        TempData["Success"] = $"{form.FullName} was updated.";
+        TempData["Success"] = T("{0} was updated.", form.FullName);
         return RedirectToAction(nameof(Admins));
     }
 
@@ -502,10 +502,10 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetAdminActive(Guid id, bool isActive)
     {
-        var name = await accounts.GetNameAsync(id) ?? "The admin";
+        var name = await accounts.GetNameAsync(id) ?? T("The admin");
         var result = await admins.SetActiveAsync(id, isActive, CurrentUserId);
 
-        Report(result, isActive ? $"{name} was reactivated." : $"{name} was deactivated.");
+        Report(result, isActive ? T("{0} was reactivated.", name) : T("{0} was deactivated.", name));
         return RedirectToAction(nameof(Admins));
     }
 
@@ -513,10 +513,10 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetAdminPassword(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? "The admin";
+        var name = await accounts.GetNameAsync(id) ?? T("The admin");
         var result = await admins.ResetPasswordAsync(id, CurrentUserId);
 
-        Report(result, $"New temporary password for {name}: {result.TemporaryPassword}");
+        Report(result, T("New temporary password for {0}: {1}", name, result.TemporaryPassword));
         return RedirectToAction(nameof(Admins));
     }
 
