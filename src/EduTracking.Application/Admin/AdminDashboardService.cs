@@ -71,13 +71,13 @@ public class AdminDashboardService(IApplicationDbContext db, AdminActivityServic
         {
             new("Meetings Today", $"{meetingsToday} scheduled", inProgress > 0 ? $"{inProgress} live" : "Today",
                 inProgress > 0 ? "green" : "blue", "bi-broadcast", "/Admin/Sessions"),
-            new("Exams This Week", examsThisWeek.ToString(), "Published", "blue", "bi-file-earmark-text", null),
+            new("Exams This Week", examsThisWeek.ToString(), "Published", "blue", "bi-file-earmark-text", "/Admin/Exams?status=Upcoming"),
             new("Meetings Needing Attention", needsAttention.ToString(), needsAttention == 0 ? "All done" : "No attendance or report",
                 needsAttention == 0 ? "green" : "orange", "bi-clipboard-data", "/Admin/Sessions?status=NeedsAttention"),
             new("Join Requests Waiting", waiting.ToString(), waiting == 0 ? "None" : "Teachers to answer",
                 waiting == 0 ? "green" : "orange", "bi-hourglass-split", "/Admin/Classes"),
             new("Marks Not Released", awaitingRelease.ToString(), awaitingRelease == 0 ? "None" : "Exams with hidden marks",
-                awaitingRelease == 0 ? "green" : "gray", "bi-award", null)
+                awaitingRelease == 0 ? "green" : "gray", "bi-award", "/Admin/Exams?status=AwaitingRelease")
         };
 
         // ---------- recent users ----------

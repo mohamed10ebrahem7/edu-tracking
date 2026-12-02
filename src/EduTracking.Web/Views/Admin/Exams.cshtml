@@ -1,0 +1,77 @@
+@model AdminExamsViewModel
+@{
+    ViewData["Title"] = "Exams";
+    ViewData["ActiveNav"] = "exams";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+}
+
+<div class="mb-3">
+    <h1 class="h5 fw-bold mb-1">Exams</h1>
+    <span class="text-secondary small">Every exam, whoever set it. Teachers set, mark and release their own exams. Times in @Model.ZoneName.</span>
+</div>
+
+<partial name="Panel/_StatCards" model="Model.Stats" />
+
+<section class="card-soft mt-3">
+    <form class="toolbar flex-wrap" method="get" asp-action="Exams">
+        <div class="panel-search me-auto">
+            <i class="bi bi-search"></i>
+            <input type="search" name="search" value="@Model.Filter.Search" placeholder="Search exam, subject or teacher..." aria-label="Search exams" />
+        </div>
+        <select class="form-select w-auto" name="teacherId" aria-label="Filter by teacher">
+            <option value="">All teachers</option>
+            @foreach (var t in Model.Teachers)
+            {
+                <option value="@t.Id" selected="@(Model.Filter.TeacherId == t.Id)">@t.Name</option>
+            }
+        </select>
+        <select class="form-select w-auto" name="subjectId" aria-label="Filter by subject">
+            <option value="">All subjects</option>
+            @foreach (var s in Model.Subjects)
+            {
+                <option value="@s.Id" selected="@(Model.Filter.SubjectId == s.Id)">@s.Name</option>
+            }
+        </select>
+        <select class="form-select w-auto" name="status" aria-label="Filter by status">
+            <option value="">Any status</option>
+            @foreach (var (value, label) in ExamFilter.Statuses)
+            {
+                <option value="@value" selected="@(Model.Filter.Status == value)">@label</option>
+            }
+        </select>
+        <button class="btn btn-panel-outline" type="submit">Apply</button>
+        <a class="btn btn-panel-outline" asp-action="Exams">Reset</a>
+    </form>
+
+    <div class="table-responsive">
+        <table class="panel-table">
+            <thead>
+                <tr><th>Exam</th><th>Teacher</th><th>When</th><th>Marked</th><th>Average</th><th>Pass rate</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Exams.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-secondary py-5">No exams match.</td></tr>
+                }
+                @foreach (var e in Model.Exams)
+                {
+                    var (tone, label) = e.Badge;
+                    <tr>
+                        <td>
+                            <a class="fw-semibold text-decoration-none" asp-action="Exam" asp-route-id="@e.Id">@e.Title</a>
+                            <div class="text-secondary small">@e.Subject · @Ui.GradeLabel(e.GradeLevel)</div>
+                        </td>
+                        <td><a class="text-decoration-none" asp-action="EditTeacher" asp-route-id="@e.TeacherId">@e.Teacher</a></td>
+                        <td class="text-secondary small">@(e.WhenLocal?.ToString("ddd, MMM d · HH:mm") ?? "—")</td>
+                        <td>@e.Statistics.Marked/@e.Expected</td>
+                        <td>@(e.Statistics.AveragePercent is { } avg ? $"{avg:0.#}%" : "—")</td>
+                        <td>@(e.Statistics.PassRate is { } rate ? $"{rate}%" : "—")</td>
+                        <td><span class="badge-soft tone-@tone">@label</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model='new PagerModel(Model.Page, Model.Filter, "Exams", "exams")' />
+</section>

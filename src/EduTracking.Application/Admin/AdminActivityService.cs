@@ -158,7 +158,7 @@ public class AdminActivityService(IApplicationDbContext db)
 
             entries.AddRange(created.Select(e => new ActivityEntry(e.CreatedAtUtc, ActivityKind.Exams,
                 $"{e.Teacher} {(e.IsPublished ? "set" : "drafted")} the exam “{e.Title}”", "bi-file-earmark-text", "blue",
-                null)));
+                ExamLink(e.Id))));
 
             var released = await db.Exams
                 .AsNoTracking()
@@ -169,7 +169,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .ToListAsync();
 
             entries.AddRange(released.Select(e => new ActivityEntry(e.At, ActivityKind.Exams,
-                $"{e.Teacher} released the results of “{e.Title}”", "bi-award", "indigo", null)));
+                $"{e.Teacher} released the results of “{e.Title}”", "bi-award", "indigo", ExamLink(e.Id))));
         }
 
         return [.. entries.OrderByDescending(e => e.AtUtc).Skip(skip).Take(take)];
@@ -186,6 +186,8 @@ public class AdminActivityService(IApplicationDbContext db)
     }
 
     private static string ClassLink(int groupId) => $"/Admin/Class/{groupId}";
+
+    private static string ExamLink(int examId) => $"/Admin/Exam/{examId}";
 
     private static string? EditLink(string? role, Guid id) => role switch
     {
