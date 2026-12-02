@@ -45,11 +45,22 @@ public abstract class ParentPageModel
     public ChildSummary? Child { get; set; }
 }
 
-/// <summary>"My Children": one card per linked child.</summary>
+/// <summary>"My Children": what is coming up across the family, then one card per child.</summary>
 public class ParentHomeViewModel : ParentPageModel
 {
+    /// <summary>How far back "recent absences" looks.</summary>
+    public const int AbsenceWindowDays = 14;
+
     public IReadOnlyList<ChildCard> Cards { get; init; } = [];
+    public IReadOnlyList<StatCard> Stats { get; init; } = [];
+    public IReadOnlyList<FamilyItem<Students.StudentMeeting>> Upcoming { get; init; } = [];
+    public IReadOnlyList<FamilyItem<Students.MyRequestRow>> Pending { get; init; } = [];
+    public IReadOnlyList<FamilyItem<Students.ExamResultRow>> Results { get; init; } = [];
+    public IReadOnlyList<FamilyItem<Students.StudentMeeting>> Absences { get; init; } = [];
 }
+
+/// <summary>Something about one of the children, on a family-wide list.</summary>
+public record FamilyItem<T>(ChildSummary Child, T Item);
 
 public record ChildCard(
     ChildSummary Child,

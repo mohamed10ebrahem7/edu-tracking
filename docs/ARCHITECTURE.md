@@ -56,6 +56,7 @@ The use cases, grouped by feature:
 | `Admin/` | `TeacherAdminService`, `StudentAdminService`, `ParentAdminService`, `AdminUserService` |
 | `Teaching/` | `ClassGroupService`, `TeacherScheduleService`, `TeacherAvailabilityService`, `TeacherMeetingService` (meeting page, link, cancel, attendance, report), `TeacherClassesService`, `TeacherExamService` (exams, marking, releasing results), `TeacherStudentsService`; `ClassPlaces` (the one way a place is claimed or released) and `TeacherContext` (teacher's clock and subject line) |
 | `Students/` | `StudentPortalService`, `StudentClassService`, `StudentScheduleService`, `StudentReportService`, `StudentDashboardService` |
+| `Parents/` | `ParentPortalService`: the parent's linked children and every parent page, built on the student services |
 | `Accounts/` (self) | `AccountSelfService`: a user changing their own password |
 
 Each feature folder has a `Models/` folder with the page and form models the services build
@@ -75,6 +76,18 @@ database provider or the concrete context. `AddApplication()` registers the serv
   the student's own time zone.
 - Student services take the acting user separately from the student, so a parent portal can
   reuse them for each child.
+
+### Parent portal
+
+- A parent sees only the active children an admin linked to them (`ParentStudent`).
+  `ParentHeader.Resolve` picks the child a page is about; `ParentController.ForChildAsync`
+  turns an unlinked child into a 404, also for posts.
+- Parent pages reuse the student services. `StudentScheduleService.GetHistoryAsync` and
+  `StudentReportService.GetAsync` take `forParent`: the teacher's rating and comment are left
+  out (and out of averages) where the teacher unticked "Parents can see"
+  (`SessionParticipant.IsVisibleToParent`). Attendance and released results are always shown.
+- Join requests, withdrawals and leaving go through `StudentClassService` with the parent as
+  the acting user; the teacher's request list shows "by <name> (parent)".
 
 ### How the teacher side feeds the student portal
 

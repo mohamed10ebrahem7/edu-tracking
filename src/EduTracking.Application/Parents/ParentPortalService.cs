@@ -49,15 +49,53 @@ public class ParentPortalService(
             .ToDictionaryAsync(s => s.UserId, s => s.School);
 
         var cards = new List<ChildCard>();
+        var upcoming = new List<FamilyItem<StudentMeeting>>();
+        var pending = new List<FamilyItem<MyRequestRow>>();
+        var results = new List<FamilyItem<ExamResultRow>>();
+        var absences = new List<FamilyItem<StudentMeeting>>();
+        var meetingsThisWeek = 0;
+
         foreach (var child in header.Children)
         {
             var mine = await classes.GetMyClassesAsync(child.StudentId);
-            var next = await schedule.GetUpcomingAsync(child.StudentId, child.TimeZoneId, 1);
+            var next = await schedule.GetUpcomingAsync(child.StudentId, child.TimeZoneId, 5);
+            var week = await schedule.GetWeekAsync(child.StudentId, null);
+            var history = await schedule.GetHistoryAsync(child.StudentId, 1, forParent: true);
+            var (_, released) = await reports.GetSummaryAsync(child.StudentId, child.TimeZoneId, forParent: true);
+
             cards.Add(new ChildCard(child, schools.GetValueOrDefault(child.StudentId),
                 mine?.Current.Count ?? 0, mine?.PendingCount ?? 0, next.FirstOrDefault()));
+
+            upcoming.AddRange(next.Select(m => new FamilyItem<StudentMeeting>(child, m)));
+            pending.AddRange((mine?.Requests ?? [])
+                .Where(r => r.Status == BookingRequestStatus.Pending)
+                .Select(r => new FamilyItem<MyRequestRow>(child, r)));
+            results.AddRange(released.Take(5).Select(r => new FamilyItem<ExamResultRow>(child, r)));
+            meetingsThisWeek += week?.MeetingCount ?? 0;
+
+            var since = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-ParentHomeViewModel.AbsenceWindowDays));
+            absences.AddRange((history?.Entries ?? [])
+                .Select(e => e.Meeting)
+                .Where(m => m.Attendance == AttendanceStatus.Absent && m.Date >= since)
+                .Select(m => new FamilyItem<StudentMeeting>(child, m)));
         }
 
-        return header.Apply(new ParentHomeViewModel { Cards = cards });
+        return header.Apply(new ParentHomeViewModel
+        {
+            Cards = cards,
+            Upcoming = [.. upcoming.OrderBy(u => u.Item.Date).ThenBy(u => u.Item.Start).Take(6)],
+            Pending = [.. pending.OrderByDescending(p => p.Item.RequestedAtUtc)],
+            Results = [.. results.OrderByDescending(r => r.Item.TakenOnLocal).Take(5)],
+            Absences = [.. absences.OrderByDescending(a => a.Item.Date)],
+            Stats =
+            [
+                new("Children", header.Children.Count.ToString(), null, "bi-people", "purple"),
+                new("Classes this week", meetingsThisWeek.ToString(), null, "bi-calendar-week", "blue"),
+                new("Waiting for an answer", pending.Count.ToString(), pending.Count == 0 ? null : "Join requests", "bi-hourglass-split", "orange"),
+                new("Recent absences", absences.Count.ToString(), $"Last {ParentHomeViewModel.AbsenceWindowDays} days",
+                    "bi-exclamation-circle", absences.Count == 0 ? "green" : "red")
+            ]
+        });
     }
 
     // ---------- one child ----------

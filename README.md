@@ -3,8 +3,8 @@
 An ASP.NET Core MVC platform for running tutoring classes. Admins manage teacher, student,
 parent and admin accounts; teachers publish their weekly working hours and time off, create
 class groups with a weekly schedule, approve join requests and manage members on a week
-schedule grid; students find classes, ask to join, and follow their schedule and results.
-The parent panel is in progress.
+schedule grid; students find classes, ask to join, and follow their schedule and results;
+parents follow each linked child and can ask to join classes for them.
 
 The solution follows **Clean Architecture** with an MVC presentation layer.
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -19,6 +19,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   or a report; exams with a marking sheet and a "release results" step; a Students page
 - Student portal: dashboard, find a class and ask to join, my classes and requests (withdraw,
   leave), weekly schedule and past sessions with feedback, reports and marks, my account
+- Parent portal: family dashboard (coming up, requests, results, recent absences) and, per
+  linked child, schedule and past sessions, classes and join requests, reports and marks;
+  feedback a teacher keeps from parents stays hidden
 - First sign-in with an admin-issued temporary password forces a password change (all roles)
 - Times stored in UTC and shown in each user's time zone, safe across daylight-saving changes
 
@@ -79,6 +82,7 @@ EduTracking.slnx
 │   │   ├── Admin/                   #   teacher/student/parent/admin management
 │   │   ├── Teaching/                #   class groups, schedule grid, availability
 │   │   ├── Students/                #   student portal: classes, schedule, reports, dashboard
+│   │   ├── Parents/                 #   parent portal, built on the student services
 │   │   └── Common/                  #   DbContext port, shared UI helpers
 │   ├── EduTracking.Infrastructure/  # EF Core DbContext, configurations, migrations, seeding, Identity
 │   └── EduTracking.Web/             # MVC controllers, Razor views, static assets, composition root

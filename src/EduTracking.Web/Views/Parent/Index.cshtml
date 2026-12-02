@@ -4,11 +4,12 @@
     ViewData["ActiveNav"] = "home";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.PanelSubtitle;
+    var several = Model.Children.Count > 1;
 }
 
 <div class="mb-3">
-    <h1 class="h5 fw-bold mb-1">My Children</h1>
-    <span class="text-secondary small">Follow each child's classes, schedule and results.</span>
+    <h1 class="h5 fw-bold mb-1">Welcome, @Model.CurrentUserName.Split(' ')[0]</h1>
+    <span class="text-secondary small">What is coming up for your @(several ? "children" : "child"), and how it is going.</span>
 </div>
 
 @if (Model.Cards.Count == 0)
@@ -17,6 +18,113 @@
 }
 else
 {
+    <partial name="Panel/_StatCards" model="Model.Stats" />
+
+    <div class="row g-3 mt-0">
+        <div class="col-xl-7">
+            <div class="card-soft mb-3">
+                <div class="card-soft-header pb-3"><h2 class="card-soft-title">Coming up</h2></div>
+                @if (Model.Upcoming.Count == 0)
+                {
+                    <p class="text-secondary small px-3 pb-3 mb-0">No classes coming up.</p>
+                }
+                else
+                {
+                    <ul class="tidy-list">
+                        @foreach (var (child, m) in Model.Upcoming)
+                        {
+                            <li>
+                                <div class="text-center" style="min-width: 3.5rem">
+                                    <div class="text-secondary small">@m.Date.ToString("ddd")</div>
+                                    <div class="fw-bold fs-5 lh-1">@m.Date.Day</div>
+                                    <div class="text-secondary small">@m.Date.ToString("MMM")</div>
+                                </div>
+                                <div>
+                                    <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-child="@child.StudentId" asp-route-id="@m.GroupId">@m.ClassName</a>
+                                    <div class="text-secondary small">@m.TimeLabel · @m.Subject · @m.Teacher</div>
+                                </div>
+                                @if (several)
+                                {
+                                    <span class="badge-soft tone-purple ms-auto">@child.FirstName</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <div class="card-soft">
+                <div class="card-soft-header pb-3"><h2 class="card-soft-title">Latest results</h2></div>
+                @if (Model.Results.Count == 0)
+                {
+                    <p class="text-secondary small px-3 pb-3 mb-0">No results released yet.</p>
+                }
+                else
+                {
+                    <ul class="tidy-list">
+                        @foreach (var (child, r) in Model.Results)
+                        {
+                            <li>
+                                <div>
+                                    <a class="fw-semibold text-decoration-none" asp-action="Reports" asp-route-child="@child.StudentId">@r.Title</a>
+                                    <div class="text-secondary small">
+                                        @(several ? $"{child.FirstName} · " : "")@r.Subject · @(r.TakenOnLocal?.ToString("MMM d") ?? "")
+                                    </div>
+                                </div>
+                                <span class="ms-auto fw-semibold">@r.Score.ToString("0.##")/@r.TotalMarks.ToString("0.##")</span>
+                                <span class="badge-soft tone-@(r.Passed ? "green" : "red")">@r.Percent.ToString("0.#")%</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="col-xl-5">
+            @if (Model.Absences.Count > 0)
+            {
+                <div class="card-soft mb-3">
+                    <div class="card-soft-header pb-3"><h2 class="card-soft-title">Recent absences</h2></div>
+                    <ul class="tidy-list">
+                        @foreach (var (child, m) in Model.Absences)
+                        {
+                            <li>
+                                <span class="badge-soft tone-red">Absent</span>
+                                <div>
+                                    <a class="fw-semibold text-decoration-none" asp-action="History" asp-route-child="@child.StudentId">@child.FirstName · @m.ClassName</a>
+                                    <div class="text-secondary small">@m.Date.ToString("dddd, MMM d") · @m.TimeLabel</div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <div class="card-soft">
+                <div class="card-soft-header pb-3"><h2 class="card-soft-title">Waiting for an answer</h2></div>
+                @if (Model.Pending.Count == 0)
+                {
+                    <p class="text-secondary small px-3 pb-3 mb-0">No open join requests.</p>
+                }
+                else
+                {
+                    <ul class="tidy-list">
+                        @foreach (var (child, r) in Model.Pending)
+                        {
+                            <li>
+                                <div>
+                                    <a class="fw-semibold text-decoration-none" asp-action="Classes" asp-route-child="@child.StudentId">@r.ClassName</a>
+                                    <div class="text-secondary small">@child.FirstName · @r.Teacher · asked @r.RequestedAtUtc.ToString("MMM d")</div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h6 fw-bold mt-4 mb-2">Your @(several ? "children" : "child")</h2>
     <div class="row g-3 row-cols-1 row-cols-lg-2">
         @foreach (var card in Model.Cards)
         {
@@ -37,23 +145,14 @@ else
                             </div>
                         </div>
                     </div>
-
                     <div class="d-flex gap-4 mb-3">
                         <div><div class="stat-label">Classes</div><div class="fw-bold fs-5">@card.CurrentClasses</div></div>
                         <div><div class="stat-label">Waiting to join</div><div class="fw-bold fs-5">@card.PendingRequests</div></div>
                     </div>
-
-                    <div class="small mt-auto">
-                        @if (card.NextMeeting is { } next)
-                        {
-                            <span class="text-secondary">Next class:</span>
-                            <span class="fw-semibold">@next.ClassName</span>
-                            <span class="text-secondary">· @next.Date.ToString("ddd, MMM d") · @next.TimeLabel</span>
-                        }
-                        else
-                        {
-                            <span class="text-secondary">No classes coming up.</span>
-                        }
+                    <div class="d-flex flex-wrap gap-2 mt-auto">
+                        <a class="btn btn-sm btn-panel-outline" asp-action="Schedule" asp-route-child="@c.StudentId">Schedule</a>
+                        <a class="btn btn-sm btn-panel-outline" asp-action="Classes" asp-route-child="@c.StudentId">Classes</a>
+                        <a class="btn btn-sm btn-panel-outline" asp-action="Reports" asp-route-child="@c.StudentId">Reports &amp; marks</a>
                     </div>
                 </div>
             </div>
