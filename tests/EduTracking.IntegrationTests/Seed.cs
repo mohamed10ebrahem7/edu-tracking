@@ -210,15 +210,21 @@ public static class Classroom
             return exam.Id;
         });
 
+    /// <summary>Records a mark and, unless told otherwise, releases the exam's results.</summary>
     public static Task<int> MarkExamAsync(TestApp app, int examId, Guid studentId, decimal? score, string? grade = null,
-        string? feedback = null) =>
-        app.Db(db =>
+        string? feedback = null, bool release = true) =>
+        app.Db(async db =>
         {
             db.ExamAttempts.Add(new ExamAttempt
             {
                 ExamId = examId, StudentId = studentId, Score = score, Grade = grade, TeacherFeedback = feedback,
                 SubmittedAtUtc = DateTime.UtcNow.AddDays(-examId), GradedAtUtc = score is null ? null : DateTime.UtcNow
             });
-            return db.SaveChangesAsync();
+            if (release)
+            {
+                var exam = await db.Exams.SingleAsync(e => e.Id == examId);
+                exam.ResultsReleasedAtUtc ??= DateTime.UtcNow;
+            }
+            return await db.SaveChangesAsync();
         });
 }

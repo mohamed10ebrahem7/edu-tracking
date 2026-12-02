@@ -11,6 +11,9 @@ namespace EduTracking.Application.Teaching;
 /// </summary>
 public class TeacherExamService(IApplicationDbContext db)
 {
+    public const int MaxFeedbackLength = 2000;
+    public const int MaxGradeLength = 5;
+
     // ---------- list ----------
 
     public async Task<TeacherExamsViewModel> ListAsync(Guid teacherId, string currentUserName)
@@ -39,7 +42,8 @@ public class TeacherExamService(IApplicationDbContext db)
                     .Select(m => m.StudentId)
                     .Distinct()
                     .Count(),
-                Marked = e.Attempts.Count(a => a.Score != null)
+                Marked = e.Attempts.Count(a => a.Score != null),
+                Released = e.ResultsReleasedAtUtc != null
             })
             .ToListAsync();
 
@@ -48,7 +52,7 @@ public class TeacherExamService(IApplicationDbContext db)
             e.ScheduledAtUtc,
             Row = new TeacherExamRow(e.Id, e.Title, e.Subject, e.GradeLevel,
                 e.ScheduledAtUtc is { } at ? Local(clock, at) : null,
-                e.DurationMinutes, e.TotalMarks, e.IsPublished, Math.Max(e.Expected, e.Marked), e.Marked)
+                e.DurationMinutes, e.TotalMarks, e.IsPublished, Math.Max(e.Expected, e.Marked), e.Marked, e.Released)
         }).ToList();
 
         return new TeacherExamsViewModel
@@ -213,7 +217,245 @@ public class TeacherExamService(IApplicationDbContext db)
         return GroupResult.Ok(0, "Exam deleted.");
     }
 
+    // ---------- marking ----------
+
+    public async Task<GradebookViewModel?> GetGradebookAsync(Guid teacherId, int examId, string currentUserName)
+    {
+        var exam = await db.Exams
+            .AsNoTracking()
+            .Where(e => e.Id == examId && e.CreatedByTeacherId == teacherId)
+            .Select(e => new
+            {
+                e.Id, e.Title, Subject = e.Subject.Name, e.SubjectId, e.GradeLevel, e.ScheduledAtUtc,
+                e.TotalMarks, e.PassMarks, e.IsPublished, e.ResultsReleasedAtUtc
+            })
+            .FirstOrDefaultAsync();
+
+        if (exam is null)
+        {
+            return null;
+        }
+
+        var clock = await db.TeacherClockAsync(teacherId);
+        var expected = await ExpectedStudents(teacherId, exam.SubjectId, exam.GradeLevel)
+            .Select(s => new { s.UserId, s.User.FullName, s.GradeLevel })
+            .ToListAsync();
+
+        var attempts = await db.ExamAttempts
+            .AsNoTracking()
+            .Where(a => a.ExamId == examId)
+            .Select(a => new { a.StudentId, a.Student.User.FullName, a.Student.GradeLevel, a.Score, a.Grade, a.TeacherFeedback })
+            .ToListAsync();
+
+        var rows = expected
+            .Select(s => (s.UserId, s.FullName, s.GradeLevel))
+            .Concat(attempts.Where(a => expected.All(e => e.UserId != a.StudentId)).Select(a => (UserId: a.StudentId, a.FullName, a.GradeLevel)))
+            .Select(s =>
+            {
+                var attempt = attempts.FirstOrDefault(a => a.StudentId == s.UserId);
+                return new GradebookRow(s.UserId, s.FullName, s.GradeLevel, expected.Any(e => e.UserId == s.UserId),
+                    attempt?.Score, attempt?.Grade, attempt?.TeacherFeedback);
+            })
+            .OrderBy(r => r.Name)
+            .ToList();
+
+        var others = await db.ClassGroupMembers
+            .AsNoTracking()
+            .Where(m => m.ClassGroup.TeacherId == teacherId && m.Status == MemberStatus.Active)
+            .Select(m => new { m.StudentId, m.Student.User.FullName })
+            .Distinct()
+            .ToListAsync();
+
+        return new GradebookViewModel
+        {
+            CurrentUserName = currentUserName,
+            Subjects = await db.TeacherSubjectLineAsync(teacherId),
+            ExamId = exam.Id,
+            Title = exam.Title,
+            Subject = exam.Subject,
+            GradeLevel = exam.GradeLevel,
+            WhenLocal = exam.ScheduledAtUtc is { } at ? Local(clock, at) : null,
+            TotalMarks = exam.TotalMarks,
+            PassMarks = exam.PassMarks,
+            IsPublished = exam.IsPublished,
+            HasStarted = exam.ScheduledAtUtc is null || exam.ScheduledAtUtc <= DateTime.UtcNow,
+            ResultsReleasedLocal = exam.ResultsReleasedAtUtc is { } released ? Local(clock, released) : null,
+            Rows = rows,
+            OtherStudents = [.. others
+                .Where(o => rows.All(r => r.StudentId != o.StudentId))
+                .OrderBy(o => o.FullName)
+                .Select(o => new StudentChoice(o.StudentId, o.FullName))]
+        };
+    }
+
+    /// <summary>
+    /// Saves scores, letter grades and feedback. An empty score leaves the student unmarked.
+    /// Marks can be corrected after release; students then see the corrected mark.
+    /// </summary>
+    public async Task<GroupResult> SaveMarksAsync(Guid teacherId, int examId, IReadOnlyList<MarkInput> rows)
+    {
+        var (exam, error) = await MarkableExamAsync(teacherId, examId);
+        if (exam is null)
+        {
+            return GroupResult.Fail(error!);
+        }
+
+        var allowed = await AllowedStudentsAsync(teacherId, exam);
+
+        foreach (var row in rows)
+        {
+            if (!allowed.Contains(row.StudentId))
+            {
+                return GroupResult.Fail("One of the students is not one of yours.");
+            }
+
+            if (row.Score is { } score && (score < 0 || score > exam.TotalMarks))
+            {
+                return GroupResult.Fail($"Scores must be between 0 and {exam.TotalMarks:0.##}.");
+            }
+
+            if (row.LetterGrade?.Trim().Length > MaxGradeLength)
+            {
+                return GroupResult.Fail($"Keep letter grades to {MaxGradeLength} characters.");
+            }
+
+            if (row.Feedback?.Trim().Length > MaxFeedbackLength)
+            {
+                return GroupResult.Fail($"Keep feedback to {MaxFeedbackLength} characters.");
+            }
+        }
+
+        var attempts = await db.ExamAttempts.Where(a => a.ExamId == examId).ToDictionaryAsync(a => a.StudentId);
+        var now = DateTime.UtcNow;
+
+        foreach (var row in rows.DistinctBy(r => r.StudentId))
+        {
+            var grade = string.IsNullOrWhiteSpace(row.LetterGrade) ? null : row.LetterGrade.Trim().ToUpperInvariant();
+            var feedback = string.IsNullOrWhiteSpace(row.Feedback) ? null : row.Feedback.Trim();
+
+            if (!attempts.TryGetValue(row.StudentId, out var attempt))
+            {
+                if (row.Score is null && grade is null && feedback is null)
+                {
+                    continue;
+                }
+
+                attempt = new ExamAttempt { ExamId = examId, StudentId = row.StudentId, SubmittedAtUtc = exam.ScheduledAtUtc ?? now };
+                db.ExamAttempts.Add(attempt);
+                attempts[row.StudentId] = attempt;
+            }
+
+            attempt.Score = row.Score is { } s ? decimal.Round(s, 2) : null;
+            attempt.Grade = grade;
+            attempt.TeacherFeedback = feedback;
+            attempt.GradedByUserId = row.Score is null ? null : teacherId;
+            attempt.GradedAtUtc = row.Score is null ? null : now;
+        }
+
+        await db.SaveChangesAsync();
+
+        var marked = attempts.Values.Count(a => a.Score is not null);
+        return GroupResult.Ok(examId, exam.ResultsReleasedAtUtc is null
+            ? $"Marks saved ({marked} marked). Students see them once you release the results."
+            : $"Marks saved ({marked} marked). Students see the changes straight away.");
+    }
+
+    /// <summary>Adds one of the teacher's other students who also sat this exam.</summary>
+    public async Task<GroupResult> AddStudentAsync(Guid teacherId, int examId, Guid studentId)
+    {
+        var (exam, error) = await MarkableExamAsync(teacherId, examId);
+        if (exam is null)
+        {
+            return GroupResult.Fail(error!);
+        }
+
+        if (!(await AllowedStudentsAsync(teacherId, exam)).Contains(studentId))
+        {
+            return GroupResult.Fail("Only your own students can be added.");
+        }
+
+        if (await db.ExamAttempts.AnyAsync(a => a.ExamId == examId && a.StudentId == studentId))
+        {
+            return GroupResult.Fail("That student is already on the sheet.");
+        }
+
+        db.ExamAttempts.Add(new ExamAttempt { ExamId = examId, StudentId = studentId, SubmittedAtUtc = exam.ScheduledAtUtc });
+        await db.SaveChangesAsync();
+        return GroupResult.Ok(examId, "Student added to the sheet.");
+    }
+
+    /// <summary>Shows the marks to students, or hides them again.</summary>
+    public async Task<GroupResult> SetResultsReleasedAsync(Guid teacherId, int examId, bool released)
+    {
+        var (exam, error) = await MarkableExamAsync(teacherId, examId);
+        if (exam is null)
+        {
+            return GroupResult.Fail(error!);
+        }
+
+        if (released)
+        {
+            if (!await db.ExamAttempts.AnyAsync(a => a.ExamId == examId && a.Score != null))
+            {
+                return GroupResult.Fail("Enter at least one mark before releasing the results.");
+            }
+
+            exam.ResultsReleasedAtUtc ??= DateTime.UtcNow;
+        }
+        else
+        {
+            exam.ResultsReleasedAtUtc = null;
+        }
+
+        await db.SaveChangesAsync();
+        return GroupResult.Ok(examId, released
+            ? "Results released. Students can see their marks under Reports & Marks."
+            : "Results hidden from students again.");
+    }
+
     // ---------- rules ----------
+
+    /// <summary>The teacher's current students in classes of this subject and grade.</summary>
+    private IQueryable<Student> ExpectedStudents(Guid teacherId, int subjectId, GradeLevel grade) =>
+        db.Students.Where(s => s.User.IsActive && db.ClassGroupMembers.Any(m => m.StudentId == s.UserId
+            && m.Status == MemberStatus.Active
+            && m.ClassGroup.TeacherId == teacherId
+            && m.ClassGroup.SubjectId == subjectId
+            && m.ClassGroup.GradeLevel == grade));
+
+    /// <summary>Anyone already on the sheet, plus the teacher's current students in any class.</summary>
+    private async Task<HashSet<Guid>> AllowedStudentsAsync(Guid teacherId, Exam exam)
+    {
+        var current = await db.ClassGroupMembers
+            .Where(m => m.ClassGroup.TeacherId == teacherId && m.Status == MemberStatus.Active)
+            .Select(m => m.StudentId)
+            .ToListAsync();
+        var onSheet = await db.ExamAttempts.Where(a => a.ExamId == exam.Id).Select(a => a.StudentId).ToListAsync();
+        return [.. current, .. onSheet];
+    }
+
+    private async Task<(Exam? Exam, string? Error)> MarkableExamAsync(Guid teacherId, int examId)
+    {
+        var exam = await db.Exams.FirstOrDefaultAsync(e => e.Id == examId && e.CreatedByTeacherId == teacherId);
+        if (exam is null)
+        {
+            return (null, "That exam no longer exists.");
+        }
+
+        if (!exam.IsPublished)
+        {
+            return (null, "Publish the exam before marking it.");
+        }
+
+        if (exam.ScheduledAtUtc > DateTime.UtcNow)
+        {
+            return (null, "Marking opens once the exam has started.");
+        }
+
+        return (exam, null);
+    }
+
+    // ---------- form rules ----------
 
     private async Task<(DateTime? WhenUtc, string? Error)> ValidateAsync(Guid teacherId, ExamFormViewModel form)
     {

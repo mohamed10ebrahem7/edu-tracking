@@ -257,6 +257,37 @@ public class TeacherController(
         return RedirectToAction(nameof(Exams));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Gradebook(int id)
+    {
+        var model = await exams.GetGradebookAsync(TeacherId, id, CurrentUserName);
+        return model is null ? NotFound() : View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveMarks(int id, List<MarkInput> rows)
+    {
+        Report(await exams.SaveMarksAsync(TeacherId, id, rows));
+        return RedirectToAction(nameof(Gradebook), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddExamStudent(int id, Guid studentId)
+    {
+        Report(await exams.AddStudentAsync(TeacherId, id, studentId));
+        return RedirectToAction(nameof(Gradebook), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReleaseResults(int id, bool release = true)
+    {
+        Report(await exams.SetResultsReleasedAsync(TeacherId, id, release));
+        return RedirectToAction(nameof(Gradebook), new { id });
+    }
+
     // ---------- working hours and time off ----------
 
     [HttpGet]

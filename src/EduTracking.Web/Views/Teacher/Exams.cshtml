@@ -55,8 +55,16 @@
                                 <td>@e.Marked/@e.Students</td>
                                 <td>
                                     <span class="badge-soft tone-@(e.IsPublished ? "green" : "gray")">@(e.IsPublished ? "Published" : "Draft")</span>
+                                    @if (e.ResultsReleased)
+                                    {
+                                        <span class="badge-soft tone-blue">Results out</span>
+                                    }
                                 </td>
                                 <td class="text-end text-nowrap">
+                                    @if (e.IsPublished)
+                                    {
+                                        <a class="btn btn-sm btn-panel" asp-action="Gradebook" asp-route-id="@e.Id">Marks</a>
+                                    }
                                     <a class="btn btn-sm btn-panel-outline" asp-action="EditExam" asp-route-id="@e.Id">Edit</a>
                                     @if (e.Marked == 0)
                                     {

@@ -232,6 +232,9 @@ namespace EduTracking.Infrastructure.Persistence.Migrations
                         .HasPrecision(6, 2)
                         .HasColumnType("decimal(6,2)");
 
+                    b.Property<DateTime?>("ResultsReleasedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("ScheduledAtUtc")
                         .HasColumnType("datetime2");
 

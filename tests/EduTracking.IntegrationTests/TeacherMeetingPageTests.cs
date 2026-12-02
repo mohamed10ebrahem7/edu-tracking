@@ -200,3 +200,42 @@ public sealed class TeacherExamPageTests : IDisposable
         Assert.Contains("Fractions quiz", await studentBrowser.GetStringAsync("/Student/Reports"));
     }
 }
+
+public sealed class TeacherGradebookPageTests : IDisposable
+{
+    private readonly WebApp web = new();
+
+    public void Dispose() => web.Dispose();
+
+    [Fact]
+    public async Task Teacher_marks_and_releases_and_the_student_sees_the_result()
+    {
+        var math = await Seed.SubjectAsync(web.Data);
+        var teacher = await Seed.TeacherAsync(web.Data, math, "Omar Hassan");
+        var algebra = await Seed.ClassAsync(web.Data, teacher, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, title: "Algebra");
+        var student = await Seed.StudentAsync(web.Data, "Sara Ali");
+        await Classroom.JoinAsync(web.Data, student, algebra);
+        var examId = await Classroom.ExamAsync(web.Data, teacher, math, "Fractions quiz", DateTime.UtcNow.AddHours(-2), total: 20, pass: 10);
+
+        var browser = await web.SignInAsync("omar.hassan");
+        await browser.PostFormAsync($"/Teacher/Gradebook/{examId}", $"/Teacher/SaveMarks/{examId}", new()
+        {
+            ["rows[0].StudentId"] = student.ToString(),
+            ["rows[0].Score"] = "17",
+            ["rows[0].LetterGrade"] = "A",
+            ["rows[0].Feedback"] = "Neat working"
+        });
+
+        var studentBrowser = await web.SignInAsync("sara.ali");
+        Assert.DoesNotContain("Neat working", await studentBrowser.GetStringAsync("/Student/Reports"));
+
+        await browser.PostFormAsync($"/Teacher/Gradebook/{examId}", $"/Teacher/ReleaseResults/{examId}", new());
+        var sheet = await browser.GetStringAsync($"/Teacher/Gradebook/{examId}");
+        Assert.Contains("Results out since", sheet);
+        await PageSnapshot.SaveAsync(browser, $"/Teacher/Gradebook/{examId}", "teacher-gradebook");
+
+        var reports = await studentBrowser.GetStringAsync("/Student/Reports");
+        Assert.Contains("Neat working", reports);
+        Assert.Contains("85%", reports);
+    }
+}

@@ -65,12 +65,15 @@ public class StudentReportService(IApplicationDbContext db, StudentPortalService
 
     // ---------- loading ----------
 
-    /// <summary>Graded attempts of published exams, newest first.</summary>
+    /// <summary>Marked attempts of published exams whose results the teacher has released, newest first.</summary>
     private async Task<List<ExamResultRow>> LoadResultsAsync(Guid studentId, WallClock clock)
     {
         var rows = await db.ExamAttempts
             .AsNoTracking()
-            .Where(a => a.StudentId == studentId && a.Score != null && a.Exam.IsPublished)
+            .Where(a => a.StudentId == studentId
+                && a.Score != null
+                && a.Exam.IsPublished
+                && a.Exam.ResultsReleasedAtUtc != null)
             .Select(a => new
             {
                 a.Exam.Title,

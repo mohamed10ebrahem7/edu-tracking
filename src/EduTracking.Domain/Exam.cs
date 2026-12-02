@@ -25,6 +25,12 @@ public class Exam : IAuditable
     public int? DurationMinutes { get; set; }
     public bool IsPublished { get; set; }
 
+    /// <summary>
+    /// Set when the teacher releases the marks. Until then students see the exam but not
+    /// their result, so half-entered marks never show.
+    /// </summary>
+    public DateTime? ResultsReleasedAtUtc { get; set; }
+
     public DateTime CreatedAtUtc { get; set; }
     public DateTime? UpdatedAtUtc { get; set; }
 
