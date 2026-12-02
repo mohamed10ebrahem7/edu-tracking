@@ -43,6 +43,9 @@ public record SubjectOption(int Id, string Name);
 /// <summary>The confirmation step before booking one free slot.</summary>
 public class BookingFormView
 {
+    /// <summary>How many friends a student may invite into one private session.</summary>
+    public const int MaxInvites = 5;
+
     public BookableTeacher Teacher { get; init; } = null!;
     public FreeSlot Slot { get; init; } = null!;
     public IReadOnlyList<SubjectOption> Subjects { get; init; } = [];
@@ -56,7 +59,14 @@ public record BookingCommand(
     int SubjectId,
     IReadOnlyList<Guid> StudentIds,
     Guid ActingUserId,
-    string? Message);
+    string? Message)
+{
+    /// <summary>
+    /// Other students the booking student invites by username. Each must accept before their place
+    /// goes to the teacher, so nobody is put into a session without agreeing to it.
+    /// </summary>
+    public IReadOnlyList<string> InviteUserNames { get; init; } = [];
+}
 
 public record BookingResult(bool Succeeded, string? Error, int GroupId = 0, string? Notice = null, decimal Total = 0)
 {

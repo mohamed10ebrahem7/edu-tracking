@@ -12,5 +12,8 @@ public class StudentDashboardViewModel : StudentPageModel
     public IReadOnlyList<UpcomingExamRow> UpcomingExams { get; init; } = [];
     public int CurrentClasses { get; init; }
 
+    /// <summary>Private sessions another student invited this student into.</summary>
+    public int Invitations { get; init; }
+
     public StudentMeeting? Next => Upcoming.Count > 0 ? Upcoming[0] : null;
 }

@@ -98,12 +98,12 @@ public class StudentController(
             return MissingProfile();
         }
 
-        return await BookingPageAsync(header, teacher, start, null, null, null);
+        return await BookingPageAsync(header, teacher, start, null, null, null, []);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Book(Guid teacher, string? start, int subjectId, string? message)
+    public async Task<IActionResult> Book(Guid teacher, string? start, int subjectId, string? message, List<string>? inviteUserNames)
     {
         if (await portal.GetHeaderAsync(StudentId) is not { } header)
         {
@@ -115,12 +115,13 @@ public class StudentController(
             return NotFound();
         }
 
+        var invites = inviteUserNames?.Where(n => !string.IsNullOrWhiteSpace(n)).ToList() ?? [];
         var result = await booking.BookAsync(new EduTracking.Application.Booking.BookingCommand(
-            teacher, startUtc, subjectId, [StudentId], StudentId, message));
+            teacher, startUtc, subjectId, [StudentId], StudentId, message) { InviteUserNames = invites });
 
         if (!result.Succeeded)
         {
-            return await BookingPageAsync(header, teacher, start, subjectId, message, result.Error);
+            return await BookingPageAsync(header, teacher, start, subjectId, message, result.Error, invites);
         }
 
         TempData["Success"] = result.Notice;
@@ -128,7 +129,7 @@ public class StudentController(
     }
 
     private async Task<IActionResult> BookingPageAsync(StudentProfileHeader header, Guid teacher, string? start,
-        int? subjectId, string? message, string? error)
+        int? subjectId, string? message, string? error, IReadOnlyList<string> invites)
     {
         var clock = new EduTracking.Domain.Common.WallClock(header.TimeZoneId);
         var form = SlotKey.Parse(start) is { } startUtc ? await booking.GetBookingFormAsync(teacher, startUtc, clock) : null;
@@ -138,7 +139,26 @@ public class StudentController(
             return RedirectToAction(nameof(Teacher), new { id = teacher });
         }
 
-        return View("Book", header.Apply(new StudentBookingViewModel { Booking = form, SubjectId = subjectId, Message = message, Error = error }));
+        return View("Book", header.Apply(new StudentBookingViewModel
+        {
+            Booking = form, SubjectId = subjectId, Message = message, Error = error, InviteUserNames = invites
+        }));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AcceptInvitation(long id)
+    {
+        Report(await booking.AcceptInvitationAsync(StudentId, id));
+        return RedirectToAction(nameof(MyClasses));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeclineInvitation(long id)
+    {
+        Report(await booking.DeclineInvitationAsync(StudentId, id));
+        return RedirectToAction(nameof(MyClasses));
     }
 
     // ---------- my classes and requests ----------

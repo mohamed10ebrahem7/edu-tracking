@@ -34,6 +34,7 @@ public class StudentDashboardService(
             FirstName = student.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? student.FullName,
             ZoneName = week.ZoneName,
             CurrentClasses = mine.Current.Count,
+            Invitations = mine.Invitations.Count,
             Upcoming = upcoming,
             PendingRequests = pending,
             RecentResults = [.. report.Results.Take(3)],

@@ -10,6 +10,9 @@ public class MyClassesViewModel : StudentPageModel
     public IReadOnlyList<MyClassRow> Past { get; init; } = [];
     public IReadOnlyList<MyRequestRow> Requests { get; init; } = [];
 
+    /// <summary>Private sessions another student invited this student into, waiting for an answer.</summary>
+    public IReadOnlyList<InvitationRow> Invitations { get; init; } = [];
+
     public int PendingCount => Requests.Count(r => r.Status == BookingRequestStatus.Pending);
 }
 
@@ -61,3 +64,14 @@ public record MyRequestRow(
         _ => ("gray", "Expired")
     };
 }
+
+public record InvitationRow(
+    long RequestId,
+    int GroupId,
+    string ClassName,
+    string Teacher,
+    string InvitedBy,
+    DateTime? StartLocal,
+    int Minutes,
+    decimal PricePerStudent,
+    string? Message);

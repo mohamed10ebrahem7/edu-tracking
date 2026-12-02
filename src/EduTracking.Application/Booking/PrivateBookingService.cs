@@ -174,6 +174,44 @@ public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleServ
             return BookingResult.Fail("One of the students could not be found.");
         }
 
+        // Friends invited by username: they must be other active students, and they only get a
+        // place once they accept.
+        var inviteNames = command.InviteUserNames
+            .Select(n => n.Trim())
+            .Where(n => n.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (inviteNames.Count > BookingFormView.MaxInvites)
+        {
+            return BookingResult.Fail($"Invite at most {BookingFormView.MaxInvites} friends.");
+        }
+
+        var invited = new List<Guid>();
+        foreach (var name in inviteNames)
+        {
+            var normalised = name.ToUpperInvariant();
+            var friend = await db.Students
+                .Where(s => s.User.NormalizedUserName == normalised && s.User.IsActive)
+                .Select(s => (Guid?)s.UserId)
+                .FirstOrDefaultAsync();
+            if (friend is not { } id)
+            {
+                return BookingResult.Fail($"No student uses the username \"{name}\". Check it with your friend.");
+            }
+
+            if (studentIds.Contains(id))
+            {
+                return BookingResult.Fail("You are already in the session; invite other students.");
+            }
+
+            invited.Add(id);
+        }
+
+        if (studentIds.Count + invited.Count > ClassGroup.MaxAllowedStudents)
+        {
+            return BookingResult.Fail($"A private session can have at most {ClassGroup.MaxAllowedStudents} students.");
+        }
+
         var slot = (await FreeSlotsAsync(command.TeacherId, command.StartUtc, command.StartUtc.AddMinutes(1),
                 teacher.MinBookingNoticeHours, teacher.HourlyRate))
             .FirstOrDefault(s => s.StartUtc == command.StartUtc);
@@ -192,7 +230,7 @@ public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleServ
             GradeLevel = students.First(s => s.UserId == studentIds[0]).GradeLevel,
             Kind = ClassKind.Lecture,
             Title = $"Private {subject.Name}",
-            MaxStudents = studentIds.Count,
+            MaxStudents = studentIds.Count + invited.Count,
             StartDate = date,
             EndDate = date,
             RepeatsWeekly = false,
@@ -233,13 +271,24 @@ public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleServ
             Status = BookingRequestStatus.Pending
         }).ToList();
         db.BookingRequests.AddRange(requests);
+        db.BookingRequests.AddRange(invited.Select(id => new BookingRequest
+        {
+            ClassGroupId = group.Id,
+            TeacherId = command.TeacherId,
+            StudentId = id,
+            RequestedByUserId = command.ActingUserId,
+            RequestedAtUtc = now,
+            StudentMessage = message,
+            Status = BookingRequestStatus.Invited
+        }));
         await db.SaveChangesAsync();
 
-        var total = slot.PricePerStudent * studentIds.Count;
+        var total = slot.PricePerStudent * (studentIds.Count + invited.Count);
+        var invitedNote = invited.Count == 0 ? "" : $" Your {(invited.Count == 1 ? "friend has" : "friends have")} been invited and join once they accept.";
         if (!teacher.AutoApproveBookings)
         {
             return new BookingResult(true, null, group.Id,
-                "Booked. The teacher confirms it soon; you will see the answer under My Classes.", total);
+                "Booked. The teacher confirms it soon; you will see the answer under My Classes." + invitedNote, total);
         }
 
         foreach (var request in requests)
@@ -247,7 +296,60 @@ public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleServ
             await groups.ApproveRequestAsync(command.TeacherId, request.Id, command.TeacherId);
         }
 
-        return new BookingResult(true, null, group.Id, "Booked and confirmed. It is on the schedule.", total);
+        return new BookingResult(true, null, group.Id, "Booked and confirmed. It is on the schedule." + invitedNote, total);
+    }
+
+    // ---------- invitations ----------
+
+    /// <summary>The invited student agrees: their place goes to the teacher (or is confirmed straight away).</summary>
+    public async Task<GroupResult> AcceptInvitationAsync(Guid studentId, long requestId)
+    {
+        var request = await db.BookingRequests
+            .Include(r => r.ClassGroup).ThenInclude(g => g.Teacher)
+            .FirstOrDefaultAsync(r => r.Id == requestId && r.StudentId == studentId);
+
+        if (request is null || request.Status != BookingRequestStatus.Invited)
+        {
+            return GroupResult.Fail("That invitation is no longer open.");
+        }
+
+        var now = DateTime.UtcNow;
+        if (!await db.Sessions.AnyAsync(s => s.ClassGroupId == request.ClassGroupId && s.StartUtc > now))
+        {
+            return GroupResult.Fail("That session has already started or was cancelled.");
+        }
+
+        request.Status = BookingRequestStatus.Pending;
+        request.RequestedAtUtc = now;
+        await db.SaveChangesAsync();
+
+        if (!request.ClassGroup.Teacher.AutoApproveBookings)
+        {
+            return GroupResult.Ok(request.ClassGroupId, "Accepted. The teacher confirms your place soon.");
+        }
+
+        var approved = await groups.ApproveRequestAsync(request.TeacherId, request.Id, request.TeacherId);
+        return approved.Succeeded
+            ? GroupResult.Ok(request.ClassGroupId, "Accepted. You are in the session.")
+            : GroupResult.Ok(request.ClassGroupId, "Accepted. The teacher confirms your place soon.");
+    }
+
+    /// <summary>The invited student says no; if nobody is left in the session, the slot is freed.</summary>
+    public async Task<GroupResult> DeclineInvitationAsync(Guid studentId, long requestId)
+    {
+        var request = await db.BookingRequests.FirstOrDefaultAsync(r => r.Id == requestId && r.StudentId == studentId);
+        if (request is null || request.Status != BookingRequestStatus.Invited)
+        {
+            return GroupResult.Fail("That invitation is no longer open.");
+        }
+
+        request.Status = BookingRequestStatus.WithdrawnByStudent;
+        request.DecidedByUserId = studentId;
+        request.DecidedAtUtc = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        await db.ReleaseIfEmptyAsync(request.ClassGroupId);
+
+        return GroupResult.Ok(request.ClassGroupId, "Invitation declined.");
     }
 
     // ---------- free slots ----------

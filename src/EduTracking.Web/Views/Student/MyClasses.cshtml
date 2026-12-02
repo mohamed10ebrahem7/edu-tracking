@@ -14,6 +14,39 @@
     <a class="btn btn-panel ms-auto" asp-action="Classes"><i class="bi bi-search"></i> Find a class</a>
 </div>
 
+@if (Model.Invitations.Count > 0)
+{
+    <div class="card-soft mb-3 border-primary">
+        <div class="card-soft-header pb-3"><h2 class="card-soft-title">Invitations (@Model.Invitations.Count)</h2></div>
+        <ul class="tidy-list">
+            @foreach (var i in Model.Invitations)
+            {
+                <li>
+                    <span class="icon-bubble tone-purple"><i class="bi bi-envelope-open"></i></span>
+                    <div>
+                        <div class="fw-semibold">@i.InvitedBy invited you to @i.ClassName with @i.Teacher</div>
+                        <div class="text-secondary small">
+                            @(i.StartLocal?.ToString("dddd, MMM d · HH:mm")) · @i.Minutes min · @i.PricePerStudent.ToString("0.##") for you
+                            @if (!string.IsNullOrWhiteSpace(i.Message))
+                            {
+                                <text>· “@i.Message”</text>
+                            }
+                        </div>
+                    </div>
+                    <div class="ms-auto d-flex gap-2">
+                        <form asp-action="AcceptInvitation" asp-route-id="@i.RequestId" method="post">
+                            <button class="btn btn-sm btn-panel" type="submit">Accept</button>
+                        </form>
+                        <form asp-action="DeclineInvitation" asp-route-id="@i.RequestId" method="post">
+                            <button class="btn btn-sm btn-panel-outline" type="submit">Decline</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
 <div class="row g-3">
     <div class="col-xl-7">
         <div class="card-soft mb-3">

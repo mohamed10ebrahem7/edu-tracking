@@ -255,9 +255,25 @@ public class StudentClassService(
 
         bool IsCurrent(MyClassRow r) => r.Status == MemberStatus.Active && (r.EndDate >= today || r.MeetingsLeft > 0);
 
+        var invitations = await db.BookingRequests
+            .AsNoTracking()
+            .Where(r => r.StudentId == studentId && r.Status == BookingRequestStatus.Invited)
+            .OrderBy(r => r.RequestedAtUtc)
+            .Select(r => new
+            {
+                r.Id,
+                r.ClassGroupId,
+                Name = r.ClassGroup.Title ?? r.ClassGroup.Subject.Name,
+                Teacher = r.Teacher.User.FullName,
+                InvitedBy = db.Users.Where(u => u.Id == r.RequestedByUserId).Select(u => u.FullName).FirstOrDefault() ?? "",
+                Session = r.ClassGroup.Sessions.OrderBy(s => s.StartUtc).Select(s => new { s.StartUtc, s.EndUtc, s.DefaultPrice }).FirstOrDefault(),
+                r.StudentMessage
+            })
+            .ToListAsync();
+
         var requests = await db.BookingRequests
             .AsNoTracking()
-            .Where(r => r.StudentId == studentId)
+            .Where(r => r.StudentId == studentId && r.Status != BookingRequestStatus.Invited)
             .OrderByDescending(r => r.RequestedAtUtc)
             .Select(r => new MyRequestRow(
                 r.Id,
@@ -279,7 +295,12 @@ public class StudentClassService(
             ZoneName = clock.ZoneName,
             Current = [.. rows.Where(IsCurrent).OrderBy(r => r.NextMeetingLocal ?? DateTime.MaxValue)],
             Past = [.. rows.Where(r => !IsCurrent(r)).OrderByDescending(r => r.EndedAtUtc ?? r.EndDate.ToDateTime(TimeOnly.MinValue))],
-            Requests = requests
+            Requests = requests,
+            Invitations = [.. invitations
+                .Where(i => i.Session is not null && i.Session.StartUtc > now)
+                .Select(i => new InvitationRow(i.Id, i.ClassGroupId, i.Name, i.Teacher, i.InvitedBy,
+                    Local(clock, i.Session!.StartUtc), (int)(i.Session.EndUtc - i.Session.StartUtc).TotalMinutes,
+                    i.Session.DefaultPrice, i.StudentMessage))]
         });
     }
 
@@ -402,7 +423,8 @@ public class StudentClassService(
                     .Select(s => new { s.StartUtc, s.EndUtc })
                     .ToList(),
                 IsMember = g.Members.Any(m => m.StudentId == studentId && m.Status == MemberStatus.Active),
-                IsPending = g.JoinRequests.Any(r => r.StudentId == studentId && r.Status == BookingRequestStatus.Pending)
+                IsPending = g.JoinRequests.Any(r => r.StudentId == studentId && r.Status == BookingRequestStatus.Pending),
+                IsInvited = g.JoinRequests.Any(r => r.StudentId == studentId && r.Status == BookingRequestStatus.Invited)
             })
             .FirstOrDefaultAsync();
 
@@ -424,8 +446,8 @@ public class StudentClassService(
         string? reason = state switch
         {
             JoinState.Member => "You are already in this class.",
-            _ when row.IsPrivate => row.IsPending
-                ? "Your booking is waiting for the teacher to confirm it."
+            _ when row.IsPrivate => row.IsPending ? "Your booking is waiting for the teacher to confirm it."
+                : row.IsInvited ? "You have been invited to this session. Accept or decline it under My Classes."
                 : "This is a private session; it cannot be joined.",
             JoinState.Pending => "You have already asked to join. The teacher has not answered yet.",
             JoinState.Closed => "This class is not taking new students right now.",

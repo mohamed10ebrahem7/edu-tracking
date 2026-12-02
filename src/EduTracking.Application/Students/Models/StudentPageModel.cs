@@ -70,4 +70,5 @@ public class StudentBookingViewModel : StudentPageModel
     public int? SubjectId { get; init; }
     public string? Message { get; init; }
     public string? Error { get; init; }
+    public IReadOnlyList<string> InviteUserNames { get; init; } = [];
 }
