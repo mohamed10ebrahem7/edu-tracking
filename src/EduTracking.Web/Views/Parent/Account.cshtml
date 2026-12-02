@@ -1,6 +1,6 @@
 @model ParentAccountViewModel
 @{
-    ViewData["Title"] = "My Account";
+    ViewData["Title"] = T("My Account");
     ViewData["ActiveNav"] = "account";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.PanelSubtitle;
@@ -10,11 +10,11 @@
 
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
-        <h1 class="h5 fw-bold mb-1">My Account</h1>
-        <span class="text-secondary small">Your details are kept by the school. Ask an administrator to change them.</span>
+        <h1 class="h5 fw-bold mb-1">@T("My Account")</h1>
+        <span class="text-secondary small">@T("Your details are kept by the school. Ask an administrator to change them.")</span>
     </div>
     <a class="btn btn-panel ms-auto" asp-controller="Account" asp-action="ChangePassword">
-        <i class="bi bi-key"></i> Change password
+        <i class="bi bi-key"></i> @T("Change password")
     </a>
 </div>
 
@@ -29,12 +29,12 @@
                 </div>
             </div>
             <dl class="row small mb-0">
-                <dt class="col-sm-4 text-secondary fw-normal">Email</dt>
+                <dt class="col-sm-4 text-secondary fw-normal">@T("Email")</dt>
                 <dd class="col-sm-8">@OrDash(Model.Email)</dd>
-                <dt class="col-sm-4 text-secondary fw-normal">Phone</dt>
+                <dt class="col-sm-4 text-secondary fw-normal">@T("Phone")</dt>
                 <dd class="col-sm-8">@OrDash(Model.Phone)</dd>
-                <dt class="col-sm-4 text-secondary fw-normal">Time zone</dt>
-                <dd class="col-sm-8 mb-0">@Model.TimeZone</dd>
+                <dt class="col-sm-4 text-secondary fw-normal">@T("Time zone")</dt>
+                <dd class="col-sm-8 mb-0">@Ui.ZoneLabel(Model.TimeZone)</dd>
             </dl>
         </div>
     </div>
@@ -42,19 +42,19 @@
     <div class="col-lg-6">
         <div class="card-soft p-3">
             <div class="d-flex align-items-center mb-2">
-                <h2 class="card-soft-title mb-0">Linked children</h2>
-                <a class="btn btn-sm btn-panel-outline ms-auto" asp-action="LinkChild">Link a child</a>
-                <a class="btn btn-sm btn-panel-outline ms-2" asp-action="AddChild">Add a child</a>
+                <h2 class="card-soft-title mb-0">@T("Linked children")</h2>
+                <a class="btn btn-sm btn-panel-outline ms-auto" asp-action="LinkChild">@T("Link a child")</a>
+                <a class="btn btn-sm btn-panel-outline ms-2" asp-action="AddChild">@T("Add a child")</a>
             </div>
             @if (Model.ChildrenAwaitingApproval.Count > 0)
             {
                 <div class="alert alert-info small py-2">
-                    Waiting for the school to approve: @string.Join(", ", Model.ChildrenAwaitingApproval)
+                    @T("Waiting for the school to approve: {0}", Ui.Join(Model.ChildrenAwaitingApproval))
                 </div>
             }
             @if (Model.LinkedChildren.Count == 0)
             {
-                <p class="text-secondary small mb-0">No child is linked to your account yet.</p>
+                <p class="text-secondary small mb-0">@T("No child is linked to your account yet.")</p>
             }
             else
             {
@@ -63,10 +63,10 @@
                     {
                         <li class="d-flex align-items-center gap-2 py-1">
                             <span class="avatar-initials tone-purple">@Ui.Initials(c.Name)</span>
-                            <span>@c.Name <span class="text-secondary">· @c.GradeLabel · @c.Relationship</span></span>
+                            <span>@c.Name <span class="text-secondary">· @c.GradeLabel · @Ui.RelationshipLabel(c.Relationship)</span></span>
                             @if (c.IsPrimaryContact)
                             {
-                                <span class="badge-soft tone-blue ms-auto">Primary contact</span>
+                                <span class="badge-soft tone-blue ms-auto">@T("Primary contact")</span>
                             }
                         </li>
                     }

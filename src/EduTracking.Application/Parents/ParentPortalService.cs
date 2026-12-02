@@ -89,10 +89,10 @@ public class ParentPortalService(
             Absences = [.. absences.OrderByDescending(a => a.Item.Date)],
             Stats =
             [
-                new("Children", header.Children.Count.ToString(), null, "bi-people", "purple"),
-                new("Classes this week", meetingsThisWeek.ToString(), null, "bi-calendar-week", "blue"),
-                new("Waiting for an answer", pending.Count.ToString(), pending.Count == 0 ? null : "Join requests", "bi-hourglass-split", "orange"),
-                new("Recent absences", absences.Count.ToString(), $"Last {ParentHomeViewModel.AbsenceWindowDays} days",
+                new(N("Children"), header.Children.Count.ToString(), null, "bi-people", "purple"),
+                new(N("Classes this week"), meetingsThisWeek.ToString(), null, "bi-calendar-week", "blue"),
+                new(N("Waiting for an answer"), pending.Count.ToString(), pending.Count == 0 ? null : T("Join requests"), "bi-hourglass-split", "orange"),
+                new(N("Recent absences"), absences.Count.ToString(), T("Last {0} days", ParentHomeViewModel.AbsenceWindowDays),
                     "bi-exclamation-circle", absences.Count == 0 ? "green" : "red")
             ]
         });

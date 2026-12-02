@@ -2,8 +2,8 @@
 @{
     var mine = Model.Classes;
     var child = Model.Child!;
-    ViewData["Title"] = $"{child.FirstName}'s classes";
-    ViewData["Lead"] = $"Classes {child.FirstName} is in, and the requests to join others. Times shown in {mine.ZoneName}.";
+    ViewData["Title"] = T("{0}'s classes", child.FirstName);
+    ViewData["Lead"] = T("Classes {0} is in, and the requests to join others.", child.FirstName) + " " + T("Times shown in {0}.", Ui.ZoneLabel(mine.ZoneName));
     ViewData["ActiveNav"] = "classes";
     ViewData["ChildId"] = child.StudentId;
     ViewData["CurrentUserName"] = Model.CurrentUserName;
@@ -14,7 +14,7 @@
 
 <div class="mb-3">
     <a class="btn btn-panel" asp-action="FindClass" asp-route-child="@child.StudentId">
-        <i class="bi bi-search"></i> Find a class for @child.FirstName
+        <i class="bi bi-search"></i> @T("Find a class for {0}", child.FirstName)
     </a>
 </div>
 
@@ -22,7 +22,7 @@
     <div class="col-xl-7">
         <div class="card-soft mb-3">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Current classes (@mine.Current.Count)</h2>
+                <h2 class="card-soft-title">@T("Current classes ({0})", mine.Current.Count)</h2>
             </div>
             @if (mine.Current.Count == 0)
             {
@@ -45,12 +45,12 @@
                                     }
                                 </div>
                                 <div class="text-secondary small">
-                                    @(c.NextMeetingLocal is { } next ? $"Next: {next:ddd, MMM d · HH:mm} · {c.MeetingsLeft} left" : "No meetings left")
+                                    @(c.NextMeetingLocal is { } next ? T("Next: {0:ddd, MMM d · HH:mm}", next) + " · " + T("{0} left", c.MeetingsLeft) : T("No meetings left"))
                                 </div>
                             </div>
                             <form class="ms-auto" asp-action="LeaveClass" asp-route-child="@child.StudentId" asp-route-id="@c.GroupId" method="post"
                                   data-confirm="@T("Take {0} out of {1}? The place goes to someone else.", child.FirstName, c.Name)">
-                                <button class="btn btn-sm btn-panel-outline" type="submit">Leave</button>
+                                <button class="btn btn-sm btn-panel-outline" type="submit">@T("Leave")</button>
                             </form>
                         </li>
                     }
@@ -61,7 +61,7 @@
         @if (mine.Past.Count > 0)
         {
             <div class="card-soft">
-                <div class="card-soft-header pb-3"><h2 class="card-soft-title">Past classes</h2></div>
+                <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Past classes")</h2></div>
                 <ul class="tidy-list">
                     @foreach (var c in mine.Past)
                     {
@@ -81,10 +81,10 @@
 
     <div class="col-xl-5">
         <div class="card-soft">
-            <div class="card-soft-header pb-3"><h2 class="card-soft-title">Requests to join</h2></div>
+            <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Requests to join")</h2></div>
             @if (mine.Requests.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">No requests yet.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("No requests yet.")</p>
             }
             else
             {
@@ -96,8 +96,8 @@
                             <div>
                                 <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-child="@child.StudentId" asp-route-id="@r.GroupId">@r.ClassName</a>
                                 <div class="text-secondary small">
-                                    @r.Teacher · asked @r.RequestedAtUtc.ToString("MMM d")
-                                    @(r.RequestedByUserId == Model.ParentId ? "by you" : $"by {child.FirstName}")
+                                    @r.Teacher · @T("asked {0:MMM d}", r.RequestedAtUtc)
+                                    @(r.RequestedByUserId == Model.ParentId ? T("by you") : T("by {0}", child.FirstName))
                                 </div>
                                 @if (!string.IsNullOrWhiteSpace(r.TeacherMessage))
                                 {
@@ -109,7 +109,7 @@
                                 @if (r.CanWithdraw)
                                 {
                                     <form asp-action="WithdrawRequest" asp-route-child="@child.StudentId" asp-route-id="@r.Id" method="post">
-                                        <button class="btn btn-sm btn-link link-muted p-0" type="submit">Withdraw</button>
+                                        <button class="btn btn-sm btn-link link-muted p-0" type="submit">@T("Withdraw")</button>
                                     </form>
                                 }
                             </div>

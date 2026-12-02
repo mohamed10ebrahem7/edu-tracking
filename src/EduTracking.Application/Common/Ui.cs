@@ -59,6 +59,16 @@ public static class Ui
     /// <summary>"a, b, c" with the language's comma (Arabic uses "،").</summary>
     public static string Join(IEnumerable<string> items) => string.Join(T(",") + " ", items);
 
+    /// <summary>How a parent is linked to a child, as stored ("Mother", "Father", "Guardian").</summary>
+    public static string RelationshipLabel(string relationship) => relationship switch
+    {
+        "Mother" => T("Mother"),
+        "Father" => T("Father"),
+        "Guardian" => T("Guardian"),
+        "Other" => T("Other"),
+        _ => relationship
+    };
+
     public static string AttendanceLabel(AttendanceStatus status) => status switch
     {
         AttendanceStatus.Present => T("Present"),

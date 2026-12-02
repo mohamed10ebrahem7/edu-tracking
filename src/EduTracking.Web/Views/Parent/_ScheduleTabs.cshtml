@@ -3,6 +3,6 @@
     var action = ViewContext.RouteData.Values["action"] as string;
 }
 <div class="filter-tabs mb-3">
-    <a class="@(action == "Schedule" ? "active" : "")" asp-action="Schedule" asp-route-child="@Model.Child?.StudentId">This week</a>
-    <a class="@(action == "History" ? "active" : "")" asp-action="History" asp-route-child="@Model.Child?.StudentId">Past sessions</a>
+    <a class="@(action == "Schedule" ? "active" : "")" asp-action="Schedule" asp-route-child="@Model.Child?.StudentId">@T("This week")</a>
+    <a class="@(action == "History" ? "active" : "")" asp-action="History" asp-route-child="@Model.Child?.StudentId">@T("Past sessions")</a>
 </div>

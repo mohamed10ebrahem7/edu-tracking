@@ -2,8 +2,8 @@
 @{
     var catalog = Model.Catalog;
     var child = Model.Child!;
-    ViewData["Title"] = $"Find a class for {child.FirstName}";
-    ViewData["Lead"] = $"Classes for {Ui.GradeLabel(catalog.GradeLevel)}. Times shown in {catalog.ZoneName}.";
+    ViewData["Title"] = T("Find a class for {0}", child.FirstName);
+    ViewData["Lead"] = T("Classes for {0}. Times are shown in {1}.", Ui.GradeLabel(catalog.GradeLevel), Ui.ZoneLabel(catalog.ZoneName));
     ViewData["ActiveNav"] = "classes";
     ViewData["ChildId"] = child.StudentId;
     ViewData["CurrentUserName"] = Model.CurrentUserName;
@@ -17,22 +17,22 @@
         <input type="hidden" name="child" value="@child.StudentId" />
         <div class="panel-search me-auto">
             <i class="bi bi-search"></i>
-            <input type="search" name="search" value="@catalog.Filter.Search" placeholder="Search class, subject or teacher..." aria-label="Search classes" />
+            <input type="search" name="search" value="@catalog.Filter.Search" placeholder="@T("Search class, subject or teacher...")" aria-label="@T("Search classes")" />
         </div>
-        <select class="form-select" name="subjectId" aria-label="Filter by subject">
-            <option value="">All subjects</option>
+        <select class="form-select" name="subjectId" aria-label="@T("Filter by subject")">
+            <option value="">@T("All subjects")</option>
             @foreach (var subject in catalog.Subjects)
             {
                 <option value="@subject.Id" selected="@(catalog.Filter.SubjectId == subject.Id)">@subject.Name</option>
             }
         </select>
-        <button class="btn btn-panel-outline" type="submit">Apply</button>
+        <button class="btn btn-panel-outline" type="submit">@T("Apply")</button>
     </form>
 </section>
 
 @if (catalog.Classes.Count == 0)
 {
-    <div class="card-soft p-4 text-center text-secondary">No classes for this grade match right now.</div>
+    <div class="card-soft p-4 text-center text-secondary">@T("No classes for this grade match right now.")</div>
 }
 else
 {
@@ -44,7 +44,7 @@ else
                     <div class="d-flex align-items-start gap-2 mb-2">
                         <div class="me-auto">
                             <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-child="@child.StudentId" asp-route-id="@c.Id">@c.Name</a>
-                            <div class="text-secondary small">@c.Subject · @c.Kind · @c.Teacher</div>
+                            <div class="text-secondary small">@c.Subject · @Ui.KindLabel(c.Kind) · @c.Teacher</div>
                         </div>
                         <partial name="~/Views/Student/_JoinStateBadge.cshtml" model="c.State" />
                     </div>
@@ -55,8 +55,8 @@ else
                         }
                     </ul>
                     <div class="d-flex align-items-center mt-auto pt-2 border-top">
-                        <span class="small text-secondary">@c.Members/@c.MaxStudents students · @c.UpcomingMeetings meetings left</span>
-                        <a class="btn btn-sm btn-panel-outline ms-auto" asp-action="Class" asp-route-child="@child.StudentId" asp-route-id="@c.Id">View class</a>
+                        <span class="small text-secondary">@T("{0}/{1} students", c.Members, c.MaxStudents) · @T("{0} meetings left", c.UpcomingMeetings)</span>
+                        <a class="btn btn-sm btn-panel-outline ms-auto" asp-action="Class" asp-route-child="@child.StudentId" asp-route-id="@c.Id">@T("View class")</a>
                     </div>
                 </div>
             </div>

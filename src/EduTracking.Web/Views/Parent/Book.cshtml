@@ -1,7 +1,7 @@
 @model ParentBookingViewModel
 @{
     var b = Model.Booking;
-    ViewData["Title"] = "Book a private session";
+    ViewData["Title"] = T("Book a private session");
     ViewData["ActiveNav"] = "teachers";
     ViewData["ChildId"] = Model.Child?.StudentId;
     ViewData["CurrentUserName"] = Model.CurrentUserName;
@@ -10,12 +10,11 @@
 }
 
 <div class="crumbs mb-2">
-    <a asp-action="Teachers" asp-route-child="@Model.Child?.StudentId">Book a Teacher</a> /
+    <a asp-action="Teachers" asp-route-child="@Model.Child?.StudentId">@T("Book a Teacher")</a> /
     <a asp-action="Teacher" asp-route-id="@b.Teacher.TeacherId" asp-route-child="@Model.Child?.StudentId"
-       asp-route-week="@b.Slot.Date.ToString("yyyy-MM-dd")">@b.Teacher.Name</a> /
-    Book
+       asp-route-week="@b.Slot.Date.ToString("yyyy-MM-dd")">@b.Teacher.Name</a> / @T("Book")
 </div>
-<h1 class="h5 fw-bold mb-3">Book a private session</h1>
+<h1 class="h5 fw-bold mb-3">@T("Book a private session")</h1>
 
 <form asp-action="Book" method="post" class="col-xl-7" id="parent-booking">
     <input type="hidden" name="teacher" value="@b.Teacher.TeacherId" />
@@ -29,9 +28,9 @@
     <partial name="Booking/_BookingSummary" model="b" />
 
     <div class="card-soft p-3 mb-3">
-        <h2 class="card-soft-title mb-1">Who is it for?</h2>
+        <h2 class="card-soft-title mb-1">@T("Who is it for?")</h2>
         <p class="text-secondary small mb-2">
-            Each child you pick takes a place in the same session, at @price.ToString("0.##") per child.
+            @T("Each child you pick takes a place in the same session, at {0:0.##} per child.", price)
         </p>
         @foreach (var c in Model.Children)
         {
@@ -45,7 +44,7 @@
 
     <div class="card-soft p-3 mb-3">
         <div class="mb-3">
-            <label class="form-label" for="subjectId">Subject</label>
+            <label class="form-label" for="subjectId">@T("Subject")</label>
             <select class="form-select" id="subjectId" name="subjectId">
                 @foreach (var s in b.Subjects)
                 {
@@ -54,19 +53,19 @@
             </select>
         </div>
         <div>
-            <label class="form-label" for="message">Message to the teacher (optional)</label>
+            <label class="form-label" for="message">@T("Message to the teacher (optional)")</label>
             <textarea class="form-control" id="message" name="message" rows="3" maxlength="@PrivateBookingService.MaxMessageLength"
-                      placeholder="What would you like your children to work on?">@Model.Message</textarea>
+                      placeholder="@T("What would you like your children to work on?")">@Model.Message</textarea>
         </div>
     </div>
 
     <div class="d-flex align-items-center gap-3">
         <button class="btn btn-panel" type="submit">
-            Book — total <span data-total>@((price * Math.Max(1, Model.SelectedChildIds.Count)).ToString("0.##"))</span>
+            @T("Book — total") <span data-total>@((price * Math.Max(1, Model.SelectedChildIds.Count)).ToString("0.##"))</span>
         </button>
-        <span class="text-secondary small">@price.ToString("0.##") per child × <span data-count>@Math.Max(1, Model.SelectedChildIds.Count)</span></span>
+        <span class="text-secondary small">@T("{0:0.##} per child", price) × <span data-count>@Math.Max(1, Model.SelectedChildIds.Count)</span></span>
         <a asp-action="Teacher" asp-route-id="@b.Teacher.TeacherId" asp-route-child="@Model.Child?.StudentId"
-           asp-route-week="@b.Slot.Date.ToString("yyyy-MM-dd")" class="btn btn-panel-outline ms-auto">Back</a>
+           asp-route-week="@b.Slot.Date.ToString("yyyy-MM-dd")" class="btn btn-panel-outline ms-auto">@T("Back")</a>
     </div>
 </form>
 

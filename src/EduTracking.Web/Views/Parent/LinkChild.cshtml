@@ -1,22 +1,22 @@
 @model LinkChildViewModel
 @{
-    ViewData["Title"] = "Link a child";
+    ViewData["Title"] = T("Link a child");
     ViewData["ActiveNav"] = "home";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.PanelSubtitle;
 }
 
-<div class="crumbs mb-2"><a asp-action="Index">My Children</a> / Link a child</div>
-<h1 class="h5 fw-bold mb-1">Link a child who has an account</h1>
+<div class="crumbs mb-2"><a asp-action="Index">@T("My Children")</a> / @T("Link a child")</div>
+<h1 class="h5 fw-bold mb-1">@T("Link a child who has an account")</h1>
 <p class="text-secondary small mb-3">
-    Ask your child to open <strong>My Account</strong> in their student portal and press <strong>Create a code</strong>.
-    Then enter their username and the code here. The code works once and expires after 48 hours.
-    No account yet? <a asp-action="AddChild">Add a child</a> instead.
+    @T("Ask your child to open “{0}” in their student portal and press “{1}”.", T("My Account"), T("Create a code"))
+    @T("Then enter their username and the code here. The code works once and expires after 48 hours.")
+    @T("No account yet?") <a asp-action="AddChild">@T("Add a child")</a>
 </p>
 
 @if (!Model.LinkingOpen)
 {
-    <div class="alert alert-secondary">Linking is done by the school. Ask an administrator to link your child.</div>
+    <div class="alert alert-secondary">@T("Linking is done by the school. Ask an administrator to link your child.")</div>
 }
 else
 {
@@ -27,25 +27,25 @@ else
         }
         <div class="card-soft p-3 mb-3">
             <div class="mb-3">
-                <label class="form-label" for="userName">Your child's username</label>
+                <label class="form-label" for="userName">@T("Your child's username")</label>
                 <input class="form-control" id="userName" name="userName" value="@Model.UserName" required autocomplete="off" />
             </div>
             <div class="mb-3">
-                <label class="form-label" for="code">Code</label>
-                <input class="form-control font-monospace text-uppercase" id="code" name="code" required autocomplete="off"
+                <label class="form-label" for="code">@T("Code")</label>
+                <input class="form-control font-monospace text-uppercase ltr-text" dir="ltr" id="code" name="code" required autocomplete="off"
                        placeholder="ABCD-2345" maxlength="12" />
             </div>
             <div>
-                <label class="form-label" for="relationship">You are their</label>
+                <label class="form-label" for="relationship">@T("You are their")</label>
                 <select class="form-select" id="relationship" name="relationship">
                     @foreach (var r in ParentRelationship.All)
                     {
-                        <option value="@r" selected="@(Model.Relationship == r)">@r.ToLowerInvariant()</option>
+                        <option value="@r" selected="@(Model.Relationship == r)">@Ui.RelationshipLabel(r)</option>
                     }
                 </select>
             </div>
         </div>
-        <button class="btn btn-panel" type="submit">Link child</button>
-        <a class="btn btn-panel-outline" asp-action="Index">Cancel</a>
+        <button class="btn btn-panel" type="submit">@T("Link child")</button>
+        <a class="btn btn-panel-outline" asp-action="Index">@T("Cancel")</a>
     </form>
 }

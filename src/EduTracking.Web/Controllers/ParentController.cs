@@ -171,7 +171,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
         var child = selected.Count > 0 ? header.Resolve(selected[0]) : null;
         if (form is null)
         {
-            TempData["Error"] = error ?? "That time is no longer free. Pick another one.";
+            TempData["Error"] = error ?? T("That time is no longer free. Pick another one.");
             return RedirectToAction(nameof(Teacher), new { id = teacher, child = child?.StudentId });
         }
 
@@ -229,8 +229,8 @@ public class ParentController(ParentPortalService portal, RegistrationService re
         }
 
         TempData["Success"] = result.AwaitingApproval
-            ? $"{form.FullName}'s account is created. It appears here once the school approves it."
-            : $"{form.FullName}'s account is ready. They sign in as {form.UserName}.";
+            ? T("{0}'s account is created. It appears here once the school approves it.", form.FullName)
+            : T("{0}'s account is ready. They sign in as {1}.", form.FullName, form.UserName);
         return result.AwaitingApproval ? RedirectToAction(nameof(Account)) : RedirectToAction(nameof(Index));
     }
 

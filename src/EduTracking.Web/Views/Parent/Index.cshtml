@@ -1,6 +1,6 @@
 @model ParentHomeViewModel
 @{
-    ViewData["Title"] = "My Children";
+    ViewData["Title"] = T("My Children");
     ViewData["ActiveNav"] = "home";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.PanelSubtitle;
@@ -9,12 +9,12 @@
 
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
-        <h1 class="h5 fw-bold mb-1">Welcome, @Model.CurrentUserName.Split(' ')[0]</h1>
-        <span class="text-secondary small">What is coming up for your @(several ? "children" : "child"), and how it is going.</span>
+        <h1 class="h5 fw-bold mb-1">@T("Welcome, {0}", Model.CurrentUserName.Split(' ')[0])</h1>
+        <span class="text-secondary small">@(several ? T("What is coming up for your children, and how it is going.") : T("What is coming up for your child, and how it is going."))</span>
     </div>
     <div class="ms-auto d-flex gap-2">
-        <a class="btn btn-panel-outline" asp-action="LinkChild"><i class="bi bi-link-45deg"></i> Link a child</a>
-        <a class="btn btn-panel" asp-action="AddChild"><i class="bi bi-person-plus"></i> Add a child</a>
+        <a class="btn btn-panel-outline" asp-action="LinkChild"><i class="bi bi-link-45deg"></i> @T("Link a child")</a>
+        <a class="btn btn-panel" asp-action="AddChild"><i class="bi bi-person-plus"></i> @T("Add a child")</a>
     </div>
 </div>
 
@@ -29,10 +29,10 @@ else
     <div class="row g-3 mt-0">
         <div class="col-xl-7">
             <div class="card-soft mb-3">
-                <div class="card-soft-header pb-3"><h2 class="card-soft-title">Coming up</h2></div>
+                <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Coming up")</h2></div>
                 @if (Model.Upcoming.Count == 0)
                 {
-                    <p class="text-secondary small px-3 pb-3 mb-0">No classes coming up.</p>
+                    <p class="text-secondary small px-3 pb-3 mb-0">@T("No classes coming up.")</p>
                 }
                 else
                 {
@@ -60,10 +60,10 @@ else
             </div>
 
             <div class="card-soft">
-                <div class="card-soft-header pb-3"><h2 class="card-soft-title">Latest results</h2></div>
+                <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Latest results")</h2></div>
                 @if (Model.Results.Count == 0)
                 {
-                    <p class="text-secondary small px-3 pb-3 mb-0">No results released yet.</p>
+                    <p class="text-secondary small px-3 pb-3 mb-0">@T("No results released yet.")</p>
                 }
                 else
                 {
@@ -90,12 +90,12 @@ else
             @if (Model.Absences.Count > 0)
             {
                 <div class="card-soft mb-3">
-                    <div class="card-soft-header pb-3"><h2 class="card-soft-title">Recent absences</h2></div>
+                    <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Recent absences")</h2></div>
                     <ul class="tidy-list">
                         @foreach (var (child, m) in Model.Absences)
                         {
                             <li>
-                                <span class="badge-soft tone-red">Absent</span>
+                                <span class="badge-soft tone-red">@T("Absent")</span>
                                 <div>
                                     <a class="fw-semibold text-decoration-none" asp-action="History" asp-route-child="@child.StudentId">@child.FirstName · @m.ClassName</a>
                                     <div class="text-secondary small">@m.Date.ToString("dddd, MMM d") · @m.TimeLabel</div>
@@ -107,10 +107,10 @@ else
             }
 
             <div class="card-soft">
-                <div class="card-soft-header pb-3"><h2 class="card-soft-title">Waiting for an answer</h2></div>
+                <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Waiting for an answer")</h2></div>
                 @if (Model.Pending.Count == 0)
                 {
-                    <p class="text-secondary small px-3 pb-3 mb-0">No open join requests.</p>
+                    <p class="text-secondary small px-3 pb-3 mb-0">@T("No open join requests.")</p>
                 }
                 else
                 {
@@ -120,7 +120,7 @@ else
                             <li>
                                 <div>
                                     <a class="fw-semibold text-decoration-none" asp-action="Classes" asp-route-child="@child.StudentId">@r.ClassName</a>
-                                    <div class="text-secondary small">@child.FirstName · @r.Teacher · asked @r.RequestedAtUtc.ToString("MMM d")</div>
+                                    <div class="text-secondary small">@child.FirstName · @r.Teacher · @T("asked {0:MMM d}", r.RequestedAtUtc)</div>
                                 </div>
                             </li>
                         }
@@ -130,7 +130,7 @@ else
         </div>
     </div>
 
-    <h2 class="h6 fw-bold mt-4 mb-2">Your @(several ? "children" : "child")</h2>
+    <h2 class="h6 fw-bold mt-4 mb-2">@(several ? T("Your children") : T("Your child"))</h2>
     <div class="row g-3 row-cols-1 row-cols-lg-2">
         @foreach (var card in Model.Cards)
         {
@@ -147,18 +147,18 @@ else
                                 {
                                     <text>· @card.School</text>
                                 }
-                                · linked as @c.Relationship.ToLowerInvariant()
+                                · @T("linked as {0}", Ui.RelationshipLabel(c.Relationship))
                             </div>
                         </div>
                     </div>
                     <div class="d-flex gap-4 mb-3">
-                        <div><div class="stat-label">Classes</div><div class="fw-bold fs-5">@card.CurrentClasses</div></div>
-                        <div><div class="stat-label">Waiting to join</div><div class="fw-bold fs-5">@card.PendingRequests</div></div>
+                        <div><div class="stat-label">@T("Classes")</div><div class="fw-bold fs-5">@card.CurrentClasses</div></div>
+                        <div><div class="stat-label">@T("Waiting to join")</div><div class="fw-bold fs-5">@card.PendingRequests</div></div>
                     </div>
                     <div class="d-flex flex-wrap gap-2 mt-auto">
-                        <a class="btn btn-sm btn-panel-outline" asp-action="Schedule" asp-route-child="@c.StudentId">Schedule</a>
-                        <a class="btn btn-sm btn-panel-outline" asp-action="Classes" asp-route-child="@c.StudentId">Classes</a>
-                        <a class="btn btn-sm btn-panel-outline" asp-action="Reports" asp-route-child="@c.StudentId">Reports &amp; marks</a>
+                        <a class="btn btn-sm btn-panel-outline" asp-action="Schedule" asp-route-child="@c.StudentId">@T("Schedule")</a>
+                        <a class="btn btn-sm btn-panel-outline" asp-action="Classes" asp-route-child="@c.StudentId">@T("Classes")</a>
+                        <a class="btn btn-sm btn-panel-outline" asp-action="Reports" asp-route-child="@c.StudentId">@T("Reports & Marks")</a>
                     </div>
                 </div>
             </div>

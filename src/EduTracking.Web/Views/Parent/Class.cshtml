@@ -3,7 +3,7 @@
     var c = Model.Class;
     var child = Model.Child!;
     ViewData["Title"] = c.Name;
-    ViewData["Lead"] = $"{c.Subject} · {Ui.GradeLabel(c.GradeLevel)} - {c.Kind} · with {c.Teacher} · {c.StartDate:MMM d} - {c.EndDate:MMM d, yyyy}";
+    ViewData["Lead"] = $"{c.Subject} · {Ui.GradeLabel(c.GradeLevel)} - {Ui.KindLabel(c.Kind)} · {T("with {0}", c.Teacher)} · {c.StartDate.ToString("MMM d")} - {c.EndDate.ToString("MMM d, yyyy")}";
     ViewData["ActiveNav"] = "classes";
     ViewData["ChildId"] = child.StudentId;
     ViewData["CurrentUserName"] = Model.CurrentUserName;
@@ -16,10 +16,10 @@
     <div class="col-lg-7">
         <div class="card-soft p-3 mb-3">
             <div class="d-flex align-items-center mb-2">
-                <h2 class="card-soft-title mb-0">When it meets</h2>
+                <h2 class="card-soft-title mb-0">@T("When it meets")</h2>
                 <span class="ms-auto"><partial name="~/Views/Student/_JoinStateBadge.cshtml" model="c.State" /></span>
             </div>
-            <p class="text-secondary small mb-2">Times in @c.ZoneName.</p>
+            <p class="text-secondary small mb-2">@T("Times in {0}.", Ui.ZoneLabel(c.ZoneName))</p>
             <ul class="list-unstyled small mb-3">
                 @foreach (var line in c.WeeklyPattern)
                 {
@@ -29,7 +29,7 @@
             @if (c.UpcomingMeetings.Count > 0)
             {
                 <table class="panel-table">
-                    <thead><tr><th>Upcoming meeting</th><th>Time</th></tr></thead>
+                    <thead><tr><th>@T("Upcoming meeting")</th><th>@T("Time")</th></tr></thead>
                     <tbody>
                         @foreach (var meeting in c.UpcomingMeetings)
                         {
@@ -42,7 +42,7 @@
         @if (!string.IsNullOrWhiteSpace(c.TeacherBio))
         {
             <div class="card-soft p-3">
-                <h2 class="card-soft-title mb-2">About @c.Teacher</h2>
+                <h2 class="card-soft-title mb-2">@T("About {0}", c.Teacher)</h2>
                 <p class="small mb-0" style="white-space: pre-line">@c.TeacherBio</p>
             </div>
         }
@@ -50,22 +50,22 @@
 
     <div class="col-lg-5">
         <div class="card-soft p-3">
-            <h2 class="card-soft-title mb-2">@child.FirstName and this class</h2>
-            <p class="small text-secondary mb-3">@c.Members of @c.MaxStudents places taken</p>
+            <h2 class="card-soft-title mb-2">@T("{0} and this class", child.FirstName)</h2>
+            <p class="small text-secondary mb-3">@T("{0} of {1} places taken", c.Members, c.MaxStudents)</p>
 
             @if (c.State == JoinState.Member)
             {
-                <div class="alert alert-success small">@child.FirstName is in this class.</div>
+                <div class="alert alert-success small">@T("{0} is in this class.", child.FirstName)</div>
                 <form asp-action="LeaveClass" asp-route-child="@child.StudentId" asp-route-id="@c.Id" method="post"
                       data-confirm="@T("Take {0} out of {1}? The place goes to someone else.", child.FirstName, c.Name)">
-                    <button class="btn btn-panel-outline w-100" type="submit">Leave class</button>
+                    <button class="btn btn-panel-outline w-100" type="submit">@T("Leave class")</button>
                 </form>
             }
             else if (c.State == JoinState.Pending)
             {
                 <div class="alert alert-secondary small mb-0">
-                    A request to join is waiting for the teacher's answer.
-                    <a asp-action="Classes" asp-route-child="@child.StudentId">See @child.FirstName's requests</a>
+                    @T("A request to join is waiting for the teacher's answer.")
+                    <a asp-action="Classes" asp-route-child="@child.StudentId">@T("See {0}'s requests", child.FirstName)</a>
                 </div>
             }
             else if (c.BlockedReason is { } reason)
@@ -75,12 +75,12 @@
             else
             {
                 <form asp-action="RequestToJoin" asp-route-child="@child.StudentId" asp-route-id="@c.Id" method="post">
-                    <label for="message" class="form-label small">Message to the teacher (optional)</label>
+                    <label for="message" class="form-label small">@T("Message to the teacher (optional)")</label>
                     <textarea id="message" name="message" class="form-control mb-2" rows="3"
                               maxlength="@StudentClassService.MaxMessageLength"
-                              placeholder="Anything the teacher should know about @child.FirstName?"></textarea>
-                    <button class="btn btn-panel w-100" type="submit">@(c.AutoApprove ? $"Join for {child.FirstName}" : $"Ask to join for {child.FirstName}")</button>
-                    <p class="text-secondary small mt-2 mb-0">The teacher sees that you sent the request.</p>
+                              placeholder="@T("Anything the teacher should know about {0}?", child.FirstName)"></textarea>
+                    <button class="btn btn-panel w-100" type="submit">@(c.AutoApprove ? T("Join for {0}", child.FirstName) : T("Ask to join for {0}", child.FirstName))</button>
+                    <p class="text-secondary small mt-2 mb-0">@T("The teacher sees that you sent the request.")</p>
                 </form>
             }
         </div>

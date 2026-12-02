@@ -58,17 +58,17 @@ public class ParentLinkService(IApplicationDbContext db, IOptions<RegistrationOp
     {
         if (!Enabled)
         {
-            return GroupResult.Fail("Linking is done by the school. Ask an administrator to link your child.");
+            return GroupResult.Fail(T("Linking is done by the school. Ask an administrator to link your child."));
         }
 
         if (relationship is null || !Admin.ParentRelationship.All.Contains(relationship))
         {
-            return GroupResult.Fail("Pick how you are related to the child.");
+            return GroupResult.Fail(T("Pick how you are related to the child."));
         }
 
         if (!await db.Parents.AnyAsync(p => p.UserId == parentId && p.User.IsActive))
         {
-            return GroupResult.Fail("Your parent profile could not be found.");
+            return GroupResult.Fail(T("Your parent profile could not be found."));
         }
 
         var normalisedName = userName?.Trim().ToUpperInvariant();
@@ -92,7 +92,7 @@ public class ParentLinkService(IApplicationDbContext db, IOptions<RegistrationOp
 
         if (await db.ParentStudents.AnyAsync(l => l.ParentId == parentId && l.StudentId == student.UserId))
         {
-            return GroupResult.Fail($"{student.User.FullName} is already linked to you.");
+            return GroupResult.Fail(T("{0} is already linked to you.", student.User.FullName));
         }
 
         var hasPrimary = await db.ParentStudents.AnyAsync(l => l.StudentId == student.UserId && l.IsPrimaryContact);
@@ -109,7 +109,7 @@ public class ParentLinkService(IApplicationDbContext db, IOptions<RegistrationOp
         student.ParentLinkCodeExpiresAtUtc = null;
         await db.SaveChangesAsync();
 
-        return GroupResult.Ok(0, $"{student.User.FullName} is now linked to you.");
+        return GroupResult.Ok(0, T("{0} is now linked to you.", student.User.FullName));
     }
 
     /// <summary>Accepts the code as typed: any case, with or without spaces and dashes.</summary>

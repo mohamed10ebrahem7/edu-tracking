@@ -14,10 +14,10 @@ public record ParentHeader(Guid ParentId, string FullName, string? TimeZoneId, I
 {
     public string Subtitle => Children.Count switch
     {
-        0 => "Parent",
-        1 => $"Parent of {Children[0].FirstName}",
-        2 => $"Parent of {Children[0].FirstName} and {Children[1].FirstName}",
-        _ => $"Parent of {Children.Count} children"
+        0 => T("Parent"),
+        1 => T("Parent of {0}", Children[0].FirstName),
+        2 => T("Parent of {0} and {1}", Children[0].FirstName, Children[1].FirstName),
+        _ => T("Parent of {0} children", Children.Count)
     };
 
     /// <summary>The requested child if linked; with no request, the first child. Null otherwise.</summary>

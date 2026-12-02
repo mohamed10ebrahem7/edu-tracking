@@ -1,8 +1,8 @@
 <div class="card-soft p-4 text-center text-secondary">
     <i class="bi bi-people fs-3 d-block mb-2"></i>
-    No child is linked to your account yet.
+    @T("No child is linked to your account yet.")
     <div class="mt-3 d-flex justify-content-center gap-2">
-        <a class="btn btn-panel" asp-controller="Parent" asp-action="AddChild">Add a child</a>
-        <a class="btn btn-panel-outline" asp-controller="Parent" asp-action="LinkChild">My child already has an account</a>
+        <a class="btn btn-panel" asp-controller="Parent" asp-action="AddChild">@T("Add a child")</a>
+        <a class="btn btn-panel-outline" asp-controller="Parent" asp-action="LinkChild">@T("My child already has an account")</a>
     </div>
 </div>

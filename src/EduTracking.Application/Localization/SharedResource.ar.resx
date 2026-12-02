@@ -22,6 +22,7 @@
   <data name="A private session booked in your free time. Each student pays the per-student price." xml:space="preserve"><value>حصة خاصة محجوزة في وقت فراغك. يدفع كل طالب سعر الطالب الواحد.</value></data>
   <data name="A private session can have at most {0} students." xml:space="preserve"><value>يمكن أن تضم الحصة الخاصة {0} طلاب على الأكثر.</value></data>
   <data name="A purple “Available Slot” is free time inside them: click + to create a class starting there." xml:space="preserve"><value>"الموعد المتاح" البنفسجي هو وقت فراغ داخلها: اضغط + لإنشاء مجموعة تبدأ عنده.</value></data>
+  <data name="A request to join is waiting for the teacher&#x27;s answer." xml:space="preserve"><value>هناك طلب انضمام في انتظار رد المعلم.</value></data>
   <data name="A value is required." xml:space="preserve"><value>هذه القيمة مطلوبة.</value></data>
   <data name="About {0}" xml:space="preserve"><value>نبذة عن {0}</value></data>
   <data name="Absent" xml:space="preserve"><value>غائب</value></data>
@@ -34,6 +35,7 @@
   <data name="Account created" xml:space="preserve"><value>تم إنشاء الحساب</value></data>
   <data name="Accounts are created by the school. Ask an administrator to set one up for you." xml:space="preserve"><value>المدرسة هي التي تنشئ الحسابات. اطلب من المشرف إنشاء حساب لك.</value></data>
   <data name="Activity Log" xml:space="preserve"><value>سجل النشاط</value></data>
+  <data name="Add a child" xml:space="preserve"><value>إضافة ابن</value></data>
   <data name="Add hours" xml:space="preserve"><value>إضافة ساعات</value></data>
   <data name="Add other students by their username. Each one gets an invitation and joins only if they accept." xml:space="preserve"><value>أضف طلابًا آخرين باسم المستخدم. يتلقى كل منهم دعوة ولا ينضم إلا إذا قبلها.</value></data>
   <data name="Add time off" xml:space="preserve"><value>إضافة إجازة</value></data>
@@ -54,6 +56,7 @@
   <data name="Another of your students sat this exam?" xml:space="preserve"><value>هل أدى طالب آخر من طلابك هذا الاختبار؟</value></data>
   <data name="Answer" xml:space="preserve"><value>الرد</value></data>
   <data name="answered {0:MMM d}" xml:space="preserve"><value>تم الرد {0:d MMM}</value></data>
+  <data name="Anything the teacher should know about {0}?" xml:space="preserve"><value>هل هناك ما يجب أن يعرفه المعلم عن {0}؟</value></data>
   <data name="Anything the teacher should know?" xml:space="preserve"><value>هل هناك ما يجب أن يعرفه المعلم؟</value></data>
   <data name="Apply" xml:space="preserve"><value>تطبيق</value></data>
   <data name="Approvals" xml:space="preserve"><value>الموافقات</value></data>
@@ -62,9 +65,12 @@
   <data name="Approved" xml:space="preserve"><value>مقبول</value></data>
   <data name="Approved {0} of {1}; the class is full now." xml:space="preserve"><value>تمت الموافقة على {0} من {1}؛ المجموعة مكتملة الآن.</value></data>
   <data name="Ask to join" xml:space="preserve"><value>اطلب الانضمام</value></data>
+  <data name="Ask to join for {0}" xml:space="preserve"><value>اطلب الانضمام لـ{0}</value></data>
   <data name="Ask to join once; you are then in every meeting of the class." xml:space="preserve"><value>اطلب الانضمام مرة واحدة؛ وستكون بعدها في كل حصص المجموعة.</value></data>
+  <data name="Ask your child to open “{0}” in their student portal and press “{1}”." xml:space="preserve"><value>اطلب من ابنك فتح "{0}" في بوابة الطالب والضغط على "{1}".</value></data>
   <data name="asked {0:MMM d}" xml:space="preserve"><value>تم الطلب {0:d MMM}</value></data>
   <data name="At least 8 characters, with an upper-case letter, a lower-case letter and a digit." xml:space="preserve"><value>8 أحرف على الأقل، وتشمل حرفًا إنجليزيًا كبيرًا وحرفًا صغيرًا ورقمًا.</value></data>
+  <data name="At least 8 characters, with an upper-case letter, a lower-case letter and a digit. Your child can change it later." xml:space="preserve"><value>8 أحرف على الأقل، تتضمن حرفًا كبيرًا وحرفًا صغيرًا ورقمًا. يمكن لابنك تغييرها لاحقًا.</value></data>
   <data name="Attendance" xml:space="preserve"><value>الحضور</value></data>
   <data name="Attendance and report" xml:space="preserve"><value>الحضور والتقرير</value></data>
   <data name="Attendance by subject" xml:space="preserve"><value>الحضور حسب المادة</value></data>
@@ -95,8 +101,10 @@
   <data name="Berlin, Paris, Rome" xml:space="preserve"><value>برلين، باريس، روما</value></data>
   <data name="Book" xml:space="preserve"><value>احجز</value></data>
   <data name="Book a private session" xml:space="preserve"><value>احجز حصة خاصة</value></data>
+  <data name="Book a private session in a teacher&#x27;s free time for one or more of your children." xml:space="preserve"><value>احجز حصة خاصة في وقت فراغ المعلم لابن واحد أو أكثر من أبنائك.</value></data>
   <data name="Book a private session in a teacher&#x27;s free time, for yourself or with friends." xml:space="preserve"><value>احجز حصة خاصة في وقت فراغ المعلم، لنفسك أو مع أصدقائك.</value></data>
   <data name="Book a Teacher" xml:space="preserve"><value>احجز معلمًا</value></data>
+  <data name="Book — total" xml:space="preserve"><value>احجز — الإجمالي</value></data>
   <data name="Book — {0:0.##} per student" xml:space="preserve"><value>احجز — {0:0.##} لكل طالب</value></data>
   <data name="Booked" xml:space="preserve"><value>محجوز</value></data>
   <data name="Booked and confirmed. It is on the schedule." xml:space="preserve"><value>تم الحجز والتأكيد. الحصة في جدولك.</value></data>
@@ -107,6 +115,8 @@
   <data name="Booking settings saved. Students and parents cannot book private sessions with you until you turn bookings back on." xml:space="preserve"><value>تم حفظ إعدادات الحجز. لن يتمكن الطلاب وأولياء الأمور من حجز حصص خاصة معك حتى تعيد تفعيل الحجز.</value></data>
   <data name="Break" xml:space="preserve"><value>استراحة</value></data>
   <data name="Bring friends (optional)" xml:space="preserve"><value>أحضر أصدقاءك (اختياري)</value></data>
+  <data name="by you" xml:space="preserve"><value>بواسطتك</value></data>
+  <data name="by {0}" xml:space="preserve"><value>بواسطة {0}</value></data>
   <data name="by {0} (parent)" xml:space="preserve"><value>بواسطة {0} (ولي أمر)</value></data>
   <data name="Cairo" xml:space="preserve"><value>القاهرة</value></data>
   <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
@@ -120,6 +130,8 @@
   <data name="Casablanca" xml:space="preserve"><value>الدار البيضاء</value></data>
   <data name="Change password" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
   <data name="Chicago" xml:space="preserve"><value>شيكاغو</value></data>
+  <data name="Child already has an account?" xml:space="preserve"><value>لدى ابنك حساب بالفعل؟</value></data>
+  <data name="Child&#x27;s full name" xml:space="preserve"><value>الاسم الكامل للابن</value></data>
   <data name="Children" xml:space="preserve"><value>الأبناء</value></data>
   <data name="Choose a new password that is different from the current one." xml:space="preserve"><value>اختر كلمة مرور جديدة مختلفة عن الحالية.</value></data>
   <data name="Choose a student…" xml:space="preserve"><value>اختر طالبًا…</value></data>
@@ -135,12 +147,15 @@
   <data name="Classes" xml:space="preserve"><value>المجموعات</value></data>
   <data name="Classes for {0}. Times are shown in {1}." xml:space="preserve"><value>مجموعات {0}. تظهر المواعيد بتوقيت {1}.</value></data>
   <data name="Classes inside" xml:space="preserve"><value>المجموعات داخلها</value></data>
+  <data name="Classes this week" xml:space="preserve"><value>حصص هذا الأسبوع</value></data>
   <data name="Classes you create appear here for every date they fall on." xml:space="preserve"><value>تظهر المجموعات التي تنشئها هنا في كل تاريخ تقع فيه.</value></data>
+  <data name="Classes {0} is in, and the requests to join others." xml:space="preserve"><value>المجموعات التي فيها {0}، وطلبات الانضمام إلى غيرها.</value></data>
   <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
   <data name="Close this meeting?" xml:space="preserve"><value>إغلاق هذه الحصة؟</value></data>
   <data name="Closed" xml:space="preserve"><value>مغلقة</value></data>
   <data name="Closed by teacher" xml:space="preserve"><value>أغلقها المعلم</value></data>
   <data name="Closed to new students" xml:space="preserve"><value>مغلقة أمام الطلاب الجدد</value></data>
+  <data name="Code" xml:space="preserve"><value>الرمز</value></data>
   <data name="Collapse" xml:space="preserve"><value>طي القائمة</value></data>
   <data name="Coming up" xml:space="preserve"><value>القادم</value></data>
   <data name="Comment for {0}" xml:space="preserve"><value>تعليق على {0}</value></data>
@@ -153,11 +168,13 @@
   <data name="Covered" xml:space="preserve"><value>ما تم شرحه</value></data>
   <data name="Create a class" xml:space="preserve"><value>إنشاء مجموعة</value></data>
   <data name="Create a code" xml:space="preserve"><value>إنشاء رمز</value></data>
+  <data name="Create account" xml:space="preserve"><value>إنشاء الحساب</value></data>
   <data name="Create an account" xml:space="preserve"><value>إنشاء حساب</value></data>
   <data name="Create class" xml:space="preserve"><value>إنشاء المجموعة</value></data>
   <data name="Create exam" xml:space="preserve"><value>إنشاء الاختبار</value></data>
   <data name="Create my account" xml:space="preserve"><value>إنشاء حسابي</value></data>
   <data name="Create one" xml:space="preserve"><value>أنشئ واحدة</value></data>
+  <data name="Create your child&#x27;s own account. They sign in with the username and password you choose, and it is linked to you straight away." xml:space="preserve"><value>أنشئ حسابًا خاصًا لابنك. يسجل الدخول باسم المستخدم وكلمة المرور اللذين تختارهما، ويرتبط بك فورًا.</value></data>
   <data name="Current classes" xml:space="preserve"><value>المجموعات الحالية</value></data>
   <data name="Current classes ({0})" xml:space="preserve"><value>المجموعات الحالية ({0})</value></data>
   <data name="Current password" xml:space="preserve"><value>كلمة المرور الحالية</value></data>
@@ -175,6 +192,7 @@
   <data name="Draft" xml:space="preserve"><value>مسودة</value></data>
   <data name="Dubai" xml:space="preserve"><value>دبي</value></data>
   <data name="Duration (minutes)" xml:space="preserve"><value>المدة (بالدقائق)</value></data>
+  <data name="Each child you pick takes a place in the same session, at {0:0.##} per child." xml:space="preserve"><value>كل ابن تختاره يأخذ مكانًا في الحصة نفسها، بسعر {0:0.##} لكل ابن.</value></data>
   <data name="Edit" xml:space="preserve"><value>تعديل</value></data>
   <data name="Edit class" xml:space="preserve"><value>تعديل المجموعة</value></data>
   <data name="Edit exam" xml:space="preserve"><value>تعديل الاختبار</value></data>
@@ -192,6 +210,7 @@
   <data name="Enter your current password, then the new one twice." xml:space="preserve"><value>أدخل كلمة المرور الحالية، ثم الجديدة مرتين.</value></data>
   <data name="Error" xml:space="preserve"><value>خطأ</value></data>
   <data name="Every meeting of your classes. Times shown in {0}." xml:space="preserve"><value>كل حصص مجموعاتك. المواعيد بتوقيت {0}.</value></data>
+  <data name="Every meeting of {0}&#x27;s classes." xml:space="preserve"><value>كل حصص مجموعات {0}.</value></data>
   <data name="Every past meeting has attendance and a report. Well done." xml:space="preserve"><value>كل الحصص السابقة لها حضور وتقرير. أحسنت.</value></data>
   <data name="Everyone pays the same per-student price: {0:0.##} each." xml:space="preserve"><value>يدفع الجميع السعر نفسه لكل طالب: {0:0.##} لكل واحد.</value></data>
   <data name="Everyone who has been in one of your classes. Figures count only your own meetings and exams." xml:space="preserve"><value>كل من كان في إحدى مجموعاتك. الأرقام تحسب حصصك واختباراتك فقط.</value></data>
@@ -206,11 +225,13 @@
   <data name="Exams passed" xml:space="preserve"><value>الاختبارات الناجحة</value></data>
   <data name="Excused" xml:space="preserve"><value>غياب بعذر</value></data>
   <data name="Expired" xml:space="preserve"><value>منتهي</value></data>
+  <data name="Father" xml:space="preserve"><value>الأب</value></data>
   <data name="Feedback" xml:space="preserve"><value>الملاحظات</value></data>
   <data name="Feedback (optional)" xml:space="preserve"><value>ملاحظات (اختياري)</value></data>
   <data name="Feedback for {0}" xml:space="preserve"><value>ملاحظات لـ {0}</value></data>
   <data name="Filter by subject" xml:space="preserve"><value>تصفية حسب المادة</value></data>
   <data name="Find a Class" xml:space="preserve"><value>ابحث عن مجموعة</value></data>
+  <data name="Find a class for {0}" xml:space="preserve"><value>ابحث عن مجموعة لـ{0}</value></data>
   <data name="Find classes for your grade, ask to join, and follow your schedule and results." xml:space="preserve"><value>ابحث عن مجموعات صفك، واطلب الانضمام، وتابع جدولك ونتائجك.</value></data>
   <data name="Find one" xml:space="preserve"><value>ابحث عن مجموعة</value></data>
   <data name="Finish" xml:space="preserve"><value>إكمال</value></data>
@@ -236,6 +257,7 @@
   <data name="Grade" xml:space="preserve"><value>الصف</value></data>
   <data name="Grade level" xml:space="preserve"><value>الصف الدراسي</value></data>
   <data name="Grade {0}" xml:space="preserve"><value>الصف {0}</value></data>
+  <data name="Guardian" xml:space="preserve"><value>ولي الأمر</value></data>
   <data name="Guardians" xml:space="preserve"><value>أولياء الأمور</value></data>
   <data name="has since been removed" xml:space="preserve"><value>أُزيل لاحقًا</value></data>
   <data name="has since left" xml:space="preserve"><value>غادر لاحقًا</value></data>
@@ -263,6 +285,7 @@
   <data name="It is too late to join: the teacher needs {0} hours&#x27; notice before a meeting." xml:space="preserve"><value>فات موعد الانضمام: يحتاج المعلم إلى إشعار قبل الحصة بـ {0} ساعة.</value></data>
   <data name="It works once, until {0:ddd, MMM d · HH:mm}." xml:space="preserve"><value>يعمل مرة واحدة، حتى {0:ddd, d MMM · HH:mm}.</value></data>
   <data name="Join class" xml:space="preserve"><value>انضم إلى المجموعة</value></data>
+  <data name="Join for {0}" xml:space="preserve"><value>انضم لـ{0}</value></data>
   <data name="Join online" xml:space="preserve"><value>انضم عبر الإنترنت</value></data>
   <data name="Join requests" xml:space="preserve"><value>طلبات الانضمام</value></data>
   <data name="Join this class" xml:space="preserve"><value>انضم إلى هذه المجموعة</value></data>
@@ -282,8 +305,10 @@
   <data name="Last day" xml:space="preserve"><value>آخر يوم</value></data>
   <data name="Last day off" xml:space="preserve"><value>آخر يوم إجازة</value></data>
   <data name="Last week ends" xml:space="preserve"><value>نهاية الأسبوع الأخير</value></data>
+  <data name="Last {0} days" xml:space="preserve"><value>آخر {0} يومًا</value></data>
   <data name="Late" xml:space="preserve"><value>متأخر</value></data>
   <data name="Late counts as attended; excused absences are not counted against you." xml:space="preserve"><value>التأخير يُحسب حضورًا؛ والغياب بعذر لا يُحسب ضدك.</value></data>
+  <data name="Late counts as attended; excused absences are not counted against your child." xml:space="preserve"><value>التأخير يُحسب حضورًا؛ والغياب بعذر لا يُحسب ضد ابنك.</value></data>
   <data name="Latest results" xml:space="preserve"><value>أحدث النتائج</value></data>
   <data name="Learning" xml:space="preserve"><value>التعلّم</value></data>
   <data name="Leave" xml:space="preserve"><value>مغادرة</value></data>
@@ -293,7 +318,14 @@
   <data name="Lecture" xml:space="preserve"><value>شرح</value></data>
   <data name="Left" xml:space="preserve"><value>غادر</value></data>
   <data name="Letter grade for {0}" xml:space="preserve"><value>تقدير {0}</value></data>
+  <data name="Link a child" xml:space="preserve"><value>ربط ابن</value></data>
+  <data name="Link a child who has an account" xml:space="preserve"><value>ربط ابن لديه حساب</value></data>
   <data name="Link a parent" xml:space="preserve"><value>ربط ولي أمر</value></data>
+  <data name="Link child" xml:space="preserve"><value>ربط الابن</value></data>
+  <data name="Link it with a code" xml:space="preserve"><value>اربطه برمز</value></data>
+  <data name="linked as {0}" xml:space="preserve"><value>مرتبط بصفة {0}</value></data>
+  <data name="Linked children" xml:space="preserve"><value>الأبناء المرتبطون</value></data>
+  <data name="Linking is done by the school. Ask an administrator to link your child." xml:space="preserve"><value>الربط تقوم به المدرسة. اطلب من أحد المسؤولين ربط ابنك.</value></data>
   <data name="London" xml:space="preserve"><value>لندن</value></data>
   <data name="Los Angeles" xml:space="preserve"><value>لوس أنجلوس</value></data>
   <data name="Manage availability" xml:space="preserve"><value>إدارة الإتاحة</value></data>
@@ -324,7 +356,9 @@
   <data name="Minutes attended by {0}" xml:space="preserve"><value>دقائق حضور {0}</value></data>
   <data name="Minutes attended must be between 0 and {0}." xml:space="preserve"><value>يجب أن تكون دقائق الحضور بين 0 و{0}.</value></data>
   <data name="missing: {0}" xml:space="preserve"><value>ينقصها: {0}</value></data>
+  <data name="Mother" xml:space="preserve"><value>الأم</value></data>
   <data name="My Account" xml:space="preserve"><value>حسابي</value></data>
+  <data name="My child already has an account" xml:space="preserve"><value>لدى ابني حساب بالفعل</value></data>
   <data name="My Children" xml:space="preserve"><value>أبنائي</value></data>
   <data name="My Classes" xml:space="preserve"><value>مجموعاتي</value></data>
   <data name="My panel" xml:space="preserve"><value>لوحتي</value></data>
@@ -345,10 +379,15 @@
   <data name="Next meeting" xml:space="preserve"><value>الحصة التالية</value></data>
   <data name="Next week" xml:space="preserve"><value>الأسبوع التالي</value></data>
   <data name="Next: {0:ddd, MMM d · HH:mm}" xml:space="preserve"><value>التالي: {0:ddd, d MMM · HH:mm}</value></data>
+  <data name="No account yet?" xml:space="preserve"><value>لا يوجد حساب بعد؟</value></data>
   <data name="No attendance taken for this student yet." xml:space="preserve"><value>لم يُسجل حضور لهذا الطالب بعد.</value></data>
+  <data name="No child is linked to your account yet." xml:space="preserve"><value>لا يوجد ابن مرتبط بحسابك بعد.</value></data>
   <data name="No classes" xml:space="preserve"><value>لا توجد حصص</value></data>
+  <data name="No classes coming up." xml:space="preserve"><value>لا توجد حصص قادمة.</value></data>
+  <data name="No classes for this grade match right now." xml:space="preserve"><value>لا توجد مجموعات تناسب هذا الصف حاليًا.</value></data>
   <data name="No classes for your grade match right now. Check back soon." xml:space="preserve"><value>لا توجد مجموعات تناسب صفك حاليًا. عد قريبًا.</value></data>
   <data name="No exams scheduled for your classes." xml:space="preserve"><value>لا توجد اختبارات مجدولة لمجموعاتك.</value></data>
+  <data name="No exams scheduled." xml:space="preserve"><value>لا توجد اختبارات مجدولة.</value></data>
   <data name="No free time" xml:space="preserve"><value>لا يوجد وقت متاح</value></data>
   <data name="No free time in the next weeks" xml:space="preserve"><value>لا يوجد وقت متاح في الأسابيع القادمة</value></data>
   <data name="No marked exams yet." xml:space="preserve"><value>لا توجد اختبارات مصححة بعد.</value></data>
@@ -368,7 +407,10 @@
   <data name="no places left" xml:space="preserve"><value>لا توجد أماكن متبقية</value></data>
   <data name="No ratings yet" xml:space="preserve"><value>لا توجد تقييمات بعد</value></data>
   <data name="No reason given" xml:space="preserve"><value>لم يُذكر سبب</value></data>
+  <data name="No requests yet." xml:space="preserve"><value>لا توجد طلبات بعد.</value></data>
+  <data name="No results released yet." xml:space="preserve"><value>لم تُعلن نتائج بعد.</value></data>
   <data name="No results yet" xml:space="preserve"><value>لا توجد نتائج بعد</value></data>
+  <data name="No results yet. They appear here once a teacher releases them." xml:space="preserve"><value>لا توجد نتائج بعد. تظهر هنا بمجرد أن يعلنها المعلم.</value></data>
   <data name="No running classes." xml:space="preserve"><value>لا توجد مجموعات جارية.</value></data>
   <data name="no slots yet" xml:space="preserve"><value>لا توجد مواعيد بعد</value></data>
   <data name="No student uses the username &quot;{0}&quot;. Check it with your friend." xml:space="preserve"><value>لا يوجد طالب باسم المستخدم "{0}". تحقق منه مع صديقك.</value></data>
@@ -410,9 +452,13 @@
   <data name="Open for students to join" xml:space="preserve"><value>متاح لانضمام الطلاب</value></data>
   <data name="Open to join" xml:space="preserve"><value>متاح للانضمام</value></data>
   <data name="Optional" xml:space="preserve"><value>اختياري</value></data>
+  <data name="Other" xml:space="preserve"><value>أخرى</value></data>
   <data name="out of {0:0.##}, pass at {1:0.##}" xml:space="preserve"><value>من {0:0.##}، والنجاح عند {1:0.##}</value></data>
   <data name="Parent" xml:space="preserve"><value>ولي أمر</value></data>
   <data name="Parent link code" xml:space="preserve"><value>رمز ربط ولي الأمر</value></data>
+  <data name="Parent of {0}" xml:space="preserve"><value>ولي أمر {0}</value></data>
+  <data name="Parent of {0} and {1}" xml:space="preserve"><value>ولي أمر {0} و{1}</value></data>
+  <data name="Parent of {0} children" xml:space="preserve"><value>ولي أمر {0} أبناء</value></data>
   <data name="Parent Portal" xml:space="preserve"><value>بوابة ولي الأمر</value></data>
   <data name="Parent sign-up" xml:space="preserve"><value>تسجيل ولي أمر</value></data>
   <data name="Parents" xml:space="preserve"><value>أولياء الأمور</value></data>
@@ -429,6 +475,7 @@
   <data name="Past classes" xml:space="preserve"><value>المجموعات السابقة</value></data>
   <data name="Past meetings to finish" xml:space="preserve"><value>حصص سابقة لإكمالها</value></data>
   <data name="Past sessions" xml:space="preserve"><value>الحصص السابقة</value></data>
+  <data name="per child per hour" xml:space="preserve"><value>لكل ابن في الساعة</value></data>
   <data name="per student" xml:space="preserve"><value>لكل طالب</value></data>
   <data name="per student / hour" xml:space="preserve"><value>لكل طالب / ساعة</value></data>
   <data name="per student per hour" xml:space="preserve"><value>لكل طالب في الساعة</value></data>
@@ -447,6 +494,7 @@
   <data name="Previous week" xml:space="preserve"><value>الأسبوع السابق</value></data>
   <data name="Previously in this class:" xml:space="preserve"><value>كانوا سابقًا في هذه المجموعة:</value></data>
   <data name="Prices are per student for the whole slot ({0:0.##} per student per hour)." xml:space="preserve"><value>الأسعار لكل طالب عن الموعد كاملًا ({0:0.##} لكل طالب في الساعة).</value></data>
+  <data name="Primary contact" xml:space="preserve"><value>جهة الاتصال الأساسية</value></data>
   <data name="Primary contact for these children" xml:space="preserve"><value>جهة الاتصال الأساسية لهؤلاء الأبناء</value></data>
   <data name="Privacy" xml:space="preserve"><value>الخصوصية</value></data>
   <data name="Privacy Policy" xml:space="preserve"><value>سياسة الخصوصية</value></data>
@@ -465,6 +513,7 @@
   <data name="Reason" xml:space="preserve"><value>السبب</value></data>
   <data name="Reason (students see it)" xml:space="preserve"><value>السبب (يراه الطلاب)</value></data>
   <data name="Reason: {0}" xml:space="preserve"><value>السبب: {0}</value></data>
+  <data name="Recent absences" xml:space="preserve"><value>الغياب الأخير</value></data>
   <data name="Recent meetings" xml:space="preserve"><value>أحدث الحصص</value></data>
   <data name="Reference:" xml:space="preserve"><value>المرجع:</value></data>
   <data name="Relationship" xml:space="preserve"><value>صلة القرابة</value></data>
@@ -487,8 +536,10 @@
   <data name="Request sent. The class filled up just now, so the teacher will decide." xml:space="preserve"><value>تم إرسال الطلب. اكتملت المجموعة للتو، لذا سيقرر المعلم.</value></data>
   <data name="Request sent. You will see the teacher&#x27;s answer under My Classes." xml:space="preserve"><value>تم إرسال الطلب. سترى رد المعلم في صفحة مجموعاتي.</value></data>
   <data name="Request withdrawn." xml:space="preserve"><value>تم سحب الطلب.</value></data>
+  <data name="Requests to join" xml:space="preserve"><value>طلبات الانضمام</value></data>
   <data name="Reset" xml:space="preserve"><value>إعادة ضبط</value></data>
   <data name="Result" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Results as {0}&#x27;s teachers record and release them." xml:space="preserve"><value>النتائج كما يسجلها ويعلنها معلمو {0}.</value></data>
   <data name="Results hidden from students again." xml:space="preserve"><value>تم إخفاء النتائج عن الطلاب مرة أخرى.</value></data>
   <data name="Results out" xml:space="preserve"><value>النتائج معلنة</value></data>
   <data name="Results out since {0:MMM d}" xml:space="preserve"><value>النتائج معلنة منذ {0:d MMM}</value></data>
@@ -522,6 +573,7 @@
   <data name="Search students" xml:space="preserve"><value>البحث عن الطلاب</value></data>
   <data name="See free times" xml:space="preserve"><value>عرض المواعيد المتاحة</value></data>
   <data name="See my requests" xml:space="preserve"><value>عرض طلباتي</value></data>
+  <data name="See {0}&#x27;s requests" xml:space="preserve"><value>عرض طلبات {0}</value></data>
   <data name="Session length (minutes)" xml:space="preserve"><value>مدة الحصة (بالدقائق)</value></data>
   <data name="Session report" xml:space="preserve"><value>تقرير الحصة</value></data>
   <data name="Sessions" xml:space="preserve"><value>الحصص</value></data>
@@ -572,6 +624,7 @@
   <data name="Teacher Panel" xml:space="preserve"><value>لوحة المعلم</value></data>
   <data name="Teacher rating" xml:space="preserve"><value>تقييم المعلم</value></data>
   <data name="Teacher&#x27;s note" xml:space="preserve"><value>ملاحظة المعلم</value></data>
+  <data name="Teacher&#x27;s rating" xml:space="preserve"><value>تقييم المعلم</value></data>
   <data name="Teacher&#x27;s rating: {0} of 5" xml:space="preserve"><value>تقييم المعلم: {0} من 5</value></data>
   <data name="Teachers" xml:space="preserve"><value>المعلمون</value></data>
   <data name="Teaching" xml:space="preserve"><value>التدريس</value></data>
@@ -617,19 +670,24 @@
   <data name="The password needs a symbol, such as ! or #." xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على رمز مثل ! أو #.</value></data>
   <data name="The password needs an upper-case letter (A-Z)." xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على حرف إنجليزي كبير (A-Z).</value></data>
   <data name="The password needs at least {0} different characters." xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على {0} أحرف مختلفة على الأقل.</value></data>
+  <data name="The price is per child." xml:space="preserve"><value>السعر لكل ابن.</value></data>
   <data name="The report can be written once the meeting has started." xml:space="preserve"><value>يمكن كتابة التقرير بمجرد بدء الحصة.</value></data>
   <data name="The schedule fills itself in from the hours you work: free time turns into available slots, and a class can only be placed inside them." xml:space="preserve"><value>يمتلئ الجدول تلقائيًا من ساعات عملك: يتحول الوقت المتاح إلى مواعيد متاحة، ولا يمكن وضع مجموعة إلا داخلها.</value></data>
   <data name="The school checks new accounts before they can be used. You can sign in once it has been approved." xml:space="preserve"><value>تراجع المدرسة الحسابات الجديدة قبل استخدامها. يمكنك تسجيل الدخول بعد الموافقة عليه.</value></data>
+  <data name="The school checks new accounts, so your child appears here once it has been approved." xml:space="preserve"><value>تراجع المدرسة الحسابات الجديدة، لذا سيظهر ابنك هنا بمجرد الموافقة على حسابه.</value></data>
+  <data name="The school creates student accounts. Ask an administrator to add your child." xml:space="preserve"><value>المدرسة هي من تنشئ حسابات الطلاب. اطلب من أحد المسؤولين إضافة ابنك.</value></data>
   <data name="The school links parents. Ask an administrator." xml:space="preserve"><value>المدرسة هي من تربط أولياء الأمور. اسأل أحد المسؤولين.</value></data>
   <data name="The teacher confirms each booking; until then the time is held for you." xml:space="preserve"><value>يؤكد المعلم كل حجز؛ وحتى ذلك الحين يبقى الموعد محجوزًا لك.</value></data>
   <data name="The teacher has already answered that request." xml:space="preserve"><value>رد المعلم على هذا الطلب بالفعل.</value></data>
   <data name="The teacher has not added notes for this meeting yet." xml:space="preserve"><value>لم يضف المعلم ملاحظات لهذه الحصة بعد.</value></data>
   <data name="The teacher reviews each request. Asking does not hold a place." xml:space="preserve"><value>يراجع المعلم كل طلب. الطلب لا يحجز مكانًا.</value></data>
+  <data name="The teacher sees that you sent the request." xml:space="preserve"><value>يرى المعلم أنك من أرسل الطلب.</value></data>
   <data name="The time stays blocked on your schedule. Other meetings of the class are not affected." xml:space="preserve"><value>يبقى الوقت محجوزًا في جدولك. لا تتأثر باقي حصص المجموعة.</value></data>
   <data name="The two passwords do not match." xml:space="preserve"><value>كلمتا المرور غير متطابقتين.</value></data>
   <data name="The value for {0} is not valid." xml:space="preserve"><value>قيمة {0} غير صحيحة.</value></data>
   <data name="The value is not valid." xml:space="preserve"><value>القيمة غير صحيحة.</value></data>
   <data name="The whole class sees this under Past sessions." xml:space="preserve"><value>تراه المجموعة كلها في صفحة الحصص السابقة.</value></data>
+  <data name="Then enter their username and the code here. The code works once and expires after 48 hours." xml:space="preserve"><value>ثم أدخل اسم المستخدم الخاص به والرمز هنا. يعمل الرمز مرة واحدة وتنتهي صلاحيته بعد 48 ساعة.</value></data>
   <data name="This account already has a password." xml:space="preserve"><value>هذا الحساب لديه كلمة مرور بالفعل.</value></data>
   <data name="This account already has that role." xml:space="preserve"><value>هذا الحساب لديه هذا الدور بالفعل.</value></data>
   <data name="This account does not have that role." xml:space="preserve"><value>هذا الحساب ليس لديه هذا الدور.</value></data>
@@ -689,6 +747,7 @@
   <data name="UTC" xml:space="preserve"><value>التوقيت العالمي (UTC)</value></data>
   <data name="View class" xml:space="preserve"><value>عرض المجموعة</value></data>
   <data name="Waiting for an answer" xml:space="preserve"><value>في انتظار الرد</value></data>
+  <data name="Waiting for the school to approve: {0}" xml:space="preserve"><value>في انتظار موافقة المدرسة: {0}</value></data>
   <data name="Waiting for the teacher" xml:space="preserve"><value>في انتظار المعلم</value></data>
   <data name="Waiting to join" xml:space="preserve"><value>في انتظار الانضمام</value></data>
   <data name="Waiting to join ({0})" xml:space="preserve"><value>في انتظار الانضمام ({0})</value></data>
@@ -697,12 +756,18 @@
   <data name="Weekly working hours" xml:space="preserve"><value>ساعات العمل الأسبوعية</value></data>
   <data name="Welcome back, {0}" xml:space="preserve"><value>مرحبًا بعودتك، {0}</value></data>
   <data name="Welcome! Your account is ready." xml:space="preserve"><value>مرحبًا! حسابك جاهز.</value></data>
+  <data name="Welcome, {0}" xml:space="preserve"><value>مرحبًا، {0}</value></data>
+  <data name="What happened in each meeting: attendance, the teacher&#x27;s feedback, and what was covered." xml:space="preserve"><value>ما حدث في كل حصة: الحضور وملاحظات المعلم وما تم شرحه.</value></data>
   <data name="What happened in each meeting: your attendance, the teacher&#x27;s feedback, and what was covered." xml:space="preserve"><value>ما حدث في كل حصة: حضورك وملاحظات المعلم وما تم شرحه.</value></data>
   <data name="What is being taught" xml:space="preserve"><value>ما الذي يُدرّس</value></data>
+  <data name="What is coming up for your child, and how it is going." xml:space="preserve"><value>ما هو قادم لابنك، وكيف تسير الأمور.</value></data>
+  <data name="What is coming up for your children, and how it is going." xml:space="preserve"><value>ما هو قادم لأبنائك، وكيف تسير الأمور.</value></data>
   <data name="What was covered" xml:space="preserve"><value>ما تم شرحه</value></data>
   <data name="What would you like to work on?" xml:space="preserve"><value>ما الذي تود العمل عليه؟</value></data>
+  <data name="What would you like your children to work on?" xml:space="preserve"><value>ما الذي تود أن يعمل عليه أبناؤك؟</value></data>
   <data name="When" xml:space="preserve"><value>الموعد</value></data>
   <data name="When it meets" xml:space="preserve"><value>مواعيد الحصص</value></data>
+  <data name="Who is it for?" xml:space="preserve"><value>لمن هذه الحصة؟</value></data>
   <data name="Who is signing up?" xml:space="preserve"><value>من يقوم بالتسجيل؟</value></data>
   <data name="with {0}" xml:space="preserve"><value>مع {0}</value></data>
   <data name="Withdraw" xml:space="preserve"><value>سحب</value></data>
@@ -740,9 +805,13 @@
   <data name="Your account is waiting for the school to approve it." xml:space="preserve"><value>حسابك في انتظار موافقة المدرسة.</value></data>
   <data name="Your account was set up with a temporary password. Choose your own before you continue." xml:space="preserve"><value>تم إنشاء حسابك بكلمة مرور مؤقتة. اختر كلمة مرور خاصة بك قبل المتابعة.</value></data>
   <data name="Your booking is waiting for the teacher to confirm it." xml:space="preserve"><value>حجزك في انتظار تأكيد المعلم.</value></data>
-  <data name="Your child" xml:space="preserve"><value>طفلك</value></data>
+  <data name="Your child" xml:space="preserve"><value>ابنك</value></data>
+  <data name="Your child&#x27;s sign-in" xml:space="preserve"><value>بيانات دخول ابنك</value></data>
+  <data name="Your child&#x27;s username" xml:space="preserve"><value>اسم مستخدم ابنك</value></data>
+  <data name="Your children" xml:space="preserve"><value>أبناؤك</value></data>
   <data name="Your classes" xml:space="preserve"><value>مجموعاتك</value></data>
   <data name="Your details are kept by the school. Ask an administrator if anything is wrong." xml:space="preserve"><value>تحتفظ المدرسة ببياناتك. اسأل أحد المسؤولين إذا كان هناك خطأ.</value></data>
+  <data name="Your details are kept by the school. Ask an administrator to change them." xml:space="preserve"><value>تحتفظ المدرسة ببياناتك. اطلب من أحد المسؤولين تغييرها.</value></data>
   <data name="Your exams" xml:space="preserve"><value>اختباراتك</value></data>
   <data name="Your friend has been invited and joins once they accept." xml:space="preserve"><value>تمت دعوة صديقك وسينضم بمجرد قبوله.</value></data>
   <data name="Your friends have been invited and join once they accept." xml:space="preserve"><value>تمت دعوة أصدقائك وسينضمون بمجرد قبولهم.</value></data>
@@ -755,9 +824,11 @@
   <data name="Your teacher profile is missing. Ask an admin to check your account." xml:space="preserve"><value>ملفك كمعلم غير موجود. اطلب من أحد المسؤولين مراجعة حسابك.</value></data>
   <data name="Your working hours" xml:space="preserve"><value>ساعات عملك</value></data>
   <data name="{0:0.##} for you" xml:space="preserve"><value>{0:0.##} عليك</value></data>
+  <data name="{0:0.##} per child" xml:space="preserve"><value>{0:0.##} لكل ابن</value></data>
   <data name="{0:HH:mm} does not exist on {1:MMM d} in {2} because the clocks change. Pick another time." xml:space="preserve"><value>الساعة {0:HH:mm} غير موجودة يوم {1:d MMM} بتوقيت {2} بسبب تغيير التوقيت. اختر وقتًا آخر.</value></data>
   <data name="{0} ({1})" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="{0} - Private session" xml:space="preserve"><value>{0} - حصة خاصة</value></data>
+  <data name="{0} and this class" xml:space="preserve"><value>{0} وهذه المجموعة</value></data>
   <data name="{0} and {1} do not match." xml:space="preserve"><value>{0} و{1} غير متطابقين.</value></data>
   <data name="{0} can be at most {1} characters." xml:space="preserve"><value>يجب ألا يزيد {0} عن {1} حرفًا.</value></data>
   <data name="{0} current · {1} in all" xml:space="preserve"><value>{0} حاليًا · {1} إجمالًا</value></data>
@@ -766,12 +837,16 @@
   <data name="{0} free" xml:space="preserve"><value>{0} متاح</value></data>
   <data name="{0} invited students have not answered yet; they appear below once they accept." xml:space="preserve"><value>{0} طلاب مدعوون لم يردوا بعد؛ سيظهرون بالأسفل بمجرد قبولهم.</value></data>
   <data name="{0} invited you to {1} with {2}" xml:space="preserve"><value>دعاك {0} إلى {1} مع {2}</value></data>
+  <data name="{0} is already linked to you." xml:space="preserve"><value>{0} مرتبط بك بالفعل.</value></data>
+  <data name="{0} is in this class." xml:space="preserve"><value>{0} في هذه المجموعة.</value></data>
   <data name="{0} is not in the expected format." xml:space="preserve"><value>صيغة {0} غير صحيحة.</value></data>
+  <data name="{0} is now linked to you." xml:space="preserve"><value>أصبح {0} مرتبطًا بك الآن.</value></data>
   <data name="{0} is required." xml:space="preserve"><value>{0} مطلوب.</value></data>
   <data name="{0} left" xml:space="preserve"><value>{0} متبقية</value></data>
   <data name="{0} marked" xml:space="preserve"><value>{0} مصحح</value></data>
   <data name="{0} meetings" xml:space="preserve"><value>{0} حصص</value></data>
   <data name="{0} meetings in that range already have students. Cancel them first." xml:space="preserve"><value>{0} حصص في هذه الفترة بها طلاب بالفعل. ألغها أولًا.</value></data>
+  <data name="{0} meetings left" xml:space="preserve"><value>{0} حصص متبقية</value></data>
   <data name="{0} meetings left · until {1:MMM d}" xml:space="preserve"><value>{0} حصص متبقية · حتى {1:d MMM}</value></data>
   <data name="{0} meetings marked" xml:space="preserve"><value>{0} حصص مسجلة</value></data>
   <data name="{0} meetings scheduled." xml:space="preserve"><value>تمت جدولة {0} حصة.</value></data>
@@ -792,6 +867,11 @@
   <data name="{0} {1:HH:mm}-{2:HH:mm} is outside your working hours. Widen them under Availability, or move the class." xml:space="preserve"><value>{0} {1:HH:mm}-{2:HH:mm} خارج ساعات عملك. وسّعها في صفحة الإتاحة، أو انقل المجموعة.</value></data>
   <data name="{0} · {1:MMM d}" xml:space="preserve"><value>{0} · {1:d MMM}</value></data>
   <data name="{0}% of the week" xml:space="preserve"><value>{0}% من الأسبوع</value></data>
+  <data name="{0}&#x27;s account is created. It appears here once the school approves it." xml:space="preserve"><value>تم إنشاء حساب {0}. سيظهر هنا بمجرد موافقة المدرسة.</value></data>
+  <data name="{0}&#x27;s account is ready. They sign in as {1}." xml:space="preserve"><value>حساب {0} جاهز. يسجل الدخول باسم {1}.</value></data>
+  <data name="{0}&#x27;s classes" xml:space="preserve"><value>مجموعات {0}</value></data>
+  <data name="{0}&#x27;s reports &amp; marks" xml:space="preserve"><value>تقارير ودرجات {0}</value></data>
+  <data name="{0}&#x27;s schedule" xml:space="preserve"><value>جدول {0}</value></data>
   <data name="{0}/{1} students" xml:space="preserve"><value>{0}/{1} طلاب</value></data>
   <data name="· invited by {0}" xml:space="preserve"><value>· بدعوة من {0}</value></data>
 </root>
