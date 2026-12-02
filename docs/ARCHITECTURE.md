@@ -165,10 +165,41 @@ database provider or the concrete context. `AddApplication()` registers the serv
 - `Infrastructure/RolePanel` sends a signed-in user to their role's panel.
 - `Program.cs` is the composition root: `AddApplication()`, `AddInfrastructure()`, cookie settings, pipeline.
 
+## Localization
+
+Arabic is the default language and English the second. Arabic pages render right to left with
+the RTL Bootstrap build.
+
+- **Choosing the language:** `Web/Infrastructure/AppCultures` sets up `ar-EG` (Gregorian
+  calendar, Western digits) and `en-US`. `Localization:DefaultCulture` picks the default;
+  `LanguageController.Set` stores a visitor's choice in the culture cookie. The browser's
+  language is ignored, so everyone starts in Arabic.
+- **Writing text:** the English text is the key. In views and services, `T("Text")` or
+  `T("{0} free", n)` translates for the current request. `N("Text")` only marks a text that is
+  stored or kept in a constant (stat card labels, statuses, time-zone names); it is translated
+  with `T(...)` where it is shown. `Localization/StoredTexts` lists stored English values
+  such as enum names. Identity errors are translated by `LocalizedIdentityErrors`, and
+  `[Display]`/validation messages by the data-annotation localizer.
+- **Translations:** `Localization/SharedResource.ar.resx` is embedded as a plain file and read
+  by `Text` into a case-sensitive dictionary (the resource compiler would drop keys that differ
+  only in case, such as "Open" and "open").
+- **Shared helpers in `Common/Ui`:** labels for grades, class kinds, days, roles, time zones,
+  attendance and relationships; `Join` (Arabic comma); `Pattern("MMM d")` puts the day first in
+  Arabic; `WeekRange` and `TimeRange` (kept left to right inside Arabic text).
+- **Not translated:** what users type (names, class names, subject names seeded by
+  `DbInitializer`, comments) is shown as entered. Usernames, e-mails, codes and links are marked
+  `ltr-text`, and their inputs `dir="ltr"`.
+- **Tests:** `TranslationCoverageTests` checks every marked text has Arabic with the same
+  placeholders. `StudentArabicTests`, `TeacherArabicTests`, `ParentArabicTests` and
+  `AdminArabicTests` open every page of each panel in Arabic and fail on any English word left.
+- **Tooling:** `tools/i18n.py missing` lists marked texts without Arabic; `tools/i18n.py add
+  FILE.tsv` adds `english<TAB>arabic` lines to the resx.
+
 ## Adding a feature
 
 1. Add or change entities in Domain; map them in `Infrastructure/Persistence/Configurations`.
 2. Add a migration (see README).
 3. Add the use case to a service (and any page/form model) in the matching Application folder;
    expose new `DbSet`s on `IApplicationDbContext` if needed.
-4. Add the controller action and view in Web.
+4. Add the controller action and view in Web. Wrap visible text in `T(...)`, then run
+   `tools/i18n.py missing` and add the Arabic.

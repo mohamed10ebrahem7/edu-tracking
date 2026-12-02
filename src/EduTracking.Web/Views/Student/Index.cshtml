@@ -98,7 +98,7 @@
                             <span class="icon-bubble tone-@(r.Passed ? "green" : "red")"><i class="bi bi-award"></i></span>
                             <div>
                                 <div class="fw-semibold">@r.Title</div>
-                                <div class="text-secondary small">@r.Subject · @(r.TakenOnLocal?.ToString("MMM d") ?? "")</div>
+                                <div class="text-secondary small">@r.Subject · @(r.TakenOnLocal?.ToString(Ui.Pattern("MMM d")) ?? "")</div>
                             </div>
                             <span class="ms-auto fw-semibold">@r.Score.ToString("0.##")/@r.TotalMarks.ToString("0.##")</span>
                             <span class="badge-soft tone-@(r.Passed ? "green" : "red")">@r.Percent.ToString("0.#")%</span>
@@ -153,7 +153,7 @@
                             <span class="icon-bubble tone-blue"><i class="bi bi-pencil-square"></i></span>
                             <div>
                                 <div class="fw-semibold">@e.Title</div>
-                                <div class="text-secondary small">@e.Subject · @e.WhenLocal.ToString("ddd, MMM d · HH:mm")</div>
+                                <div class="text-secondary small">@e.Subject · @e.WhenLocal.ToString(Ui.Pattern("ddd, MMM d · HH:mm"))</div>
                             </div>
                         </li>
                     }

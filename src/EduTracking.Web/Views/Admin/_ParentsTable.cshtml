@@ -85,7 +85,7 @@
                             {
                                 <span class="badge-soft tone-gray" title="@T("Signed up on their own")">@T("Signed up")</span>
                             }</td>
-                        <td class="text-secondary text-nowrap">@parent.JoinedUtc.ToString("MMM dd, yyyy")</td>
+                        <td class="text-secondary text-nowrap">@parent.JoinedUtc.ToString(Ui.Pattern("MMM dd, yyyy"))</td>
                         <td class="text-end">
                             <div class="dropdown">
                                 <button class="icon-button" type="button" data-bs-toggle="dropdown"

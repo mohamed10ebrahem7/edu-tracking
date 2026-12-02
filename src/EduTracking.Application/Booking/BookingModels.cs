@@ -16,7 +16,7 @@ public record BookableTeacher(
 /// <summary>One free slot a private session can be booked into, in the viewer's time zone.</summary>
 public record FreeSlot(DateTime StartUtc, DateTime EndUtc, DateOnly Date, TimeOnly Start, TimeOnly End, decimal PricePerStudent)
 {
-    public string TimeLabel => $"{Start:HH\\:mm} - {End:HH\\:mm}";
+    public string TimeLabel => Ui.TimeRange(Start, End);
     public int Minutes => (int)(EndUtc - StartUtc).TotalMinutes;
 
     /// <summary>The value posted back when booking: the slot's start in UTC.</summary>

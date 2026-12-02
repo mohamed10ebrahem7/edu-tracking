@@ -46,7 +46,7 @@
                         <li class="align-items-start">
                             <div>
                                 <a class="fw-semibold text-decoration-none" asp-action="Meeting" asp-route-id="@m.SessionId">@m.ClassName</a>
-                                <div class="text-secondary small">@m.Date.ToString("ddd, MMM d") · @m.Start.ToString("HH:mm")</div>
+                                <div class="text-secondary small">@m.Date.ToString(Ui.Pattern("ddd, MMM d")) · @m.Start.ToString("HH:mm")</div>
                                 @if (!string.IsNullOrWhiteSpace(m.Comment))
                                 {
                                     <div class="small mt-1">“@m.Comment”</div>
@@ -83,7 +83,7 @@
                             <tr>
                                 <td>
                                     <a class="fw-semibold text-decoration-none" asp-action="Gradebook" asp-route-id="@e.ExamId">@e.Title</a>
-                                    <div class="text-secondary small">@(e.WhenLocal?.ToString("MMM d, yyyy") ?? "")</div>
+                                    <div class="text-secondary small">@(e.WhenLocal?.ToString(Ui.Pattern("MMM d, yyyy")) ?? "")</div>
                                 </td>
                                 <td>
                                     @if (e.Score is { } score)

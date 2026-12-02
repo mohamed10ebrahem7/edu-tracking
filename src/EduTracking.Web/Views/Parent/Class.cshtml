@@ -3,7 +3,7 @@
     var c = Model.Class;
     var child = Model.Child!;
     ViewData["Title"] = c.Name;
-    ViewData["Lead"] = $"{c.Subject} · {Ui.GradeLabel(c.GradeLevel)} - {Ui.KindLabel(c.Kind)} · {T("with {0}", c.Teacher)} · {c.StartDate.ToString("MMM d")} - {c.EndDate.ToString("MMM d, yyyy")}";
+    ViewData["Lead"] = $"{c.Subject} · {Ui.GradeLabel(c.GradeLevel)} - {Ui.KindLabel(c.Kind)} · {T("with {0}", c.Teacher)} · {c.StartDate.ToString(Ui.Pattern("MMM d"))} - {c.EndDate.ToString(Ui.Pattern("MMM d, yyyy"))}";
     ViewData["ActiveNav"] = "classes";
     ViewData["ChildId"] = child.StudentId;
     ViewData["CurrentUserName"] = Model.CurrentUserName;
@@ -33,7 +33,7 @@
                     <tbody>
                         @foreach (var meeting in c.UpcomingMeetings)
                         {
-                            <tr><td>@meeting.Date.ToString("dddd, MMM d")</td><td class="text-secondary">@meeting.TimeLabel</td></tr>
+                            <tr><td>@meeting.Date.ToString(Ui.Pattern("dddd, MMM d"))</td><td class="text-secondary">@meeting.TimeLabel</td></tr>
                         }
                     </tbody>
                 </table>

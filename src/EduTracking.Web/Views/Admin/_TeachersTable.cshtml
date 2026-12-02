@@ -90,7 +90,7 @@
                             }
                         </td>
                         <td><span class="badge-soft tone-@Ui.StatusTone(teacher.Status)">@T(teacher.Status)</span></td>
-                        <td class="text-secondary text-nowrap">@teacher.JoinedUtc.ToString("MMM dd, yyyy")</td>
+                        <td class="text-secondary text-nowrap">@teacher.JoinedUtc.ToString(Ui.Pattern("MMM dd, yyyy"))</td>
                         <td class="text-end">
                             <div class="dropdown">
                                 <button class="icon-button" type="button" data-bs-toggle="dropdown"

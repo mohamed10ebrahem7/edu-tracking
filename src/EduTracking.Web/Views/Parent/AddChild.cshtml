@@ -77,17 +77,17 @@ else
             <div class="row g-3">
                 <div class="col-sm-4">
                     <label class="form-label" for="Form_UserName">@T("Username")</label>
-                    <input class="form-control" id="Form_UserName" name="Form.UserName" value="@f.UserName" required maxlength="100" autocomplete="off" />
+                    <input dir="ltr" class="form-control" id="Form_UserName" name="Form.UserName" value="@f.UserName" required maxlength="100" autocomplete="off" />
                     <span class="text-danger small" asp-validation-for="Form.UserName"></span>
                 </div>
                 <div class="col-sm-4">
                     <label class="form-label" for="Form_Password">@T("Password")</label>
-                    <input class="form-control" type="password" id="Form_Password" name="Form.Password" required autocomplete="new-password" />
+                    <input dir="ltr" class="form-control" type="password" id="Form_Password" name="Form.Password" required autocomplete="new-password" />
                     <span class="text-danger small" asp-validation-for="Form.Password"></span>
                 </div>
                 <div class="col-sm-4">
                     <label class="form-label" for="Form_ConfirmPassword">@T("Confirm password")</label>
-                    <input class="form-control" type="password" id="Form_ConfirmPassword" name="Form.ConfirmPassword" required autocomplete="new-password" />
+                    <input dir="ltr" class="form-control" type="password" id="Form_ConfirmPassword" name="Form.ConfirmPassword" required autocomplete="new-password" />
                     <span class="text-danger small" asp-validation-for="Form.ConfirmPassword"></span>
                 </div>
                 <div class="col-12 form-text mt-1">@T("At least 8 characters, with an upper-case letter, a lower-case letter and a digit. Your child can change it later.")</div>

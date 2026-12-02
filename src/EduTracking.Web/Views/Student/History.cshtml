@@ -34,7 +34,7 @@
             <div>
                 <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-id="@m.GroupId">@m.ClassName</a>
                 <div class="text-secondary small">
-                    @m.Date.ToString("dddd, MMM d, yyyy") · @m.TimeLabel · @m.Subject · @m.Teacher
+                    @m.Date.ToString(Ui.Pattern("dddd, MMM d, yyyy")) · @m.TimeLabel · @m.Subject · @m.Teacher
                 </div>
             </div>
             <span class="ms-auto d-flex align-items-center gap-2">

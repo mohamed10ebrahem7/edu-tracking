@@ -14,7 +14,8 @@ public class StudentsPageViewModel
     public StudentFilter Filter { get; init; } = new();
     public PageInfo Page { get; init; } = new();
 
-    public static IReadOnlyList<GradeOption> AllGrades { get; } =
+    /// <summary>Built on each read so the labels follow the current language.</summary>
+    public static IReadOnlyList<GradeOption> AllGrades =>
         [.. Enum.GetValues<GradeLevel>().Select(g => new GradeOption((int)g, Ui.GradeLabel(g)))];
 }
 

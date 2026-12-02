@@ -35,6 +35,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   they need (the rate stays with the school)
 - First sign-in with an admin-issued temporary password forces a password change (all roles)
 - Times stored in UTC and shown in each user's time zone, safe across daylight-saving changes
+- Arabic by default (right to left) with English as the second language: every page, message,
+  validation error and date is translated; a switch in the top bar of every page changes the
+  language (`Localization:DefaultCulture` in appsettings.json sets the default)
 
 ## Prerequisites
 
@@ -76,6 +79,14 @@ The tests need no database server: the integration tests run the real services, 
 sign-in, controllers and Razor views against an in-memory SQLite database. Set
 `EDUTRACK_SNAPSHOT_DIR` to a folder to also save the student pages they visit as HTML.
 
+### Translations
+
+Arabic texts live in `src/EduTracking.Application/Localization/SharedResource.ar.resx`, keyed by
+the English text. `python3 tools/i18n.py missing` lists texts marked in code that have no
+Arabic yet; `python3 tools/i18n.py add FILE.tsv` adds `english<TAB>arabic` lines.
+`TranslationCoverageTests` fails when a marked text has no translation. See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#localization).
+
 ### Adding a migration
 
 ```bash
@@ -94,6 +105,7 @@ EduTracking.slnx
 │   │   ├── Teaching/                #   class groups, schedule grid, availability
 │   │   ├── Students/                #   student portal: classes, schedule, reports, dashboard
 │   │   ├── Parents/                 #   parent portal, built on the student services
+│   │   ├── Localization/            #   T()/N() texts and the Arabic translations
 │   │   └── Common/                  #   DbContext port, shared UI helpers
 │   ├── EduTracking.Infrastructure/  # EF Core DbContext, configurations, migrations, seeding, Identity
 │   └── EduTracking.Web/             # MVC controllers, Razor views, static assets, composition root

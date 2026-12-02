@@ -58,7 +58,7 @@ public record OccurrenceRow(long SlotId, DateOnly Date, TimeOnly Start, TimeOnly
     public long SessionId { get; init; }
     public SessionStatus SessionStatus { get; init; } = SessionStatus.Scheduled;
 
-    public string TimeLabel => $"{Start:HH\\:mm} - {End:HH\\:mm}";
+    public string TimeLabel => Ui.TimeRange(Start, End);
     public bool CanCancel => Status != SlotStatus.Unavailable && !HasAttendance;
     public bool IsCancelled => SessionStatus is SessionStatus.CancelledByTeacher or SessionStatus.Cancelled;
 

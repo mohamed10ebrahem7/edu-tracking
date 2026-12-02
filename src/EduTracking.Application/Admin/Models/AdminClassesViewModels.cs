@@ -91,7 +91,7 @@ public record AdminRequestRow(string Student, DateTime RequestedAtUtc, string? M
 public record AdminMeetingRow(long SessionId, int GroupId, string ClassName, string Teacher, DateOnly Date, TimeOnly Start, TimeOnly End,
     SessionStatus Status, bool HasEnded, int Marked, int Expected, bool HasReport)
 {
-    public string TimeLabel => $"{Start:HH\\:mm} - {End:HH\\:mm}";
+    public string TimeLabel => Ui.TimeRange(Start, End);
     public bool IsCancelled => Status is SessionStatus.Cancelled or SessionStatus.CancelledByTeacher;
     public bool NeedsAttention => HasEnded && !IsCancelled && Expected > 0 && (Status != SessionStatus.Completed || !HasReport);
 

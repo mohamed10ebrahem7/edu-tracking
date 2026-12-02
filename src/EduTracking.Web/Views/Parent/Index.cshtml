@@ -74,7 +74,7 @@ else
                                 <div>
                                     <a class="fw-semibold text-decoration-none" asp-action="Reports" asp-route-child="@child.StudentId">@r.Title</a>
                                     <div class="text-secondary small">
-                                        @(several ? $"{child.FirstName} · " : "")@r.Subject · @(r.TakenOnLocal?.ToString("MMM d") ?? "")
+                                        @(several ? $"{child.FirstName} · " : "")@r.Subject · @(r.TakenOnLocal?.ToString(Ui.Pattern("MMM d")) ?? "")
                                     </div>
                                 </div>
                                 <span class="ms-auto fw-semibold">@r.Score.ToString("0.##")/@r.TotalMarks.ToString("0.##")</span>
@@ -98,7 +98,7 @@ else
                                 <span class="badge-soft tone-red">@T("Absent")</span>
                                 <div>
                                     <a class="fw-semibold text-decoration-none" asp-action="History" asp-route-child="@child.StudentId">@child.FirstName · @m.ClassName</a>
-                                    <div class="text-secondary small">@m.Date.ToString("dddd, MMM d") · @m.TimeLabel</div>
+                                    <div class="text-secondary small">@m.Date.ToString(Ui.Pattern("dddd, MMM d")) · @m.TimeLabel</div>
                                 </div>
                             </li>
                         }

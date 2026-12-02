@@ -19,7 +19,7 @@ public record StudentMeeting(
     bool IsPast,
     AttendanceStatus? Attendance)
 {
-    public string TimeLabel => $"{Start:HH\\:mm} - {End:HH\\:mm}";
+    public string TimeLabel => Ui.TimeRange(Start, End);
     public bool IsCancelled => Status is SessionStatus.Cancelled or SessionStatus.CancelledByTeacher;
 
     public (string Tone, string Label) Badge =>
@@ -57,9 +57,7 @@ public class StudentWeekViewModel : StudentPageModel
 
     public int MeetingCount => Days.Sum(d => d.Meetings.Count(m => !m.IsCancelled));
 
-    public string WeekLabel => WeekStart.Month == WeekEnd.Month
-        ? $"{WeekStart:MMM d} - {WeekEnd:d, yyyy}"
-        : $"{WeekStart:MMM d} - {WeekEnd:MMM d, yyyy}";
+    public string WeekLabel => Ui.WeekRange(WeekStart, WeekEnd);
 }
 
 /// <summary>A past meeting with everything the teacher recorded about it.</summary>

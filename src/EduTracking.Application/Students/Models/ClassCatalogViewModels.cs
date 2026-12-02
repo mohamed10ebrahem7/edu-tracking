@@ -76,5 +76,5 @@ public class ClassDetailViewModel : StudentPageModel
 
 public record MeetingRow(DateOnly Date, TimeOnly Start, TimeOnly End)
 {
-    public string TimeLabel => $"{Start:HH\\:mm} - {End:HH\\:mm}";
+    public string TimeLabel => Ui.TimeRange(Start, End);
 }

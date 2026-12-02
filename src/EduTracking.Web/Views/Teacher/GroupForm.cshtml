@@ -186,7 +186,7 @@
                         @if (fixedUp)
                         {
                             <input type="hidden" asp-for="StartDate" />
-                            <p class="form-control-plaintext">@Model.StartDate.ToString("MMM d, yyyy")</p>
+                            <p class="form-control-plaintext">@Model.StartDate.ToString(Ui.Pattern("MMM d, yyyy"))</p>
                         }
                         else
                         {
@@ -198,7 +198,7 @@
                         @if (fixedUp)
                         {
                             <input type="hidden" asp-for="EndDate" />
-                            <p class="form-control-plaintext">@Model.EndDate.ToString("MMM d, yyyy")</p>
+                            <p class="form-control-plaintext">@Model.EndDate.ToString(Ui.Pattern("MMM d, yyyy"))</p>
                         }
                         else
                         {

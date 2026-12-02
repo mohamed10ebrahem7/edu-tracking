@@ -56,6 +56,41 @@ public static class Ui
     public static string DayName(DayOfWeek day) => CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(day);
 
     /// <summary>A role name for display; role keys stay English in the database.</summary>
+    private static bool IsArabic => CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "ar";
+
+    /// <summary>
+    /// An English date pattern ("MMM d, yyyy") in the order the current language writes dates:
+    /// Arabic puts the day first and uses no comma ("d MMM yyyy").
+    /// </summary>
+    public static string Pattern(string english) => IsArabic
+        ? english.Replace("MMM dd", "d MMM").Replace("MMM d", "d MMM").Replace(", ", " ")
+        : english;
+
+    /// <summary>"Dec 1 - 7, 2026" / "1 - 7 ديسمبر 2026".</summary>
+    public static string WeekRange(DateOnly start, DateOnly end)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        if (!IsArabic)
+        {
+            return start.Month == end.Month
+                ? $"{start.ToString("MMM d", culture)} - {end.ToString("d, yyyy", culture)}"
+                : $"{start.ToString("MMM d", culture)} - {end.ToString("MMM d, yyyy", culture)}";
+        }
+
+        return start.Month == end.Month
+            ? $"{start.ToString("d", culture)} - {end.ToString("d MMMM yyyy", culture)}"
+            : $"{start.ToString("d MMMM", culture)} - {end.ToString("d MMMM yyyy", culture)}";
+    }
+
+    /// <summary>
+    /// "16:00 - 17:00", isolated left to right so it never reads "17:00 - 16:00" inside Arabic text.
+    /// </summary>
+    public static string TimeRange(TimeOnly start, TimeOnly end)
+    {
+        var range = $"{start.ToString("HH:mm", CultureInfo.InvariantCulture)} - {end.ToString("HH:mm", CultureInfo.InvariantCulture)}";
+        return IsRightToLeft ? $"\u2066{range}\u2069" : range;
+    }
+
     /// <summary>"a, b, c" with the language's comma (Arabic uses "،").</summary>
     public static string Join(IEnumerable<string> items) => string.Join(T(",") + " ", items);
 

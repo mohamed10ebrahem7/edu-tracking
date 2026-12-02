@@ -31,7 +31,5 @@ public class AdminSessionsViewModel
     /// <summary>"Needs attention" lists every such meeting rather than one week.</summary>
     public bool IsAttentionList => Status == NeedsAttention;
 
-    public string WeekLabel => WeekStart.Month == WeekEnd.Month
-        ? $"{WeekStart:MMM d} - {WeekEnd:d, yyyy}"
-        : $"{WeekStart:MMM d} - {WeekEnd:MMM d, yyyy}";
+    public string WeekLabel => Ui.WeekRange(WeekStart, WeekEnd);
 }

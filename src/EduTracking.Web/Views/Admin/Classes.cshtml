@@ -77,7 +77,7 @@
                             }
                         </td>
                         <td class="small">@T("{0} held", c.MeetingsHeld) · @T("{0} left", c.MeetingsLeft)</td>
-                        <td class="text-secondary small">@c.StartDate.ToString("MMM d") – @c.EndDate.ToString("MMM d, yyyy")</td>
+                        <td class="text-secondary small">@c.StartDate.ToString(Ui.Pattern("MMM d")) – @c.EndDate.ToString(Ui.Pattern("MMM d, yyyy"))</td>
                         <td>
                             @if (finished)
                             {

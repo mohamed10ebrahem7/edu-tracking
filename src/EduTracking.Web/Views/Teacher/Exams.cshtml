@@ -45,7 +45,7 @@
                                     <span class="text-secondary small">@e.Subject · @e.GradeLabel</span>
                                 </td>
                                 <td class="text-secondary small">
-                                    @(e.WhenLocal?.ToString("ddd, MMM d · HH:mm") ?? "—")
+                                    @(e.WhenLocal?.ToString(Ui.Pattern("ddd, MMM d · HH:mm")) ?? "—")
                                     @if (e.DurationMinutes is { } minutes)
                                     {
                                         <div>@T("{0} min", minutes)</div>

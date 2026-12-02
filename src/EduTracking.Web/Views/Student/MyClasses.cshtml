@@ -26,7 +26,7 @@
                     <div>
                         <div class="fw-semibold">@T("{0} invited you to {1} with {2}", i.InvitedBy, i.ClassName, i.Teacher)</div>
                         <div class="text-secondary small">
-                            @(i.StartLocal?.ToString("dddd, MMM d · HH:mm")) · @T("{0} min", i.Minutes) · @T("{0:0.##} for you", i.PricePerStudent)
+                            @(i.StartLocal?.ToString(Ui.Pattern("dddd, MMM d · HH:mm"))) · @T("{0} min", i.Minutes) · @T("{0:0.##} for you", i.PricePerStudent)
                             @if (!string.IsNullOrWhiteSpace(i.Message))
                             {
                                 <text>· “@i.Message”</text>

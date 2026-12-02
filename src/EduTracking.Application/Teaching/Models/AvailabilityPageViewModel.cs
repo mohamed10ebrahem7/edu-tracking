@@ -49,7 +49,7 @@ public record WorkingHoursRow(
     DateOnly? EffectiveTo,
     int ClassCount)
 {
-    public string TimeLabel => $"{StartTime:HH\\:mm} - {EndTime:HH\\:mm}";
+    public string TimeLabel => Ui.TimeRange(StartTime, EndTime);
 }
 
 public record TimeOffRow(int Id, DateOnly From, DateOnly To, string? Reason);

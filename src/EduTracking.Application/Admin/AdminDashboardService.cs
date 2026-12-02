@@ -131,7 +131,7 @@ public class AdminDashboardService(IApplicationDbContext db, AdminActivityServic
             RecentUsersRole = role,
             RecentUsers = [.. recent.Select(u => new RecentUser(u.Id, u.FullName, u.Role ?? "—", u.Email,
                 !u.IsActive ? AccountStatus.Inactive : u.MustChangePassword ? AccountStatus.Pending : AccountStatus.Active,
-                Local(clock, u.CreatedAtUtc).ToString("MMM d, yyyy")))],
+                Local(clock, u.CreatedAtUtc).ToString(Ui.Pattern("MMM d, yyyy"))))],
             QuickActions =
             [
                 new(N("Add New Student"), "bi-person-plus", "purple", "CreateStudent"),

@@ -183,7 +183,7 @@ public class AdminActivityService(IApplicationDbContext db)
             : span.TotalMinutes < 60 ? T("{0} min ago", (int)span.TotalMinutes)
             : span.TotalHours < 24 ? ((int)span.TotalHours == 1 ? T("1 hour ago") : T("{0} hours ago", (int)span.TotalHours))
             : span.TotalDays < 30 ? ((int)span.TotalDays == 1 ? T("1 day ago") : T("{0} days ago", (int)span.TotalDays))
-            : utc.ToString("MMM d, yyyy");
+            : utc.ToString(Ui.Pattern("MMM d, yyyy"));
     }
 
     private static string ClassLink(int groupId) => $"/Admin/Class/{groupId}";

@@ -54,7 +54,7 @@
                                     <div class="text-secondary">@a.Phone</div>
                                 }
                             </td>
-                            <td class="text-secondary small text-nowrap">@a.SignedUpUtc.ToString("MMM d, yyyy")</td>
+                            <td class="text-secondary small text-nowrap">@a.SignedUpUtc.ToString(Ui.Pattern("MMM d, yyyy"))</td>
                             <td class="text-end text-nowrap">
                                 <form class="d-inline" asp-action="Approve" asp-route-id="@a.Id" method="post">
                                     <button class="btn btn-sm btn-panel" type="submit">@T("Approve")</button>

@@ -35,7 +35,7 @@ public class MeetingViewModel
     /// <summary>The students this meeting is for: members of the class at the time it happens.</summary>
     public IReadOnlyList<MeetingStudentRow> Roster { get; init; } = [];
 
-    public string TimeLabel => $"{Start:HH\\:mm} - {End:HH\\:mm}";
+    public string TimeLabel => Ui.TimeRange(Start, End);
     public string Detail => $"{Ui.GradeLabel(GradeLevel)} - {Ui.KindLabel(Kind)}";
     public bool IsCancelled => Status is SessionStatus.CancelledByTeacher or SessionStatus.Cancelled;
 

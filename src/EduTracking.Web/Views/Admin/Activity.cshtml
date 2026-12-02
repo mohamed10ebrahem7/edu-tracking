@@ -48,7 +48,7 @@
                         <span class="d-block text-secondary small">@T(e.Kind.ToString())</span>
                     </span>
                     <span class="text-end text-nowrap small">
-                        <span class="d-block">@row.WhenLocal.ToString("MMM d, yyyy · HH:mm")</span>
+                        <span class="d-block">@row.WhenLocal.ToString(Ui.Pattern("MMM d, yyyy · HH:mm"))</span>
                         <span class="text-secondary">@row.TimeAgo</span>
                     </span>
                 </li>

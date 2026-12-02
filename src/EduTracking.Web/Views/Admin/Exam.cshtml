@@ -22,7 +22,7 @@
             @e.Subject · @Ui.GradeLabel(e.GradeLevel) · @T("set by") <a asp-action="EditTeacher" asp-route-id="@e.TeacherId">@e.Teacher</a>
             @if (e.WhenLocal is { } when)
             {
-                <text>· @when.ToString("ddd, MMM d, yyyy · HH:mm")&nbsp;</text>
+                <text>· @when.ToString(Ui.Pattern("ddd, MMM d, yyyy · HH:mm"))&nbsp;</text>
             }
             @if (Model.DurationMinutes is { } minutes)
             {

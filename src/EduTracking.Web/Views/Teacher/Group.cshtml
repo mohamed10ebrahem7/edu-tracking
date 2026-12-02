@@ -17,7 +17,7 @@
         <h1 class="h5 fw-bold mb-1">@Model.Name</h1>
         <span class="text-secondary small">
             @Model.Detail · @T("{0} students", Model.Seats) ·
-            @Model.StartDate.ToString("MMM d") - @Model.EndDate.ToString("MMM d, yyyy")
+            @Model.StartDate.ToString(Ui.Pattern("MMM d")) - @Model.EndDate.ToString(Ui.Pattern("MMM d, yyyy"))
             · @(Model.RepeatsWeekly ? T("weekly") : T("one week only"))
         </span>
     </div>
@@ -193,11 +193,11 @@
                             <td class="text-nowrap">
                                 @if (occurrence.SessionId > 0)
                                 {
-                                    <a asp-action="Meeting" asp-route-id="@occurrence.SessionId">@occurrence.Date.ToString("ddd, MMM d")</a>
+                                    <a asp-action="Meeting" asp-route-id="@occurrence.SessionId">@occurrence.Date.ToString(Ui.Pattern("ddd, MMM d"))</a>
                                 }
                                 else
                                 {
-                                    @occurrence.Date.ToString("ddd, MMM d")
+                                    @occurrence.Date.ToString(Ui.Pattern("ddd, MMM d"))
                                 }
                             </td>
                             <td class="text-secondary text-nowrap">@occurrence.TimeLabel</td>

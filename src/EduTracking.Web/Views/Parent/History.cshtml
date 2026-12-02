@@ -30,7 +30,7 @@
         <div class="d-flex flex-wrap align-items-start gap-2">
             <div>
                 <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-child="@child.StudentId" asp-route-id="@m.GroupId">@m.ClassName</a>
-                <div class="text-secondary small">@m.Date.ToString("dddd, MMM d, yyyy") · @m.TimeLabel · @m.Subject · @m.Teacher</div>
+                <div class="text-secondary small">@m.Date.ToString(Ui.Pattern("dddd, MMM d, yyyy")) · @m.TimeLabel · @m.Subject · @m.Teacher</div>
             </div>
             <span class="ms-auto d-flex align-items-center gap-2">
                 @if (entry.Rating is { } rating)

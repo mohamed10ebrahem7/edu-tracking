@@ -34,7 +34,7 @@
                                         <span class="d-block fw-semibold">@r.Title</span>
                                         <span class="text-secondary small">@r.Subject · @r.Teacher</span>
                                     </td>
-                                    <td class="text-secondary">@(r.TakenOnLocal?.ToString("MMM d, yyyy") ?? "—")</td>
+                                    <td class="text-secondary">@(r.TakenOnLocal?.ToString(Ui.Pattern("MMM d, yyyy")) ?? "—")</td>
                                     <td>
                                         <span class="fw-semibold">@r.Score.ToString("0.##")</span><span class="text-secondary">/@r.TotalMarks.ToString("0.##")</span>
                                         <div class="text-secondary small">@r.Percent.ToString("0.#")%</div>
@@ -71,7 +71,7 @@
                         <li>
                             <div>
                                 <div class="fw-semibold">@e.Title</div>
-                                <div class="text-secondary small">@e.Subject · @e.WhenLocal.ToString("ddd, MMM d · HH:mm")</div>
+                                <div class="text-secondary small">@e.Subject · @e.WhenLocal.ToString(Ui.Pattern("ddd, MMM d · HH:mm"))</div>
                             </div>
                         </li>
                     }

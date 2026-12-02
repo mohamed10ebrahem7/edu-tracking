@@ -12,7 +12,7 @@
     <h1 class="h5 fw-bold mb-1">@Model.Name</h1>
     <span class="text-secondary small">
         @Model.Subject · @Model.Detail · @T("taught by") <a asp-action="EditTeacher" asp-route-id="@Model.TeacherId">@Model.Teacher</a> ·
-        @Model.StartDate.ToString("MMM d") – @Model.EndDate.ToString("MMM d, yyyy") ·
+        @Model.StartDate.ToString(Ui.Pattern("MMM d")) – @Model.EndDate.ToString(Ui.Pattern("MMM d, yyyy")) ·
         @T("{0}/{1} students", Model.Members, Model.MaxStudents) · @(Model.IsOpenForEnrollment ? T("Open to join") : T("Closed to new students"))
     </span>
 </div>

@@ -21,7 +21,7 @@
             {
                 var (tone, label) = m.Badge;
                 <tr class="@(m.IsCancelled ? "text-secondary" : "")">
-                    <td class="text-nowrap">@m.Date.ToString("ddd, MMM d")</td>
+                    <td class="text-nowrap">@m.Date.ToString(Ui.Pattern("ddd, MMM d"))</td>
                     <td class="text-secondary text-nowrap">@m.TimeLabel</td>
                     @if (Model.ShowClass)
                     {

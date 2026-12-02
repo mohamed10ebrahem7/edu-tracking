@@ -14,7 +14,7 @@
             @Model.Subject · @Ui.GradeLabel(Model.GradeLevel)
             @if (Model.WhenLocal is { } when)
             {
-                <text>· @when.ToString("ddd, MMM d · HH:mm")</text>
+                <text>· @when.ToString(Ui.Pattern("ddd, MMM d · HH:mm"))</text>
             }
             · @T("out of {0:0.##}, pass at {1:0.##}", Model.TotalMarks, Model.PassMarks)
         </span>

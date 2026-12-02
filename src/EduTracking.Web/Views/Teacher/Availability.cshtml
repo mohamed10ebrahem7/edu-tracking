@@ -152,10 +152,10 @@
                             <span class="icon-bubble-sm icon-bubble tone-orange"><i class="bi bi-airplane"></i></span>
                             <div>
                                 <div class="fw-semibold">
-                                    @off.From.ToString("MMM d")
+                                    @off.From.ToString(Ui.Pattern("MMM d"))
                                     @if (off.To != off.From)
                                     {
-                                        <text>- @off.To.ToString("MMM d, yyyy")</text>
+                                        <text>- @off.To.ToString(Ui.Pattern("MMM d, yyyy"))</text>
                                     }
                                     else
                                     {

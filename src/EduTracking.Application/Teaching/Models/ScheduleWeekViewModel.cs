@@ -28,7 +28,7 @@ public enum CellKind
 /// <summary>A row of the grid: one time band shared by all seven days.</summary>
 public record ScheduleBand(TimeOnly Start, TimeOnly End)
 {
-    public string Label => $"{Start:HH\\:mm} - {End:HH\\:mm}";
+    public string Label => Ui.TimeRange(Start, End);
 }
 
 public record ScheduleDay(DateOnly Date, bool IsToday)
@@ -66,7 +66,7 @@ public record ScheduleCell
 
     public string Seats => $"{Members}/{Capacity}";
     public string? Detail => Grade is null ? null : IsPrivate ? $"{Ui.GradeLabel(Grade.Value)} - {T("Private")}" : $"{Ui.GradeLabel(Grade.Value)} - {Ui.KindLabel(Kind)}";
-    public string TimeLabel => $"{Start:HH\\:mm} - {End:HH\\:mm}";
+    public string TimeLabel => Ui.TimeRange(Start, End);
     public bool HasClass => GroupId is not null;
 }
 
@@ -98,7 +98,5 @@ public class ScheduleWeekViewModel
     /// <summary>False means the grid has nothing to draw until working hours are set.</summary>
     public bool HasWorkingHours { get; init; }
 
-    public string WeekLabel => WeekStart.Month == WeekEnd.Month
-        ? $"{WeekStart:MMM d} - {WeekEnd:d, yyyy}"
-        : $"{WeekStart:MMM d} - {WeekEnd:MMM d, yyyy}";
+    public string WeekLabel => Ui.WeekRange(WeekStart, WeekEnd);
 }

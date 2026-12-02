@@ -34,7 +34,7 @@
             {
                 @* The login name is fixed so a student's sign-in never changes underneath them. *@
                 <input class="form-control" value="@Model.UserName" disabled />
-                <input type="hidden" asp-for="UserName" />
+                <input dir="ltr" type="hidden" asp-for="UserName" />
                 <span class="text-secondary small">@T("The username cannot be changed.")</span>
             }
             else
@@ -107,7 +107,7 @@
         {
             <div class="col-md-6">
                 <label asp-for="TemporaryPassword" class="form-label small fw-semibold"></label>
-                <input asp-for="TemporaryPassword" class="form-control" placeholder="@T("Leave blank to generate one")" />
+                <input dir="ltr" asp-for="TemporaryPassword" class="form-control" placeholder="@T("Leave blank to generate one")" />
                 <span asp-validation-for="TemporaryPassword" class="text-danger small"></span>
                 <span class="text-secondary small d-block">
                     @T("The student is asked to change it after signing in.")

@@ -47,7 +47,7 @@
                                         }
                                     </td>
                                     <td class="text-secondary small">
-                                        @(c.NextMeetingLocal?.ToString("ddd, MMM d · HH:mm") ?? T("None left"))
+                                        @(c.NextMeetingLocal?.ToString(Ui.Pattern("ddd, MMM d · HH:mm")) ?? T("None left"))
                                         @if (c.MeetingsLeft > 0)
                                         {
                                             <div>@T("{0} left", c.MeetingsLeft)</div>

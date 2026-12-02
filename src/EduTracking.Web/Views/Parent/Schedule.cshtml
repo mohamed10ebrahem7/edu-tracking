@@ -41,7 +41,7 @@
                 <div style="min-width: 7.5rem">
                     <div class="fw-semibold">@day.Date.ToString("dddd")</div>
                     <div class="text-secondary small">
-                        @day.Date.ToString("MMM d")
+                        @day.Date.ToString(Ui.Pattern("MMM d"))
                         @if (day.IsToday)
                         {
                             <span class="badge-soft tone-purple ms-1">@T("Today")</span>
