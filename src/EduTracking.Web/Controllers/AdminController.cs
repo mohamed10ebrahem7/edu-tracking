@@ -19,7 +19,8 @@ public class AdminController(
     AdminDashboardService dashboard,
     AdminClassService classes,
     AdminSessionsService sessions,
-    AdminExamService exams) : Controller
+    AdminExamService exams,
+    AdminReportService reports) : Controller
 {
     /// <summary>The dashboard; <paramref name="role"/> filters the "Recent Users" table.</summary>
     public async Task<IActionResult> Index(string? role)
@@ -69,6 +70,14 @@ public class AdminController(
     {
         var model = await exams.GetAsync(CurrentUserId, id, CurrentUserName);
         return model is null ? NotFound() : View(model);
+    }
+
+    // ---------- reports ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Reports(DateOnly? from, DateOnly? to)
+    {
+        return View(await reports.GetAsync(CurrentUserId, CurrentUserName, from, to));
     }
 
     // ---------- teachers ----------
