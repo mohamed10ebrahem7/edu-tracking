@@ -172,6 +172,14 @@ public class TeacherController(
         return RedirectToAction(nameof(Meeting), new { id });
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveReport(long id, string? topicsCovered, string? homework)
+    {
+        Report(await meetings.SaveReportAsync(TeacherId, id, topicsCovered, homework));
+        return RedirectToAction(nameof(Meeting), new { id });
+    }
+
     // ---------- working hours and time off ----------
 
     [HttpGet]

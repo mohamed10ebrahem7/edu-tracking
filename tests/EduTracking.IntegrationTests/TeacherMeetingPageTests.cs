@@ -98,3 +98,36 @@ public sealed class TeacherAttendancePageTests : IDisposable
         Assert.Contains("Late", history);
     }
 }
+
+public sealed class TeacherReportPageTests : IDisposable
+{
+    private readonly WebApp web = new();
+
+    public void Dispose() => web.Dispose();
+
+    [Fact]
+    public async Task Teacher_writes_the_report_and_the_student_reads_it()
+    {
+        var math = await Seed.SubjectAsync(web.Data);
+        var teacher = await Seed.TeacherAsync(web.Data, math, "Omar Hassan");
+        var algebra = await Seed.ClassAsync(web.Data, teacher, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, title: "Algebra");
+        var student = await Seed.StudentAsync(web.Data, "Sara Ali");
+        await Classroom.JoinAsync(web.Data, student, algebra);
+        await Classroom.ShiftIntoPastAsync(web.Data, algebra, 1);
+        var first = (await Classroom.SessionIdsAsync(web.Data, algebra))[0];
+
+        var teacherBrowser = await web.SignInAsync("omar.hassan");
+        await teacherBrowser.PostFormAsync($"/Teacher/Meeting/{first}", $"/Teacher/SaveReport/{first}", new()
+        {
+            ["topicsCovered"] = "Ratios and proportions",
+            ["homework"] = "Worksheet 3"
+        });
+        Assert.Contains("Update report", await teacherBrowser.GetStringAsync($"/Teacher/Meeting/{first}"));
+        await PageSnapshot.SaveAsync(teacherBrowser, $"/Teacher/Meeting/{first}", "teacher-report");
+
+        var studentBrowser = await web.SignInAsync("sara.ali");
+        var history = await studentBrowser.GetStringAsync("/Student/History");
+        Assert.Contains("Ratios and proportions", history);
+        Assert.Contains("Worksheet 3", history);
+    }
+}

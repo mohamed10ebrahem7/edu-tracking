@@ -139,6 +139,31 @@
     </div>
 
     <div class="col-lg-5">
+        @if (Model.CanTakeAttendance)
+        {
+            <div class="card-soft p-3 mb-3">
+                <div class="d-flex align-items-center mb-2">
+                    <h2 class="card-soft-title mb-0">Session report</h2>
+                    @if (Model.ReportSavedLocal is { } saved)
+                    {
+                        <span class="text-secondary small ms-auto">saved @saved.ToString("MMM d, HH:mm")</span>
+                    }
+                </div>
+                <form asp-action="SaveReport" asp-route-id="@Model.SessionId" method="post">
+                    <label for="topicsCovered" class="form-label small">What was covered</label>
+                    <textarea id="topicsCovered" name="topicsCovered" class="form-control mb-2" rows="3" required
+                              maxlength="@TeacherMeetingService.MaxTopicsLength"
+                              placeholder="For example: solving linear equations; word problems">@Model.TopicsCovered</textarea>
+                    <label for="homework" class="form-label small">Homework (optional)</label>
+                    <textarea id="homework" name="homework" class="form-control mb-2" rows="2"
+                              maxlength="@TeacherMeetingService.MaxHomeworkLength"
+                              placeholder="For example: exercises 1-10 on page 42">@Model.Homework</textarea>
+                    <button class="btn btn-panel w-100" type="submit">@(Model.HasReport ? "Update report" : "Save report")</button>
+                    <p class="text-secondary small mt-2 mb-0">The whole class sees this under Past sessions.</p>
+                </form>
+            </div>
+        }
+
         <div class="card-soft p-3 mb-3">
             <h2 class="card-soft-title mb-2">Online link</h2>
             @if (Model.CanEditLink)

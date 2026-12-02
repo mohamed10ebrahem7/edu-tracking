@@ -12,6 +12,8 @@ public class TeacherMeetingService(IApplicationDbContext db)
     public const int MaxUrlLength = 500;
     public const int MaxReasonLength = 500;
     public const int MaxCommentLength = 2000;
+    public const int MaxTopicsLength = 4000;
+    public const int MaxHomeworkLength = 2000;
 
     public async Task<MeetingViewModel?> GetAsync(Guid teacherId, long sessionId, string currentUserName)
     {
@@ -31,7 +33,10 @@ public class TeacherMeetingService(IApplicationDbContext db)
                 s.Status,
                 s.CancellationReason,
                 s.MeetingUrl,
-                HasAttendance = s.Participants.Any()
+                HasAttendance = s.Participants.Any(),
+                Topics = s.Report != null ? s.Report.TopicsCovered : null,
+                Homework = s.Report != null ? s.Report.Homework : null,
+                ReportUpdated = s.Report != null ? (DateTime?)(s.Report.UpdatedAtUtc ?? s.Report.CreatedAtUtc) : null
             })
             .FirstOrDefaultAsync();
 
@@ -65,6 +70,11 @@ public class TeacherMeetingService(IApplicationDbContext db)
             HasStarted = session.StartUtc <= now,
             HasEnded = session.EndUtc <= now,
             HasAttendance = session.HasAttendance,
+            TopicsCovered = session.Topics,
+            Homework = session.Homework,
+            ReportSavedLocal = session.ReportUpdated is { } saved
+                ? clock.ToLocal(saved) is var (savedDate, savedTime) ? savedDate.ToDateTime(savedTime) : null
+                : null,
             Roster = await RosterAsync(session.Id, session.ClassGroupId, session.StartUtc, session.EndUtc)
         };
     }
@@ -269,6 +279,72 @@ public class TeacherMeetingService(IApplicationDbContext db)
         return GroupResult.Ok(session.ClassGroupId, everyoneMarked
             ? "Attendance saved. The meeting is complete."
             : "Attendance saved. Some students are not marked yet.");
+    }
+
+    // ---------- session report ----------
+
+    /// <summary>
+    /// Writes or updates what was covered and the homework. It is the same for the whole
+    /// class; per-student notes belong in the attendance comments.
+    /// </summary>
+    public async Task<GroupResult> SaveReportAsync(Guid teacherId, long sessionId, string? topics, string? homework)
+    {
+        var covered = string.IsNullOrWhiteSpace(topics) ? null : topics.Trim();
+        var work = string.IsNullOrWhiteSpace(homework) ? null : homework.Trim();
+
+        if (covered is null)
+        {
+            return GroupResult.Fail("Write what the meeting covered.");
+        }
+
+        if (covered.Length > MaxTopicsLength)
+        {
+            return GroupResult.Fail($"Keep the topics to {MaxTopicsLength} characters.");
+        }
+
+        if (work?.Length > MaxHomeworkLength)
+        {
+            return GroupResult.Fail($"Keep the homework to {MaxHomeworkLength} characters.");
+        }
+
+        var session = await db.Sessions
+            .Include(s => s.Report)
+            .FirstOrDefaultAsync(s => s.Id == sessionId && s.TeacherId == teacherId);
+
+        if (session is null)
+        {
+            return GroupResult.Fail("That meeting no longer exists.");
+        }
+
+        if (session.Status is SessionStatus.Cancelled or SessionStatus.CancelledByTeacher)
+        {
+            return GroupResult.Fail("This meeting was cancelled.");
+        }
+
+        if (session.StartUtc > DateTime.UtcNow)
+        {
+            return GroupResult.Fail("The report can be written once the meeting has started.");
+        }
+
+        if (session.Report is null)
+        {
+            db.SessionReports.Add(new SessionReport
+            {
+                SessionId = sessionId,
+                TopicsCovered = covered,
+                Homework = work,
+                CreatedByUserId = teacherId
+            });
+        }
+        else
+        {
+            session.Report.TopicsCovered = covered;
+            session.Report.Homework = work;
+        }
+
+        await db.SaveChangesAsync();
+
+        return GroupResult.Ok(session.ClassGroupId, "Report saved. Your students can read it under Past sessions.");
     }
 
     /// <summary>

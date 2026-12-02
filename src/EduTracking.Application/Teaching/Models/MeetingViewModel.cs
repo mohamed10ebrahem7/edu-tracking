@@ -25,6 +25,13 @@ public class MeetingViewModel
     public bool HasEnded { get; init; }
     public bool HasAttendance { get; init; }
 
+    /// <summary>What was taught, shared by the whole class; null until the teacher writes it.</summary>
+    public string? TopicsCovered { get; init; }
+    public string? Homework { get; init; }
+    /// <summary>When the report was last saved, in the teacher's time zone.</summary>
+    public DateTime? ReportSavedLocal { get; init; }
+    public bool HasReport => TopicsCovered is not null;
+
     /// <summary>The students this meeting is for: members of the class at the time it happens.</summary>
     public IReadOnlyList<MeetingStudentRow> Roster { get; init; } = [];
 
