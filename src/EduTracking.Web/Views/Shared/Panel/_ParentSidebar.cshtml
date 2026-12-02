@@ -30,7 +30,9 @@
         <a class="panel-nav-link @IsActive("classes")" asp-controller="Parent" asp-action="Classes" asp-route-child="@child">
             <i class="bi bi-collection"></i> Classes
         </a>
-        <span class="panel-nav-link disabled"><i class="bi bi-bar-chart"></i> Reports &amp; Marks <span class="nav-soon">Soon</span></span>
+        <a class="panel-nav-link @IsActive("reports")" asp-controller="Parent" asp-action="Reports" asp-route-child="@child">
+            <i class="bi bi-bar-chart"></i> Reports &amp; Marks
+        </a>
 
         <div class="panel-nav-heading">Account</div>
 

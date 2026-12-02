@@ -11,7 +11,8 @@ namespace EduTracking.Application.Parents;
 public class ParentPortalService(
     IApplicationDbContext db,
     StudentClassService classes,
-    StudentScheduleService schedule)
+    StudentScheduleService schedule,
+    StudentReportService reports)
 {
     /// <summary>Null when the account has no parent profile or has been deactivated.</summary>
     public async Task<ParentHeader?> GetHeaderAsync(Guid parentId)
@@ -71,6 +72,12 @@ public class ParentPortalService(
         header.Apply(new ParentHistoryViewModel
         {
             History = await schedule.GetHistoryAsync(child.StudentId, page, forParent: true) ?? new StudentHistoryViewModel()
+        }, child);
+
+    public async Task<ParentReportViewModel> GetReportAsync(ParentHeader header, ChildSummary child) =>
+        header.Apply(new ParentReportViewModel
+        {
+            Report = await reports.GetAsync(child.StudentId, forParent: true) ?? new StudentReportViewModel()
         }, child);
 
     public async Task<ParentClassesViewModel> GetClassesAsync(ParentHeader header, ChildSummary child) =>

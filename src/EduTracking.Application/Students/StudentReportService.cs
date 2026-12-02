@@ -10,7 +10,11 @@ namespace EduTracking.Application.Students;
 /// </summary>
 public class StudentReportService(IApplicationDbContext db, StudentPortalService portal)
 {
-    public async Task<StudentReportViewModel?> GetAsync(Guid studentId)
+    /// <param name="forParent">
+    /// True when a parent is looking: ratings the teacher kept from parents are left out of
+    /// the averages. Attendance and released exam results are shown either way.
+    /// </param>
+    public async Task<StudentReportViewModel?> GetAsync(Guid studentId, bool forParent = false)
     {
         if (await portal.GetHeaderAsync(studentId) is not { } student)
         {
@@ -19,12 +23,12 @@ public class StudentReportService(IApplicationDbContext db, StudentPortalService
 
         var clock = new WallClock(student.TimeZoneId);
         var results = await LoadResultsAsync(studentId, clock);
-        var attendance = await LoadAttendanceAsync(studentId);
+        var attendance = await LoadAttendanceAsync(studentId, forParent);
         var upcoming = await LoadUpcomingExamsAsync(studentId, student.GradeLevel, clock);
 
         var overall = new SubjectAttendanceRow("All subjects",
             attendance.Sum(a => a.Present), attendance.Sum(a => a.Late), attendance.Sum(a => a.Absent),
-            attendance.Sum(a => a.Excused), await AverageRatingAsync(studentId));
+            attendance.Sum(a => a.Excused), await AverageRatingAsync(studentId, forParent));
 
         return student.Apply(new StudentReportViewModel
         {
@@ -38,12 +42,13 @@ public class StudentReportService(IApplicationDbContext db, StudentPortalService
     }
 
     /// <summary>Headline figures, shared with the dashboard.</summary>
-    public async Task<(SubjectAttendanceRow Overall, IReadOnlyList<ExamResultRow> Results)> GetSummaryAsync(Guid studentId, string? timeZoneId)
+    public async Task<(SubjectAttendanceRow Overall, IReadOnlyList<ExamResultRow> Results)> GetSummaryAsync(
+        Guid studentId, string? timeZoneId, bool forParent = false)
     {
-        var attendance = await LoadAttendanceAsync(studentId);
+        var attendance = await LoadAttendanceAsync(studentId, forParent);
         var overall = new SubjectAttendanceRow("All subjects",
             attendance.Sum(a => a.Present), attendance.Sum(a => a.Late), attendance.Sum(a => a.Absent),
-            attendance.Sum(a => a.Excused), await AverageRatingAsync(studentId));
+            attendance.Sum(a => a.Excused), await AverageRatingAsync(studentId, forParent));
         return (overall, await LoadResultsAsync(studentId, new WallClock(timeZoneId)));
     }
 
@@ -96,14 +101,19 @@ public class StudentReportService(IApplicationDbContext db, StudentPortalService
                 r.Score, r.TotalMarks, r.PassMarks, r.Grade, r.TeacherFeedback))];
     }
 
-    private async Task<List<SubjectAttendanceRow>> LoadAttendanceAsync(Guid studentId)
+    private async Task<List<SubjectAttendanceRow>> LoadAttendanceAsync(Guid studentId, bool forParent)
     {
         var marks = await db.SessionParticipants
             .AsNoTracking()
             .Where(p => p.StudentId == studentId
                 && p.Status == ParticipantStatus.Confirmed
                 && p.Attendance != AttendanceStatus.NotMarked)
-            .Select(p => new { Subject = p.Session.Subject.Name, p.Attendance, p.PerformanceRating })
+            .Select(p => new
+            {
+                Subject = p.Session.Subject.Name,
+                p.Attendance,
+                PerformanceRating = forParent && !p.IsVisibleToParent ? null : p.PerformanceRating
+            })
             .ToListAsync();
 
         return [.. marks
@@ -118,11 +128,11 @@ public class StudentReportService(IApplicationDbContext db, StudentPortalService
                 Average(g.Select(m => m.PerformanceRating))))];
     }
 
-    private async Task<decimal?> AverageRatingAsync(Guid studentId)
+    private async Task<decimal?> AverageRatingAsync(Guid studentId, bool forParent)
     {
         var ratings = await db.SessionParticipants
             .AsNoTracking()
-            .Where(p => p.StudentId == studentId && p.PerformanceRating != null)
+            .Where(p => p.StudentId == studentId && p.PerformanceRating != null && (!forParent || p.IsVisibleToParent))
             .Select(p => p.PerformanceRating)
             .ToListAsync();
 

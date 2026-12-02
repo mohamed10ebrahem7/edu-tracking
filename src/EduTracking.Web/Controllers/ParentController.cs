@@ -32,6 +32,12 @@ public class ParentController(ParentPortalService portal) : Controller
     public Task<IActionResult> History(Guid? child, int page = 1) =>
         ForChildAsync(child, async (header, c) => View(await portal.GetHistoryAsync(header, c, page)));
 
+    // ---------- one child's results ----------
+
+    [HttpGet]
+    public Task<IActionResult> Reports(Guid? child) =>
+        ForChildAsync(child, async (header, c) => View(await portal.GetReportAsync(header, c)));
+
     // ---------- one child's classes ----------
 
     [HttpGet]

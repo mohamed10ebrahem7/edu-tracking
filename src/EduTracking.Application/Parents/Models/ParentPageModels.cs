@@ -98,3 +98,9 @@ public class ParentClassViewModel : ParentPageModel
 {
     public Students.ClassDetailViewModel Class { get; init; } = new();
 }
+
+/// <summary>A child's results, as the parent may see them.</summary>
+public class ParentReportViewModel : ParentPageModel
+{
+    public Students.StudentReportViewModel Report { get; init; } = new();
+}
