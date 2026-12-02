@@ -30,7 +30,10 @@ public record TeacherClassRow(
     DateTime? NextMeetingLocal,
     int MeetingsLeft)
 {
-    public string Detail => $"{Ui.GradeLabel(GradeLevel)} - {Kind}";
+    /// <summary>A private session a student or parent booked in a free slot.</summary>
+    public bool IsPrivate { get; init; }
+
+    public string Detail => IsPrivate ? $"{Ui.GradeLabel(GradeLevel)} - Private" : $"{Ui.GradeLabel(GradeLevel)} - {Kind}";
     public bool IsFull => Members >= MaxStudents;
 }
 

@@ -61,8 +61,11 @@ public record ScheduleCell
     public int PendingRequests { get; init; }
     public string? Note { get; init; }
 
+    /// <summary>A private session a student or parent booked in a free slot.</summary>
+    public bool IsPrivate { get; init; }
+
     public string Seats => $"{Members}/{Capacity}";
-    public string? Detail => Grade is null ? null : $"{Ui.GradeLabel(Grade.Value)} - {Kind}";
+    public string? Detail => Grade is null ? null : IsPrivate ? $"{Ui.GradeLabel(Grade.Value)} - Private" : $"{Ui.GradeLabel(Grade.Value)} - {Kind}";
     public string TimeLabel => $"{Start:HH\\:mm} - {End:HH\\:mm}";
     public bool HasClass => GroupId is not null;
 }

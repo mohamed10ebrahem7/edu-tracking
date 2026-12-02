@@ -27,6 +27,12 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Sign-up for students and parents: parents add accounts for their children or link an existing
   child with a one-time code from the child; optional admin approval and an on/off switch
   (`Registration` in appsettings.json); sign-ups are rate-limited per IP
+- Private sessions: students and parents see each teacher's free slots (from their working
+  hours) with the hourly rate, which is per student; a student books for themselves and can
+  invite friends by username (they join once they accept); a parent books one session for one
+  or more children (price × children). Teachers see these marked "Private", can "Approve all",
+  and set on the Availability page whether they take bookings, auto-approve and how much notice
+  they need (the rate stays with the school)
 - First sign-in with an admin-issued temporary password forces a password change (all roles)
 - Times stored in UTC and shown in each user's time zone, safe across daylight-saving changes
 

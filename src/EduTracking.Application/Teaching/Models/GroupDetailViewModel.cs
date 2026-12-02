@@ -21,13 +21,19 @@ public class GroupDetailViewModel
     public bool RepeatsWeekly { get; init; }
     public bool IsOpenForEnrollment { get; init; }
 
+    /// <summary>A private session a student or parent booked in a free slot.</summary>
+    public bool IsPrivate { get; init; }
+
+    /// <summary>Students invited to a private session who have not answered yet.</summary>
+    public int InvitedCount { get; init; }
+
     public IReadOnlyList<string> Schedule { get; init; } = [];
     public IReadOnlyList<GroupMemberRow> Roster { get; init; } = [];
     public IReadOnlyList<JoinRequestRow> PendingRequests { get; init; } = [];
     public IReadOnlyList<OccurrenceRow> Occurrences { get; init; } = [];
 
     public string Name => string.IsNullOrWhiteSpace(Title) ? Subject : Title;
-    public string Detail => $"{Ui.GradeLabel(GradeLevel)} - {Kind}";
+    public string Detail => IsPrivate ? $"{Ui.GradeLabel(GradeLevel)} - Private session" : $"{Ui.GradeLabel(GradeLevel)} - {Kind}";
     public string Seats => $"{Members}/{MaxStudents}";
     public bool IsFull => Members >= MaxStudents;
 }
@@ -41,6 +47,9 @@ public record JoinRequestRow(long Id, string StudentName, GradeLevel Grade, Date
 {
     /// <summary>Set when someone other than the student (a parent) sent the request.</summary>
     public string? RequestedByName { get; init; }
+
+    /// <summary>True when <see cref="RequestedByName"/> is the student's parent, not a friend who invited them.</summary>
+    public bool RequestedByParent { get; init; }
 }
 
 public record OccurrenceRow(long SlotId, DateOnly Date, TimeOnly Start, TimeOnly End, SlotStatus Status, bool HasAttendance)

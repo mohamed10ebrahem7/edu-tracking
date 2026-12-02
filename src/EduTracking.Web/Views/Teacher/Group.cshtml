@@ -23,20 +23,45 @@
     </div>
 
     <div class="ms-auto d-flex gap-2">
-        <span class="badge-soft tone-@(Model.IsFull ? "gray" : Model.IsOpenForEnrollment ? "green" : "orange") align-self-center">
-            @(Model.IsFull ? "Full" : Model.IsOpenForEnrollment ? "Open to join" : "Closed to new students")
-        </span>
+        @if (Model.IsPrivate)
+        {
+            <span class="badge-soft tone-purple align-self-center"><i class="bi bi-lock"></i> Private</span>
+        }
+        else
+        {
+            <span class="badge-soft tone-@(Model.IsFull ? "gray" : Model.IsOpenForEnrollment ? "green" : "orange") align-self-center">
+                @(Model.IsFull ? "Full" : Model.IsOpenForEnrollment ? "Open to join" : "Closed to new students")
+            </span>
+        }
         <a class="btn btn-panel-outline" asp-action="EditGroup" asp-route-id="@Model.Id">Edit class</a>
     </div>
 </div>
 
+@if (Model.IsPrivate)
+{
+    <div class="alert alert-light border small">
+        A private session booked in your free time. Each student pays the per-student price.
+        @if (Model.InvitedCount > 0)
+        {
+            <text>@Model.InvitedCount invited @(Model.InvitedCount == 1 ? "student has" : "students have") not answered yet; they appear below once they accept.</text>
+        }
+    </div>
+}
+
 <div class="row g-3">
-    <div class="col-lg-7">
+    <div class="col-lg-6">
         @if (Model.PendingRequests.Count > 0)
         {
             <div class="card-soft mb-3">
                 <div class="card-soft-header pb-3">
                     <h2 class="card-soft-title">Waiting to join (@Model.PendingRequests.Count)</h2>
+                    @if (Model.PendingRequests.Count > 1)
+                    {
+                        <form asp-action="ApproveAll" method="post" class="ms-auto">
+                            <input type="hidden" name="groupId" value="@Model.Id" />
+                            <button class="btn btn-sm btn-panel" type="submit" disabled="@Model.IsFull">Approve all</button>
+                        </form>
+                    }
                 </div>
 
                 <ul class="tidy-list">
@@ -50,7 +75,7 @@
                                     @Ui.GradeLabel(request.Grade) · asked @request.RequestedAtUtc.ToString("MMM d")
                                     @if (request.RequestedByName is { } by)
                                     {
-                                        <text>by @by (parent)</text>
+                                        <text>@(request.RequestedByParent ? $"by {by} (parent)" : $"· invited by {by}")</text>
                                     }
                                     @if (!string.IsNullOrWhiteSpace(request.Message))
                                     {
@@ -132,7 +157,7 @@
         </div>
     </div>
 
-    <div class="col-lg-5">
+    <div class="col-lg-6">
         <div class="card-soft p-3 mb-3">
             <h2 class="card-soft-title mb-2">Weekly pattern</h2>
             <ul class="list-unstyled small mb-0">
@@ -150,13 +175,13 @@
                 <h2 class="card-soft-title">Meetings (@Model.Occurrences.Count)</h2>
             </div>
 
+            <div class="table-responsive">
             <table class="panel-table">
                 <thead>
                     <tr>
                         <th>Date</th>
                         <th>Time</th>
                         <th>Status</th>
-                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -175,23 +200,24 @@
                             </td>
                             <td class="text-secondary text-nowrap">@occurrence.TimeLabel</td>
                             <td>
+                                <div class="d-flex align-items-center gap-2">
                                 <span class="badge-soft tone-@occurrence.Badge.Tone">@occurrence.Badge.Label</span>
-                            </td>
-                            <td class="text-end">
                                 @if (occurrence.CanCancel && Model.Members == 0)
                                 {
-                                    <form asp-action="CloseOccurrence" method="post"
+                                    <form asp-action="CloseOccurrence" method="post" class="ms-auto"
                                           onsubmit="return confirm('Close this meeting?');">
                                         <input type="hidden" name="id" value="@occurrence.SlotId" />
                                         <input type="hidden" name="groupId" value="@Model.Id" />
                                         <button class="btn btn-sm btn-panel-outline" type="submit">Close</button>
                                     </form>
                                 }
+                                </div>
                             </td>
                         </tr>
                     }
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 </div>

@@ -19,6 +19,10 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
             .Select(t => new
             {
                 t.User.TimeZoneId,
+                t.HourlyRate,
+                t.IsAcceptingBookings,
+                t.AutoApproveBookings,
+                t.MinBookingNoticeHours,
                 Subjects = t.Subjects.OrderBy(s => s.Subject.Name).Select(s => s.Subject.Name).ToList()
             })
             .FirstOrDefaultAsync();
@@ -66,8 +70,39 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
                     clock.ToLocal(o.EndUtc.AddMinutes(-1)).Date,
                     o.Reason))
             ],
-            NewTimeOff = new TimeOffInput { From = today, To = today }
+            NewTimeOff = new TimeOffInput { From = today, To = today },
+            HourlyRate = profile?.HourlyRate ?? 0,
+            Booking = new BookingSettingsInput
+            {
+                IsAcceptingBookings = profile?.IsAcceptingBookings ?? true,
+                AutoApproveBookings = profile?.AutoApproveBookings ?? false,
+                MinBookingNoticeHours = profile?.MinBookingNoticeHours ?? 12
+            }
         };
+    }
+
+    /// <summary>The teacher's own private-booking rules. The hourly rate stays with the school.</summary>
+    public async Task<GroupResult> SaveBookingSettingsAsync(Guid teacherId, BookingSettingsInput input)
+    {
+        if (input.MinBookingNoticeHours is < 0 or > BookingSettingsInput.MaxNoticeHours)
+        {
+            return GroupResult.Fail($"Notice must be between 0 and {BookingSettingsInput.MaxNoticeHours} hours.");
+        }
+
+        var teacher = await db.Teachers.FirstOrDefaultAsync(t => t.UserId == teacherId);
+        if (teacher is null)
+        {
+            return GroupResult.Fail("Your teacher profile could not be found.");
+        }
+
+        teacher.IsAcceptingBookings = input.IsAcceptingBookings;
+        teacher.AutoApproveBookings = input.AutoApproveBookings;
+        teacher.MinBookingNoticeHours = input.MinBookingNoticeHours;
+        await db.SaveChangesAsync();
+
+        return GroupResult.Ok(0, input.IsAcceptingBookings
+            ? "Booking settings saved."
+            : "Booking settings saved. Students and parents cannot book private sessions with you until you turn bookings back on.");
     }
 
     public async Task<GroupResult> AddWorkingHoursAsync(Guid teacherId, WorkingHoursInput input)

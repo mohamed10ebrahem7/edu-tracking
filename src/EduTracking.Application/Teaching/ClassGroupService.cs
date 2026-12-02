@@ -307,6 +307,8 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
                 g.EndDate,
                 g.RepeatsWeekly,
                 g.IsOpenForEnrollment,
+                g.IsPrivate,
+                Invited = g.JoinRequests.Count(r => r.Status == BookingRequestStatus.Invited),
                 Schedule = g.Schedule
                     .OrderBy(s => s.DayOfWeek)
                     .Select(s => $"{s.DayOfWeek} {s.StartTime:HH\\:mm} - {s.EndTime:HH\\:mm}")
@@ -324,7 +326,8 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
                     {
                         RequestedByName = r.RequestedByUserId == r.StudentId
                             ? null
-                            : db.Users.Where(u => u.Id == r.RequestedByUserId).Select(u => u.FullName).FirstOrDefault()
+                            : db.Users.Where(u => u.Id == r.RequestedByUserId).Select(u => u.FullName).FirstOrDefault(),
+                        RequestedByParent = db.Parents.Any(p => p.UserId == r.RequestedByUserId)
                     })
                     .ToList()
             })
@@ -368,6 +371,8 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             EndDate = group.EndDate,
             RepeatsWeekly = group.RepeatsWeekly,
             IsOpenForEnrollment = group.IsOpenForEnrollment,
+            IsPrivate = group.IsPrivate,
+            InvitedCount = group.Invited,
             Schedule = group.Schedule,
             Roster = group.Members,
             PendingRequests = group.Requests,
@@ -441,6 +446,40 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
             return GroupResult.Ok(request.ClassGroupId, "Request approved.");
         }, r => r.Succeeded);
+
+    /// <summary>
+    /// Approves every waiting request of one class, oldest first, until it is full. Each
+    /// approval claims its own place, so a full class stops the run with what was approved.
+    /// </summary>
+    public async Task<GroupResult> ApproveAllAsync(Guid teacherId, int groupId, Guid actingUserId)
+    {
+        var pending = await db.BookingRequests
+            .Where(r => r.ClassGroupId == groupId && r.TeacherId == teacherId && r.Status == BookingRequestStatus.Pending)
+            .OrderBy(r => r.RequestedAtUtc)
+            .Select(r => r.Id)
+            .ToListAsync();
+
+        if (pending.Count == 0)
+        {
+            return GroupResult.Fail("Nobody is waiting to join this class.");
+        }
+
+        var approved = 0;
+        foreach (var id in pending)
+        {
+            var result = await ApproveRequestAsync(teacherId, id, actingUserId);
+            if (!result.Succeeded)
+            {
+                return approved == 0
+                    ? result
+                    : GroupResult.Ok(groupId, $"Approved {approved} of {pending.Count}; the class is full now.");
+            }
+
+            approved++;
+        }
+
+        return GroupResult.Ok(groupId, approved == 1 ? "Request approved." : $"All {approved} requests approved.");
+    }
 
     public async Task<GroupResult> DeclineRequestAsync(Guid teacherId, long requestId, string? message, Guid actingUserId)
     {

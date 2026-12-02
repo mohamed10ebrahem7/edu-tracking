@@ -17,6 +17,26 @@ public class AvailabilityPageViewModel
 
     public WorkingHoursInput NewWindow { get; init; } = new();
     public TimeOffInput NewTimeOff { get; init; } = new();
+
+    /// <summary>Set by the school; students and parents pay it per student per hour.</summary>
+    public decimal HourlyRate { get; init; }
+    public BookingSettingsInput Booking { get; init; } = new();
+}
+
+/// <summary>How students and parents may book private sessions in the free slots.</summary>
+public class BookingSettingsInput
+{
+    [Display(Name = "Take private bookings")]
+    public bool IsAcceptingBookings { get; set; } = true;
+
+    [Display(Name = "Confirm bookings automatically")]
+    public bool AutoApproveBookings { get; set; }
+
+    [Display(Name = "Minimum notice (hours)")]
+    [Range(0, MaxNoticeHours)]
+    public int MinBookingNoticeHours { get; set; } = 12;
+
+    public const int MaxNoticeHours = 168;
 }
 
 public record WorkingHoursRow(

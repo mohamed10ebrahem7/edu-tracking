@@ -56,6 +56,7 @@ The use cases, grouped by feature:
 | `Admin/` | `TeacherAdminService`, `StudentAdminService`, `ParentAdminService`, `AdminUserService` (accounts); `AdminDashboardService`, `AdminActivityService`, `AdminClassService`, `AdminSessionsService`, `AdminExamService`, `AdminReportService`, `AdminSettingsService` (read-only oversight) |
 | `Teaching/` | `ClassGroupService`, `TeacherScheduleService`, `TeacherAvailabilityService`, `TeacherMeetingService` (meeting page, link, cancel, attendance, report), `TeacherClassesService`, `TeacherExamService` (exams, marking, releasing results), `TeacherStudentsService`; `ClassPlaces` (the one way a place is claimed or released) and `TeacherContext` (teacher's clock and subject line) |
 | `Students/` | `StudentPortalService`, `StudentClassService`, `StudentScheduleService`, `StudentReportService`, `StudentDashboardService` |
+| `Booking/` | `PrivateBookingService`: teachers taking bookings, their free slots and prices, booking a private session (student with invited friends, or parent for children), answering invitations |
 | `Parents/` | `ParentPortalService`: the parent's linked children and every parent page, built on the student services |
 | `Accounts/` (self) | `AccountSelfService`: a user changing their own password |
 
@@ -109,6 +110,28 @@ database provider or the concrete context. `AddApplication()` registers the serv
   (`SessionParticipant.IsVisibleToParent`). Attendance and released results are always shown.
 - Join requests, withdrawals and leaving go through `StudentClassService` with the parent as
   the acting user; the teacher's request list shows "by <name> (parent)".
+
+### Private sessions
+
+- A private session is a one-meeting `ClassGroup` with `IsPrivate` (migration
+  `PrivateSessions`), created through `ClassGroupService.CreateAsync`, so working hours, overlaps
+  and time off are checked exactly as for a teacher's own class. The unique index on
+  `TeacherSlot (TeacherId, StartUtc)` stops two people booking the same time.
+- Free slots are the `Free` cells of `TeacherScheduleService.GetWeekAsync`, from now plus the
+  teacher's notice up to four weeks ahead. Students, parents and the teacher's own grid all
+  read the same cells. Slot keys travel in URLs as UTC strings (`SlotKey.Parse`).
+- Price: `Teacher.HourlyRate` (or the subject override) × hours is the price **per student**;
+  a booking costs that times the students in it.
+- Who is in it: each student gets a `BookingRequest`. The booker's students start `Pending`;
+  friends invited by username start `Invited` (stored as an int, no migration) and only turn
+  `Pending` when they accept. A parent can only book for children linked to them, and the
+  children need not accept. Approval (one by one, "Approve all", or the teacher's
+  auto-approve) goes through `ApproveRequestAsync`, so places are claimed through `ClassPlaces`.
+- `PrivateSessions.ReleaseIfEmptyAsync` frees the slot again when nobody is in the session or
+  waiting (pending or invited) before it starts, after any decline, removal, withdrawal or
+  leaving. Private sessions never appear in the class catalog.
+- Teachers set `IsAcceptingBookings`, `AutoApproveBookings` and `MinBookingNoticeHours` on
+  the Availability page; the hourly rate is set by admins.
 
 ### How the teacher side feeds the student portal
 

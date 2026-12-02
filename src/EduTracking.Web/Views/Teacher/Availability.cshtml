@@ -103,6 +103,36 @@
     </div>
 
     <div class="col-lg-5">
+        <div class="card-soft mb-3" id="private-bookings">
+            <div class="card-soft-header pb-2">
+                <h2 class="card-soft-title">Private sessions</h2>
+                <span class="text-end">
+                    <span class="fw-bold">@Model.HourlyRate.ToString("0.##")</span>
+                    <span class="text-secondary small">per student / hour</span>
+                </span>
+            </div>
+            <form asp-action="SaveBookingSettings" method="post" class="px-3 pb-3">
+                <p class="text-secondary small mb-2">
+                    Students and parents can book any free slot within your working hours. Each student
+                    in the session pays the rate above; the school sets it.
+                </p>
+                <div class="form-check form-switch mb-2">
+                    <input asp-for="Booking.IsAcceptingBookings" class="form-check-input" role="switch" />
+                    <label asp-for="Booking.IsAcceptingBookings" class="form-check-label small"></label>
+                </div>
+                <div class="form-check form-switch mb-2">
+                    <input asp-for="Booking.AutoApproveBookings" class="form-check-input" role="switch" />
+                    <label asp-for="Booking.AutoApproveBookings" class="form-check-label small"></label>
+                    <div class="text-secondary small">Off: you approve each booking from the class page.</div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Booking.MinBookingNoticeHours" class="form-label small fw-semibold"></label>
+                    <input asp-for="Booking.MinBookingNoticeHours" class="form-control" type="number" min="0" max="@BookingSettingsInput.MaxNoticeHours" />
+                </div>
+                <button class="btn btn-sm btn-panel" type="submit">Save booking settings</button>
+            </form>
+        </div>
+
         <div class="card-soft">
             <div class="card-soft-header pb-3">
                 <h2 class="card-soft-title">Time off</h2>

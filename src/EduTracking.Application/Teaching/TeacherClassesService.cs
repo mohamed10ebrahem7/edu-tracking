@@ -27,6 +27,7 @@ public class TeacherClassesService(IApplicationDbContext db)
                 g.MembersCount,
                 g.MaxStudents,
                 g.IsOpenForEnrollment,
+                g.IsPrivate,
                 g.StartDate,
                 g.EndDate,
                 Pending = g.JoinRequests.Count(r => r.Status == BookingRequestStatus.Pending),
@@ -53,7 +54,7 @@ public class TeacherClassesService(IApplicationDbContext db)
                 c.EndDate,
                 c.Pending,
                 c.Next is { } next ? Local(next) : null,
-                c.Left))
+                c.Left) { IsPrivate = c.IsPrivate })
             .ToList();
 
         bool IsCurrent(TeacherClassRow r) => r.EndDate >= today || r.MeetingsLeft > 0;

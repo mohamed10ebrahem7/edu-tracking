@@ -122,6 +122,14 @@ public class TeacherController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApproveAll(int groupId)
+    {
+        Report(await groups.ApproveAllAsync(TeacherId, groupId, TeacherId));
+        return RedirectToAction(nameof(Group), new { id = groupId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeclineRequest(long id, int groupId, string? message)
     {
         Report(await groups.DeclineRequestAsync(TeacherId, id, message, TeacherId));
@@ -325,6 +333,14 @@ public class TeacherController(
     public async Task<IActionResult> RemoveWorkingHours(int id)
     {
         Report(await availability.RemoveWorkingHoursAsync(TeacherId, id));
+        return RedirectToAction(nameof(Availability));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveBookingSettings([Bind(Prefix = "Booking")] BookingSettingsInput input)
+    {
+        Report(await availability.SaveBookingSettingsAsync(TeacherId, input));
         return RedirectToAction(nameof(Availability));
     }
 
