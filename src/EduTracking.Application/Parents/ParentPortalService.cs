@@ -73,6 +73,37 @@ public class ParentPortalService(
             History = await schedule.GetHistoryAsync(child.StudentId, page, forParent: true) ?? new StudentHistoryViewModel()
         }, child);
 
+    public async Task<ParentClassesViewModel> GetClassesAsync(ParentHeader header, ChildSummary child) =>
+        header.Apply(new ParentClassesViewModel
+        {
+            Classes = await classes.GetMyClassesAsync(child.StudentId) ?? new MyClassesViewModel(),
+            ParentId = header.ParentId
+        }, child);
+
+    public async Task<ParentCatalogViewModel> GetCatalogAsync(ParentHeader header, ChildSummary child, ClassCatalogFilter filter) =>
+        header.Apply(new ParentCatalogViewModel
+        {
+            Catalog = await classes.GetCatalogAsync(child.StudentId, filter) ?? new ClassCatalogViewModel()
+        }, child);
+
+    /// <summary>Null when the class is not one the child could see (another grade, or gone).</summary>
+    public async Task<ParentClassViewModel?> GetClassAsync(ParentHeader header, ChildSummary child, int groupId) =>
+        await classes.GetClassAsync(child.StudentId, groupId) is { } detail
+            ? header.Apply(new ParentClassViewModel { Class = detail }, child)
+            : null;
+
+    // Requests and leaving go through the student's own services, with the parent recorded
+    // as the person acting, so the teacher's side sees exactly the same thing.
+
+    public Task<Teaching.GroupResult> RequestToJoinAsync(ParentHeader header, ChildSummary child, int groupId, string? message) =>
+        classes.RequestToJoinAsync(child.StudentId, groupId, message, header.ParentId);
+
+    public Task<Teaching.GroupResult> WithdrawRequestAsync(ParentHeader header, ChildSummary child, long requestId) =>
+        classes.WithdrawRequestAsync(child.StudentId, requestId, header.ParentId);
+
+    public Task<Teaching.GroupResult> LeaveClassAsync(ParentHeader header, ChildSummary child, int groupId) =>
+        classes.LeaveClassAsync(child.StudentId, groupId, header.ParentId);
+
     public async Task<ParentAccountViewModel?> GetAccountAsync(Guid parentId)
     {
         if (await GetHeaderAsync(parentId) is not { } header)

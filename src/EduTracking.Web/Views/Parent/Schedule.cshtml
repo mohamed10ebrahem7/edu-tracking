@@ -58,7 +58,7 @@
                         var (tone, label) = m.Badge;
                         <div class="d-flex flex-wrap align-items-center gap-2 py-1 @(m.IsCancelled ? "text-decoration-line-through text-secondary" : "")">
                             <span class="fw-semibold" style="min-width: 6.5rem">@m.TimeLabel</span>
-                            <span>@m.ClassName</span>
+                            <a class="text-decoration-none" asp-action="Class" asp-route-child="@child.StudentId" asp-route-id="@m.GroupId">@m.ClassName</a>
                             <span class="text-secondary small">@m.Subject · @m.Kind · @m.Teacher</span>
                             <span class="badge-soft tone-@tone ms-auto">@label</span>
                         </div>

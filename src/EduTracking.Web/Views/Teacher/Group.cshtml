@@ -48,6 +48,10 @@
                                 <div class="fw-semibold">@request.StudentName</div>
                                 <div class="text-secondary small">
                                     @Ui.GradeLabel(request.Grade) · asked @request.RequestedAtUtc.ToString("MMM d")
+                                    @if (request.RequestedByName is { } by)
+                                    {
+                                        <text>by @by (parent)</text>
+                                    }
                                     @if (!string.IsNullOrWhiteSpace(request.Message))
                                     {
                                         <text>· “@request.Message”</text>

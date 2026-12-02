@@ -80,3 +80,21 @@ public class ParentHistoryViewModel : ParentPageModel
 {
     public Students.StudentHistoryViewModel History { get; init; } = new();
 }
+
+/// <summary>A child's classes and join requests.</summary>
+public class ParentClassesViewModel : ParentPageModel
+{
+    public Students.MyClassesViewModel Classes { get; init; } = new();
+    public Guid ParentId { get; init; }
+}
+
+/// <summary>Classes the child could join, for the child's grade.</summary>
+public class ParentCatalogViewModel : ParentPageModel
+{
+    public Students.ClassCatalogViewModel Catalog { get; init; } = new();
+}
+
+public class ParentClassViewModel : ParentPageModel
+{
+    public Students.ClassDetailViewModel Class { get; init; } = new();
+}

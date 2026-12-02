@@ -47,6 +47,9 @@ public record MyRequestRow(
     DateTime? DecidedAtUtc,
     string? TeacherMessage)
 {
+    /// <summary>The student, or a parent acting for them.</summary>
+    public Guid RequestedByUserId { get; init; }
+
     public bool CanWithdraw => Status == BookingRequestStatus.Pending;
 
     public (string Tone, string Label) Badge => Status switch

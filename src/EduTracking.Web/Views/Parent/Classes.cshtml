@@ -1,0 +1,122 @@
+@model ParentClassesViewModel
+@{
+    var mine = Model.Classes;
+    var child = Model.Child!;
+    ViewData["Title"] = $"{child.FirstName}'s classes";
+    ViewData["Lead"] = $"Classes {child.FirstName} is in, and the requests to join others. Times shown in {mine.ZoneName}.";
+    ViewData["ActiveNav"] = "classes";
+    ViewData["ChildId"] = child.StudentId;
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.PanelSubtitle;
+}
+
+<partial name="_ChildPageHeader" model="Model" />
+
+<div class="mb-3">
+    <a class="btn btn-panel" asp-action="FindClass" asp-route-child="@child.StudentId">
+        <i class="bi bi-search"></i> Find a class for @child.FirstName
+    </a>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-7">
+        <div class="card-soft mb-3">
+            <div class="card-soft-header pb-3">
+                <h2 class="card-soft-title">Current classes (@mine.Current.Count)</h2>
+            </div>
+            @if (mine.Current.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">@child.FirstName is not in a class yet.</p>
+            }
+            else
+            {
+                <ul class="tidy-list">
+                    @foreach (var c in mine.Current)
+                    {
+                        <li>
+                            <span class="icon-bubble tone-green"><i class="bi bi-journal-text"></i></span>
+                            <div>
+                                <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-child="@child.StudentId" asp-route-id="@c.GroupId">@c.Name</a>
+                                <div class="text-secondary small">
+                                    @c.Subject · @c.Teacher
+                                    @if (c.WeeklyPattern.Count > 0)
+                                    {
+                                        <text>· @string.Join(", ", c.WeeklyPattern)</text>
+                                    }
+                                </div>
+                                <div class="text-secondary small">
+                                    @(c.NextMeetingLocal is { } next ? $"Next: {next:ddd, MMM d · HH:mm} · {c.MeetingsLeft} left" : "No meetings left")
+                                </div>
+                            </div>
+                            <form class="ms-auto" asp-action="LeaveClass" asp-route-child="@child.StudentId" asp-route-id="@c.GroupId" method="post"
+                                  onsubmit="return confirm('Take @child.FirstName out of @c.Name? The place goes to someone else.');">
+                                <button class="btn btn-sm btn-panel-outline" type="submit">Leave</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        @if (mine.Past.Count > 0)
+        {
+            <div class="card-soft">
+                <div class="card-soft-header pb-3"><h2 class="card-soft-title">Past classes</h2></div>
+                <ul class="tidy-list">
+                    @foreach (var c in mine.Past)
+                    {
+                        <li>
+                            <span class="icon-bubble tone-gray"><i class="bi bi-journal"></i></span>
+                            <div>
+                                <div class="fw-semibold">@c.Name</div>
+                                <div class="text-secondary small">@c.Subject · @c.Teacher</div>
+                            </div>
+                            <span class="badge-soft tone-gray ms-auto">@(c.Status == MemberStatus.Left ? "Left" : c.PastLabel)</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    <div class="col-xl-5">
+        <div class="card-soft">
+            <div class="card-soft-header pb-3"><h2 class="card-soft-title">Requests to join</h2></div>
+            @if (mine.Requests.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">No requests yet.</p>
+            }
+            else
+            {
+                <ul class="tidy-list">
+                    @foreach (var r in mine.Requests)
+                    {
+                        var (tone, label) = r.Badge;
+                        <li class="align-items-start">
+                            <div>
+                                <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-child="@child.StudentId" asp-route-id="@r.GroupId">@r.ClassName</a>
+                                <div class="text-secondary small">
+                                    @r.Teacher · asked @r.RequestedAtUtc.ToString("MMM d")
+                                    @(r.RequestedByUserId == Model.ParentId ? "by you" : $"by {child.FirstName}")
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(r.TeacherMessage))
+                                {
+                                    <div class="small mt-1">“@r.TeacherMessage”</div>
+                                }
+                            </div>
+                            <div class="ms-auto d-flex flex-column align-items-end gap-1">
+                                <span class="badge-soft tone-@tone">@label</span>
+                                @if (r.CanWithdraw)
+                                {
+                                    <form asp-action="WithdrawRequest" asp-route-child="@child.StudentId" asp-route-id="@r.Id" method="post">
+                                        <button class="btn btn-sm btn-link link-muted p-0" type="submit">Withdraw</button>
+                                    </form>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

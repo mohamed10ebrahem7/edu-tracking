@@ -320,7 +320,12 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
                     .Where(r => r.Status == BookingRequestStatus.Pending)
                     .OrderBy(r => r.RequestedAtUtc)
                     .Select(r => new JoinRequestRow(
-                        r.Id, r.Student.User.FullName, r.Student.GradeLevel, r.RequestedAtUtc, r.StudentMessage))
+                        r.Id, r.Student.User.FullName, r.Student.GradeLevel, r.RequestedAtUtc, r.StudentMessage)
+                    {
+                        RequestedByName = r.RequestedByUserId == r.StudentId
+                            ? null
+                            : db.Users.Where(u => u.Id == r.RequestedByUserId).Select(u => u.FullName).FirstOrDefault()
+                    })
                     .ToList()
             })
             .FirstOrDefaultAsync();

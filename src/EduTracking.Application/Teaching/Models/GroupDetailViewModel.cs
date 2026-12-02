@@ -37,7 +37,11 @@ public record GroupMemberRow(Guid StudentId, string Name, GradeLevel Grade, Memb
     public bool IsActive => Status == MemberStatus.Active;
 }
 
-public record JoinRequestRow(long Id, string StudentName, GradeLevel Grade, DateTime RequestedAtUtc, string? Message);
+public record JoinRequestRow(long Id, string StudentName, GradeLevel Grade, DateTime RequestedAtUtc, string? Message)
+{
+    /// <summary>Set when someone other than the student (a parent) sent the request.</summary>
+    public string? RequestedByName { get; init; }
+}
 
 public record OccurrenceRow(long SlotId, DateOnly Date, TimeOnly Start, TimeOnly End, SlotStatus Status, bool HasAttendance)
 {

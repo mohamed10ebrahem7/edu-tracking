@@ -268,7 +268,10 @@ public class StudentClassService(
                 r.StudentMessage,
                 r.Status,
                 r.DecidedAtUtc,
-                r.DeclineMessageToStudent))
+                r.DeclineMessageToStudent)
+            {
+                RequestedByUserId = r.RequestedByUserId
+            })
             .ToListAsync();
 
         return student.Apply(new MyClassesViewModel

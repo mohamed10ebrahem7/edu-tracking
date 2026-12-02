@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using EduTracking.Application.Parents;
+using EduTracking.Application.Students;
+using EduTracking.Application.Teaching;
 using EduTracking.Domain.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,6 +32,49 @@ public class ParentController(ParentPortalService portal) : Controller
     public Task<IActionResult> History(Guid? child, int page = 1) =>
         ForChildAsync(child, async (header, c) => View(await portal.GetHistoryAsync(header, c, page)));
 
+    // ---------- one child's classes ----------
+
+    [HttpGet]
+    public Task<IActionResult> Classes(Guid? child) =>
+        ForChildAsync(child, async (header, c) => View(await portal.GetClassesAsync(header, c)));
+
+    [HttpGet]
+    public Task<IActionResult> FindClass(Guid? child, int? subjectId, string? search) =>
+        ForChildAsync(child, async (header, c) =>
+            View(await portal.GetCatalogAsync(header, c, new ClassCatalogFilter { SubjectId = subjectId, Search = search })));
+
+    [HttpGet]
+    public Task<IActionResult> Class(Guid? child, int id) =>
+        ForChildAsync(child, async (header, c) =>
+            await portal.GetClassAsync(header, c, id) is { } model ? View(model) : NotFound());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> RequestToJoin(Guid child, int id, string? message) =>
+        ForChildAsync(child, async (header, c) =>
+        {
+            Report(await portal.RequestToJoinAsync(header, c, id, message));
+            return RedirectToAction(nameof(Class), new { child, id });
+        });
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> WithdrawRequest(Guid child, long id) =>
+        ForChildAsync(child, async (header, c) =>
+        {
+            Report(await portal.WithdrawRequestAsync(header, c, id));
+            return RedirectToAction(nameof(Classes), new { child });
+        });
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> LeaveClass(Guid child, int id) =>
+        ForChildAsync(child, async (header, c) =>
+        {
+            Report(await portal.LeaveClassAsync(header, c, id));
+            return RedirectToAction(nameof(Classes), new { child });
+        });
+
     // ---------- account ----------
 
     [HttpGet]
@@ -58,6 +103,18 @@ public class ParentController(ParentPortalService portal) : Controller
         }
 
         return childId is null ? View("NoChildren", header.Apply(new ParentHomeViewModel())) : NotFound();
+    }
+
+    private void Report(GroupResult result)
+    {
+        if (result.Succeeded)
+        {
+            TempData["Success"] = result.Notice;
+        }
+        else
+        {
+            TempData["Error"] = result.Error;
+        }
     }
 
     private IActionResult MissingProfile() => RedirectToAction("AccessDenied", "Account");
