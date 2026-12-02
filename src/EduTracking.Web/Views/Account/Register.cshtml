@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Create an account";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h1 class="h4 mb-1">Create an account</h1>
+        <p class="text-muted mb-4">Who is signing up?</p>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <a class="card h-100 shadow-sm text-decoration-none text-reset" asp-action="RegisterStudent">
+                    <div class="card-body p-4">
+                        <h2 class="h5">I'm a student</h2>
+                        <p class="text-muted small mb-0">Find classes for your grade, ask to join, and follow your schedule and results.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <p class="text-muted small mt-4 mb-0">Already have an account? <a asp-action="Login">Sign in</a>.</p>
+    </div>
+</div>

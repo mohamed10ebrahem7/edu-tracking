@@ -1,0 +1,59 @@
+@model StudentRegistrationForm
+@{
+    ViewData["Title"] = "Student sign-up";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="small mb-2"><a asp-action="Register">Create an account</a> / Student</div>
+                <h1 class="h4 mb-1">Student sign-up</h1>
+                <p class="text-muted small mb-4">Your grade decides which classes you can find.</p>
+
+                <form asp-action="RegisterStudent" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <partial name="_RegistrationCommon" model="Model" />
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="GradeLevel" class="form-label"></label>
+                            <select asp-for="GradeLevel" class="form-select">
+                                @foreach (var grade in GradeChoice.All)
+                                {
+                                    <option value="@((GradeLevel)grade.Value)">@grade.Label</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="DateOfBirth" class="form-label"></label>
+                            <input asp-for="DateOfBirth" class="form-control" type="date" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="School" class="form-label"></label>
+                        <input asp-for="School" class="form-control" />
+                    </div>
+
+                    <partial name="_RegistrationPassword" model="Model" />
+
+                    <button type="submit" class="btn btn-primary w-100">Create my account</button>
+                </form>
+
+                <p class="text-muted small mt-3 mb-0">Already have an account? <a asp-action="Login">Sign in</a>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

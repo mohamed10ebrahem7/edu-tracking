@@ -18,9 +18,18 @@ namespace EduTracking.IntegrationTests;
 public sealed class WebApp : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection connection = new("Data Source=:memory:");
+    private readonly Dictionary<string, string?> settings;
 
-    public WebApp()
+    /// <param name="settings">Configuration overrides, e.g. "Registration:RequireApproval" = "true".</param>
+    public WebApp(Dictionary<string, string?>? settings = null)
     {
+        // Tests sign up many accounts from one address, so the sign-up limit is lifted unless a test sets it.
+        this.settings = new Dictionary<string, string?> { ["Registration:PermitLimit"] = "1000" };
+        foreach (var (key, value) in settings ?? [])
+        {
+            this.settings[key] = value;
+        }
+
         connection.Open();
         Data = new TestApp(connection);
     }
@@ -31,6 +40,10 @@ public sealed class WebApp : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:DefaultConnection", "Server=unused");
+        foreach (var (key, value) in settings)
+        {
+            builder.UseSetting(key, value);
+        }
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<ApplicationDbContext>>();

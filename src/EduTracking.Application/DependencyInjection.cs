@@ -13,6 +13,7 @@ public static class DependencyInjection
     {
         services.AddScoped<AccountAdminService>();
         services.AddScoped<AccountSelfService>();
+        services.AddScoped<RegistrationService>();
         services.AddScoped<TeacherAdminService>();
         services.AddScoped<StudentAdminService>();
         services.AddScoped<ParentAdminService>();

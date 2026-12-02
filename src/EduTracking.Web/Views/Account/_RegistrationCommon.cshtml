@@ -1,0 +1,15 @@
+@model RegistrationForm
+@* Fields every sign-up form shares: name, login, phone, password and time zone. *@
+
+<div class="mb-3">
+    <label asp-for="FullName" class="form-label"></label>
+    <input asp-for="FullName" class="form-control" autocomplete="name" autofocus />
+    <span asp-validation-for="FullName" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="UserName" class="form-label"></label>
+    <input asp-for="UserName" class="form-control" autocomplete="username" />
+    <span asp-validation-for="UserName" class="text-danger small"></span>
+    <div class="form-text">You sign in with this. Letters, digits and . _ - only.</div>
+</div>

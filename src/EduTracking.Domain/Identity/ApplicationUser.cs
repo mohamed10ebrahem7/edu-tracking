@@ -20,6 +20,15 @@ public class ApplicationUser : IdentityUser<Guid>
 
     public DateTime CreatedAtUtc { get; set; }
 
+    /// <summary>The person signed up on their own (or a parent signed up a child), rather than an admin.</summary>
+    public bool IsSelfRegistered { get; set; }
+
+    /// <summary>
+    /// A self-registered account waiting for an admin, when the school requires approval. Such an
+    /// account is also inactive; approving clears this and activates it.
+    /// </summary>
+    public bool AwaitingApproval { get; set; }
+
     public Student? Student { get; set; }
     public Teacher? Teacher { get; set; }
     public Parent? Parent { get; set; }

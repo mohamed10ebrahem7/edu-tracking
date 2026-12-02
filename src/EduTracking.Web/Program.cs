@@ -1,4 +1,6 @@
+using System.Threading.RateLimiting;
 using EduTracking.Application;
+using EduTracking.Application.Accounts;
 using EduTracking.Infrastructure;
 using EduTracking.Infrastructure.Persistence;
 using EduTracking.Web.Infrastructure;
@@ -16,6 +18,25 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
+});
+
+// Self-service sign-up: switched on/off and limited per IP address from the "Registration" section.
+builder.Services.Configure<RegistrationOptions>(builder.Configuration.GetSection(RegistrationOptions.Section));
+builder.Services.AddRateLimiter(limiter =>
+{
+    limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    limiter.AddPolicy(RegistrationLimits.Policy, context =>
+    {
+        var registration = builder.Configuration.GetSection(RegistrationOptions.Section).Get<RegistrationOptions>() ?? new();
+        return RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = Math.Max(1, registration.PermitLimit),
+                Window = TimeSpan.FromMinutes(Math.Max(1, registration.WindowMinutes)),
+                QueueLimit = 0
+            });
+    });
 });
 
 builder.Services.AddControllersWithViews(options =>
@@ -37,6 +58,7 @@ else
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

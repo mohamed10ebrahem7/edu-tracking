@@ -8,13 +8,15 @@ using EduTracking.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace EduTracking.Web.Controllers;
 
 public class AccountController(
     SignInManager<ApplicationUser> signInManager,
     UserManager<ApplicationUser> userManager,
-    AccountSelfService self) : Controller
+    AccountSelfService self,
+    RegistrationService registration) : Controller
 {
     [HttpGet]
     [AllowAnonymous]
@@ -39,6 +41,14 @@ public class AccountController(
         }
 
         var user = await userManager.FindByNameAsync(model.UserName);
+
+        // An account waiting for approval says so, but only once the right password is given,
+        // so the form still cannot be used to discover which usernames exist.
+        if (user is { IsActive: false, AwaitingApproval: true } && await userManager.CheckPasswordAsync(user, model.Password))
+        {
+            ModelState.AddModelError(string.Empty, "Your account is waiting for the school to approve it.");
+            return View(model);
+        }
 
         // Deliberately the same message whether the user is missing, deactivated, or the
         // password is wrong, so the form cannot be used to discover valid usernames.
@@ -76,6 +86,76 @@ public class AccountController(
         var roles = await userManager.GetRolesAsync(user);
         return RedirectToAction("Index", RolePanel.ControllerFor(roles));
     }
+
+    // ---------- sign-up ----------
+
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult Register()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", RolePanel.ControllerFor(User));
+        }
+
+        return registration.Options.Enabled ? View() : View("RegistrationClosed");
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult RegisterStudent()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", RolePanel.ControllerFor(User));
+        }
+
+        return registration.Options.Enabled ? View(new StudentRegistrationForm()) : View("RegistrationClosed");
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RegistrationLimits.Policy)]
+    public async Task<IActionResult> RegisterStudent(StudentRegistrationForm form)
+    {
+        if (!registration.Options.Enabled)
+        {
+            return View("RegistrationClosed");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(form);
+        }
+
+        var result = await registration.RegisterStudentAsync(form);
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            return View(form);
+        }
+
+        return await SignInNewAccountAsync(result);
+    }
+
+    /// <summary>Signs the new account straight in, unless it must wait for an admin first.</summary>
+    private async Task<IActionResult> SignInNewAccountAsync(RegistrationResult result)
+    {
+        if (result.AwaitingApproval)
+        {
+            return View("RegistrationPending");
+        }
+
+        var user = await userManager.FindByIdAsync(result.UserId.ToString());
+        await signInManager.SignInAsync(user!, isPersistent: false);
+
+        var roles = await userManager.GetRolesAsync(user!);
+        TempData["Success"] = "Welcome! Your account is ready.";
+        return RedirectToAction("Index", RolePanel.ControllerFor(roles));
+    }
+
+    // ---------- passwords ----------
 
     [HttpGet]
     [Authorize]
