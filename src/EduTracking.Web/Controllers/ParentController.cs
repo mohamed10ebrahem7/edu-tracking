@@ -5,6 +5,9 @@ using EduTracking.Application.Teaching;
 using EduTracking.Domain.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using EduTracking.Application.Accounts;
+using EduTracking.Web.Infrastructure;
 
 namespace EduTracking.Web.Controllers;
 
@@ -13,7 +16,7 @@ namespace EduTracking.Web.Controllers;
 /// opens for a child an admin linked to them; any other child id is a 404.
 /// </summary>
 [Authorize(Roles = AppRoles.Parent)]
-public class ParentController(ParentPortalService portal) : Controller
+public class ParentController(ParentPortalService portal, RegistrationService registration) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -80,6 +83,62 @@ public class ParentController(ParentPortalService portal) : Controller
             Report(await portal.LeaveClassAsync(header, c, id));
             return RedirectToAction(nameof(Classes), new { child });
         });
+
+    // ---------- adding a child ----------
+
+    [HttpGet]
+    public async Task<IActionResult> AddChild()
+    {
+        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        return View(header.Apply(new AddChildViewModel
+        {
+            Form = new ChildAccountForm { TimeZoneId = TimeZoneFor(header) },
+            SignUpOpen = registration.Options.Enabled,
+            RequiresApproval = registration.Options.RequireApproval
+        }));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RegistrationLimits.Policy)]
+    public async Task<IActionResult> AddChild([Bind(Prefix = "Form")] ChildAccountForm form)
+    {
+        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        var model = header.Apply(new AddChildViewModel
+        {
+            Form = form,
+            SignUpOpen = registration.Options.Enabled,
+            RequiresApproval = registration.Options.RequireApproval
+        });
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var result = await registration.AddChildAsync(ParentId, form);
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            return View(model);
+        }
+
+        TempData["Success"] = result.AwaitingApproval
+            ? $"{form.FullName}'s account is created. It appears here once the school approves it."
+            : $"{form.FullName}'s account is ready. They sign in as {form.UserName}.";
+        return result.AwaitingApproval ? RedirectToAction(nameof(Account)) : RedirectToAction(nameof(Index));
+    }
+
+    private static string TimeZoneFor(ParentHeader header) =>
+        TimeZoneChoices.IsKnown(header.TimeZoneId) ? header.TimeZoneId! : TimeZoneChoices.Default;
 
     // ---------- account ----------
 

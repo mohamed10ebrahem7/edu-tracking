@@ -169,6 +169,11 @@ public class ParentPortalService(
                     .Where(c => c.Student.User.IsActive)
                     .OrderBy(c => c.Student.User.FullName)
                     .Select(c => new { c.Student.User.FullName, c.Student.GradeLevel, c.Relationship, c.IsPrimaryContact })
+                    .ToList(),
+                Waiting = p.Children
+                    .Where(c => c.Student.User.AwaitingApproval)
+                    .OrderBy(c => c.Student.User.FullName)
+                    .Select(c => c.Student.User.FullName)
                     .ToList()
             })
             .SingleAsync();
@@ -179,6 +184,7 @@ public class ParentPortalService(
             Email = account.Email,
             Phone = account.PhoneNumber,
             TimeZone = new Domain.Common.WallClock(account.TimeZoneId).ZoneName,
+            ChildrenAwaitingApproval = account.Waiting,
             LinkedChildren = [.. account.Links.Select(l => new LinkedChild(l.FullName, Ui.GradeLabel(l.GradeLevel), l.Relationship, l.IsPrimaryContact))]
         });
     }

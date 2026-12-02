@@ -54,6 +54,37 @@ public class StudentRegistrationForm : RegistrationForm
     public override string? EmailAddress => Email;
 }
 
+public class ParentRegistrationForm : RegistrationForm
+{
+    [Required(ErrorMessage = "Parents need an email so the school can reach them.")]
+    [EmailAddress, StringLength(256)]
+    public string Email { get; set; } = "";
+
+    public override string? EmailAddress => Email;
+}
+
+/// <summary>A parent creating their child's account. The child signs in with this username and password.</summary>
+public class ChildAccountForm : RegistrationForm
+{
+    [Display(Name = "Grade")]
+    public GradeLevel GradeLevel { get; set; } = GradeLevel.Grade7;
+
+    [StringLength(200)]
+    [Display(Name = "School (optional)")]
+    public string? School { get; set; }
+
+    [DataType(DataType.Date)]
+    [Display(Name = "Date of birth (optional)")]
+    public DateOnly? DateOfBirth { get; set; }
+
+    [Required, StringLength(50)]
+    [Display(Name = "You are their")]
+    public string Relationship { get; set; } = "Mother";
+
+    /// <summary>Children usually have no mailbox of their own; contact goes through the parent.</summary>
+    public override string? EmailAddress => null;
+}
+
 /// <summary>The outcome of a sign-up: the new account, and whether it may sign in yet.</summary>
 public record RegistrationResult(bool Succeeded, string? Error, Guid UserId, bool AwaitingApproval)
 {

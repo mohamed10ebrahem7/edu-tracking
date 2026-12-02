@@ -49,6 +49,78 @@ public class RegistrationService(
             return new RegistrationResult(true, null, user.Id, user.AwaitingApproval);
         }, r => r.Succeeded);
 
+    public Task<RegistrationResult> RegisterParentAsync(ParentRegistrationForm form) =>
+        accounts.InTransactionAsync(async () =>
+        {
+            if (Check(form) is { } invalid)
+            {
+                return RegistrationResult.Fail(invalid);
+            }
+
+            var (user, error) = await CreateAsync(form, AppRoles.Parent);
+            if (user is null)
+            {
+                return RegistrationResult.Fail(error!);
+            }
+
+            db.Parents.Add(new Parent { UserId = user.Id });
+            await db.SaveChangesAsync();
+
+            return new RegistrationResult(true, null, user.Id, user.AwaitingApproval);
+        }, r => r.Succeeded);
+
+    /// <summary>
+    /// A parent creates their child's student account, which is linked to them straight away,
+    /// with the parent as the child's primary contact.
+    /// </summary>
+    public Task<RegistrationResult> AddChildAsync(Guid parentId, ChildAccountForm form) =>
+        accounts.InTransactionAsync(async () =>
+        {
+            if (Check(form) is { } invalid)
+            {
+                return RegistrationResult.Fail(invalid);
+            }
+
+            if (!await db.Parents.AnyAsync(p => p.UserId == parentId && p.User.IsActive))
+            {
+                return RegistrationResult.Fail("Your parent profile could not be found.");
+            }
+
+            if (!Admin.ParentRelationship.All.Contains(form.Relationship))
+            {
+                return RegistrationResult.Fail("Pick how you are related to the child.");
+            }
+
+            if (form.DateOfBirth is { } born && (born > DateOnly.FromDateTime(DateTime.UtcNow) || born.Year < 1900))
+            {
+                return RegistrationResult.Fail("Enter a real date of birth, or leave it empty.");
+            }
+
+            var (child, error) = await CreateAsync(form, AppRoles.Student);
+            if (child is null)
+            {
+                return RegistrationResult.Fail(error!);
+            }
+
+            db.Students.Add(new Student
+            {
+                UserId = child.Id,
+                GradeLevel = form.GradeLevel,
+                School = Clean(form.School),
+                DateOfBirth = form.DateOfBirth
+            });
+            db.ParentStudents.Add(new ParentStudent
+            {
+                ParentId = parentId,
+                StudentId = child.Id,
+                Relationship = form.Relationship,
+                IsPrimaryContact = true
+            });
+            await db.SaveChangesAsync();
+
+            return new RegistrationResult(true, null, child.Id, child.AwaitingApproval);
+        }, r => r.Succeeded);
+
     // ---------- shared ----------
 
     /// <summary>Rules beyond the form's own annotations.</summary>
@@ -64,7 +136,12 @@ public class RegistrationService(
             return "Pick a time zone from the list.";
         }
 
-        return form is StudentRegistrationForm student && !Enum.IsDefined(student.GradeLevel) ? "Pick a grade." : null;
+        return form switch
+        {
+            StudentRegistrationForm student when !Enum.IsDefined(student.GradeLevel) => "Pick a grade.",
+            ChildAccountForm child when !Enum.IsDefined(child.GradeLevel) => "Pick a grade.",
+            _ => null
+        };
     }
 
     /// <summary>Creates the login and role, then applies the self-registration flags.</summary>

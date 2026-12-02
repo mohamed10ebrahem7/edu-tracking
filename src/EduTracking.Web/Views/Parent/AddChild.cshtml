@@ -1,0 +1,100 @@
+@model AddChildViewModel
+@{
+    ViewData["Title"] = "Add a child";
+    ViewData["ActiveNav"] = "home";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.PanelSubtitle;
+    var f = Model.Form;
+}
+
+<div class="crumbs mb-2"><a asp-action="Index">My Children</a> / Add a child</div>
+<h1 class="h5 fw-bold mb-1">Add a child</h1>
+<p class="text-secondary small mb-3">
+    Create your child's own account. They sign in with the username and password you choose, and it is linked to you straight away.
+    If your child already has an account, ask the school to link it to you instead.
+</p>
+
+@if (!Model.SignUpOpen)
+{
+    <div class="alert alert-secondary">The school creates student accounts. Ask an administrator to add your child.</div>
+}
+else
+{
+    @if (Model.RequiresApproval)
+    {
+        <div class="alert alert-info small">The school checks new accounts, so your child appears here once it has been approved.</div>
+    }
+
+    <form asp-action="AddChild" method="post" class="col-xl-8">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+        <div class="card-soft p-3 mb-3">
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label" for="Form_FullName">Child's full name</label>
+                    <input class="form-control" id="Form_FullName" name="Form.FullName" value="@f.FullName" required maxlength="200" />
+                    <span class="text-danger small" asp-validation-for="Form.FullName"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="Form_Relationship">You are their</label>
+                    <select class="form-select" id="Form_Relationship" name="Form.Relationship">
+                        @foreach (var r in ParentRelationship.All)
+                        {
+                            <option value="@r" selected="@(f.Relationship == r)">@r.ToLowerInvariant()</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="Form_GradeLevel">Grade</label>
+                    <select class="form-select" id="Form_GradeLevel" name="Form.GradeLevel">
+                        @foreach (var grade in GradeChoice.All)
+                        {
+                            <option value="@((GradeLevel)grade.Value)" selected="@((int)f.GradeLevel == grade.Value)">@grade.Label</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="Form_DateOfBirth">Date of birth (optional)</label>
+                    <input class="form-control" type="date" id="Form_DateOfBirth" name="Form.DateOfBirth" value="@f.DateOfBirth?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="Form_School">School (optional)</label>
+                    <input class="form-control" id="Form_School" name="Form.School" value="@f.School" maxlength="200" />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="Form_TimeZoneId">Time zone</label>
+                    <select class="form-select" id="Form_TimeZoneId" name="Form.TimeZoneId">
+                        @foreach (var (id, label) in TimeZoneChoices.All)
+                        {
+                            <option value="@id" selected="@(f.TimeZoneId == id)">@label</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-soft p-3 mb-3">
+            <h2 class="card-soft-title mb-2">Your child's sign-in</h2>
+            <div class="row g-3">
+                <div class="col-sm-4">
+                    <label class="form-label" for="Form_UserName">Username</label>
+                    <input class="form-control" id="Form_UserName" name="Form.UserName" value="@f.UserName" required maxlength="100" autocomplete="off" />
+                    <span class="text-danger small" asp-validation-for="Form.UserName"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label" for="Form_Password">Password</label>
+                    <input class="form-control" type="password" id="Form_Password" name="Form.Password" required autocomplete="new-password" />
+                    <span class="text-danger small" asp-validation-for="Form.Password"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label" for="Form_ConfirmPassword">Confirm password</label>
+                    <input class="form-control" type="password" id="Form_ConfirmPassword" name="Form.ConfirmPassword" required autocomplete="new-password" />
+                    <span class="text-danger small" asp-validation-for="Form.ConfirmPassword"></span>
+                </div>
+                <div class="col-12 form-text mt-1">At least 8 characters, with an upper-case letter, a lower-case letter and a digit. Your child can change it later.</div>
+            </div>
+        </div>
+
+        <button class="btn btn-panel" type="submit">Create account</button>
+        <a class="btn btn-panel-outline" asp-action="Index">Cancel</a>
+    </form>
+}

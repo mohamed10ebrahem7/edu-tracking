@@ -76,6 +76,9 @@ public class ParentAccountViewModel : ParentPageModel
     public string? Phone { get; init; }
     public string TimeZone { get; init; } = "";
     public IReadOnlyList<LinkedChild> LinkedChildren { get; init; } = [];
+
+    /// <summary>Children the parent added who are waiting for the school to approve them.</summary>
+    public IReadOnlyList<string> ChildrenAwaitingApproval { get; init; } = [];
 }
 
 public record LinkedChild(string Name, string GradeLabel, string Relationship, bool IsPrimaryContact);
@@ -114,4 +117,12 @@ public class ParentClassViewModel : ParentPageModel
 public class ParentReportViewModel : ParentPageModel
 {
     public Students.StudentReportViewModel Report { get; init; } = new();
+}
+
+/// <summary>"Add a child": the parent creates their child's account.</summary>
+public class AddChildViewModel : ParentPageModel
+{
+    public Accounts.ChildAccountForm Form { get; init; } = new();
+    public bool SignUpOpen { get; init; }
+    public bool RequiresApproval { get; init; }
 }

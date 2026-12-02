@@ -7,9 +7,12 @@
     var several = Model.Children.Count > 1;
 }
 
-<div class="mb-3">
-    <h1 class="h5 fw-bold mb-1">Welcome, @Model.CurrentUserName.Split(' ')[0]</h1>
-    <span class="text-secondary small">What is coming up for your @(several ? "children" : "child"), and how it is going.</span>
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h5 fw-bold mb-1">Welcome, @Model.CurrentUserName.Split(' ')[0]</h1>
+        <span class="text-secondary small">What is coming up for your @(several ? "children" : "child"), and how it is going.</span>
+    </div>
+    <a class="btn btn-panel ms-auto" asp-action="AddChild"><i class="bi bi-person-plus"></i> Add a child</a>
 </div>
 
 @if (Model.Cards.Count == 0)

@@ -41,7 +41,16 @@
 
     <div class="col-lg-6">
         <div class="card-soft p-3">
-            <h2 class="card-soft-title mb-2">Linked children</h2>
+            <div class="d-flex align-items-center mb-2">
+                <h2 class="card-soft-title mb-0">Linked children</h2>
+                <a class="btn btn-sm btn-panel-outline ms-auto" asp-action="AddChild">Add a child</a>
+            </div>
+            @if (Model.ChildrenAwaitingApproval.Count > 0)
+            {
+                <div class="alert alert-info small py-2">
+                    Waiting for the school to approve: @string.Join(", ", Model.ChildrenAwaitingApproval)
+                </div>
+            }
             @if (Model.LinkedChildren.Count == 0)
             {
                 <p class="text-secondary small mb-0">No child is linked to your account yet.</p>

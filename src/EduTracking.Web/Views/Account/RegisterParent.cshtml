@@ -1,0 +1,38 @@
+@model ParentRegistrationForm
+@{
+    ViewData["Title"] = "Parent sign-up";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="small mb-2"><a asp-action="Register">Create an account</a> / Parent</div>
+                <h1 class="h4 mb-1">Parent sign-up</h1>
+                <p class="text-muted small mb-4">After signing up you can add an account for each of your children, or link a child who already has one.</p>
+
+                <form asp-action="RegisterParent" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <partial name="_RegistrationCommon" model="Model" />
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <partial name="_RegistrationPassword" model="Model" />
+
+                    <button type="submit" class="btn btn-primary w-100">Create my account</button>
+                </form>
+
+                <p class="text-muted small mt-3 mb-0">Already have an account? <a asp-action="Login">Sign in</a>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -139,6 +139,44 @@ public class AccountController(
         return await SignInNewAccountAsync(result);
     }
 
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult RegisterParent()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", RolePanel.ControllerFor(User));
+        }
+
+        return registration.Options.Enabled ? View(new ParentRegistrationForm()) : View("RegistrationClosed");
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RegistrationLimits.Policy)]
+    public async Task<IActionResult> RegisterParent(ParentRegistrationForm form)
+    {
+        if (!registration.Options.Enabled)
+        {
+            return View("RegistrationClosed");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(form);
+        }
+
+        var result = await registration.RegisterParentAsync(form);
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            return View(form);
+        }
+
+        return await SignInNewAccountAsync(result);
+    }
+
     /// <summary>Signs the new account straight in, unless it must wait for an admin first.</summary>
     private async Task<IActionResult> SignInNewAccountAsync(RegistrationResult result)
     {
