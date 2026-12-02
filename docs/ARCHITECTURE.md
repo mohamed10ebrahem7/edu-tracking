@@ -77,6 +77,18 @@ database provider or the concrete context. `AddApplication()` registers the serv
 - Student services take the acting user separately from the student, so a parent portal can
   reuse them for each child.
 
+### Self-service sign-up
+
+- `RegistrationService` creates student and parent accounts (and a parent's child accounts)
+  through the same `AccountAdminService` path as admins, then marks them `IsSelfRegistered`
+  with no forced password change. With `Registration:RequireApproval` they start inactive and
+  `AwaitingApproval`; admins approve or decline them on Users > Approvals.
+- A parent can only be linked to a child they created, or one whose one-time code they hold
+  (`ParentLinkService`): the student creates the code, it expires after 48 hours, works once,
+  and every failure returns the same message. Admin linking is unchanged.
+- Sign-up and link posts share a per-IP rate limit (`Registration:PermitLimit` per
+  `WindowMinutes`).
+
 ### Admin panel
 
 - Everything on the dashboard is queried on each request; nothing is hard-coded.

@@ -43,6 +43,7 @@ public static class Ui
     {
         "Active" => "green",
         "Pending" => "orange",
+        "Awaiting approval" => "blue",
         "Suspended" => "red",
         _ => "gray"
     };

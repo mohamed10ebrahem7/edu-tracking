@@ -49,5 +49,8 @@ public static class AccountStatus
     public const string Pending = "Pending";
     public const string Inactive = "Inactive";
 
-    public static readonly string[] All = [Active, Pending, Inactive];
+    /// <summary>Signed up on their own while the school requires approval, and not yet approved.</summary>
+    public const string AwaitingApproval = "Awaiting approval";
+
+    public static readonly string[] All = [Active, Pending, AwaitingApproval, Inactive];
 }

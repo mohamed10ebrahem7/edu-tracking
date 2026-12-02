@@ -5,7 +5,7 @@
 @{
     var active = ViewData["ActiveNav"] as string ?? "dashboard";
     string IsActive(string key) => active == key ? "active" : "";
-    var usersOpen = active is "admins" or "teachers" or "students" or "parents";
+    var usersOpen = active is "admins" or "teachers" or "students" or "parents" or "approvals";
 }
 
 <aside class="panel-sidebar">
@@ -35,6 +35,7 @@
                 <li><a class="@IsActive("teachers")" asp-controller="Admin" asp-action="Teachers">Teachers</a></li>
                 <li><a class="@IsActive("students")" asp-controller="Admin" asp-action="Students">Students</a></li>
                 <li><a class="@IsActive("parents")" asp-controller="Admin" asp-action="Parents">Parents</a></li>
+                <li><a class="@IsActive("approvals")" asp-controller="Admin" asp-action="Approvals">Approvals</a></li>
             </ul>
         </div>
 

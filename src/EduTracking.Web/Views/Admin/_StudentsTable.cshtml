@@ -90,7 +90,11 @@
                                 <span class="text-secondary small">—</span>
                             }
                         </td>
-                        <td><span class="badge-soft tone-@Ui.StatusTone(student.Status)">@student.Status</span></td>
+                        <td><span class="badge-soft tone-@Ui.StatusTone(student.Status)">@student.Status</span>
+                            @if (student.IsSelfRegistered)
+                            {
+                                <span class="badge-soft tone-gray" title="Signed up on their own">Signed up</span>
+                            }</td>
                         <td class="text-secondary text-nowrap">@student.JoinedUtc.ToString("MMM dd, yyyy")</td>
                         <td class="text-end">
                             <div class="dropdown">
@@ -126,7 +130,7 @@
                                             else
                                             {
                                                 <button class="dropdown-item" type="submit">
-                                                    <i class="bi bi-check2-circle me-2"></i>Reactivate
+                                                    <i class="bi bi-check2-circle me-2"></i>@(student.Status == AccountStatus.AwaitingApproval ? "Approve" : "Reactivate")
                                                 </button>
                                             }
                                         </form>

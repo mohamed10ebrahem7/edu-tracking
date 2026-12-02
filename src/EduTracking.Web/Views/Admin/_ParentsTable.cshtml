@@ -80,7 +80,11 @@
                         </td>
                         <td class="text-secondary">@parent.Relationships</td>
                         <td class="text-secondary">@(string.IsNullOrWhiteSpace(parent.Phone) ? "—" : parent.Phone)</td>
-                        <td><span class="badge-soft tone-@Ui.StatusTone(parent.Status)">@parent.Status</span></td>
+                        <td><span class="badge-soft tone-@Ui.StatusTone(parent.Status)">@parent.Status</span>
+                            @if (parent.IsSelfRegistered)
+                            {
+                                <span class="badge-soft tone-gray" title="Signed up on their own">Signed up</span>
+                            }</td>
                         <td class="text-secondary text-nowrap">@parent.JoinedUtc.ToString("MMM dd, yyyy")</td>
                         <td class="text-end">
                             <div class="dropdown">
@@ -116,7 +120,7 @@
                                             else
                                             {
                                                 <button class="dropdown-item" type="submit">
-                                                    <i class="bi bi-check2-circle me-2"></i>Reactivate
+                                                    <i class="bi bi-check2-circle me-2"></i>@(parent.Status == AccountStatus.AwaitingApproval ? "Approve" : "Reactivate")
                                                 </button>
                                             }
                                         </form>

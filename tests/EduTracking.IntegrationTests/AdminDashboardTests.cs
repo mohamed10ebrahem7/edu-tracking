@@ -113,7 +113,7 @@ public sealed class AdminDashboardTests : IDisposable
         Assert.Contains("Sara Ali", html);
         Assert.Contains("Omar Hassan created the class Algebra", html);
         Assert.DoesNotContain("John Doe", html);
-        Assert.DoesNotContain("532", html);
+        Assert.DoesNotContain(">532<", html);   // the old placeholder figure; a bare "532" can occur inside random ids
         Assert.DoesNotContain("href=\"#\"", html.Split("panel-sidebar")[^1].Split("</aside>")[^1]);   // no dead links in the page body
         await PageSnapshot.SaveAsync(browser, "/Admin", "admin-dashboard");
 

@@ -65,10 +65,13 @@ public class AdminDashboardService(IApplicationDbContext db, AdminActivityServic
         var examsThisWeek = await db.Exams.CountAsync(e => e.IsPublished && e.ScheduledAtUtc >= weekFromUtc && e.ScheduledAtUtc < weekToUtc);
         var needsAttention = await NeedsAttention(now).CountAsync();
         var waiting = await db.BookingRequests.CountAsync(r => r.Status == BookingRequestStatus.Pending);
+        var awaitingApproval = await db.Users.CountAsync(u => u.AwaitingApproval);
         var awaitingRelease = await db.Exams.CountAsync(e => e.ResultsReleasedAtUtc == null && e.Attempts.Any(a => a.Score != null));
 
         var overview = new List<OverviewItem>
         {
+            new("Accounts Awaiting Approval", awaitingApproval.ToString(), awaitingApproval == 0 ? "None" : "Sign-ups to check",
+                awaitingApproval == 0 ? "green" : "orange", "bi-person-check", "/Admin/Approvals"),
             new("Meetings Today", $"{meetingsToday} scheduled", inProgress > 0 ? $"{inProgress} live" : "Today",
                 inProgress > 0 ? "green" : "blue", "bi-broadcast", "/Admin/Sessions"),
             new("Exams This Week", examsThisWeek.ToString(), "Published", "blue", "bi-file-earmark-text", "/Admin/Exams?status=Upcoming"),

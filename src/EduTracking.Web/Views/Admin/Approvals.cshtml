@@ -1,0 +1,73 @@
+@model AdminApprovalsViewModel
+@{
+    ViewData["Title"] = "Approvals";
+    ViewData["ActiveNav"] = "approvals";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+}
+
+<div class="mb-3">
+    <h1 class="h5 fw-bold mb-1">Approvals</h1>
+    <span class="text-secondary small">Accounts that signed up on their own (or were added by a parent) and are waiting for you.</span>
+</div>
+
+<div class="card-soft p-3 mb-3 d-flex flex-wrap gap-4 small">
+    <span>Sign-up: <strong>@(Model.SignUpEnabled ? "open" : "closed")</strong></span>
+    <span>Approval: <strong>@(Model.ApprovalRequired ? "required" : "not required — new accounts can sign in straight away")</strong></span>
+    <span class="text-secondary">Change these in the <code>Registration</code> section of appsettings.json.</span>
+</div>
+
+<div class="card-soft">
+    <div class="card-soft-header pb-3"><h2 class="card-soft-title">Waiting (@Model.Waiting.Count)</h2></div>
+    @if (Model.Waiting.Count == 0)
+    {
+        <p class="text-secondary small px-3 pb-3 mb-0">Nobody is waiting.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="panel-table">
+                <thead><tr><th>Account</th><th>Role</th><th>Details</th><th>Signed up</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    @foreach (var a in Model.Waiting)
+                    {
+                        <tr>
+                            <td>
+                                <span class="d-block fw-semibold">@a.Name</span>
+                                <span class="text-secondary small">@a.UserName</span>
+                            </td>
+                            <td><span class="badge-soft tone-@Ui.RoleTone(a.Role)">@a.Role</span></td>
+                            <td class="small">
+                                @if (a.Grade is { } grade)
+                                {
+                                    <div>@Ui.GradeLabel(grade)@(string.IsNullOrWhiteSpace(a.School) ? "" : $" · {a.School}")</div>
+                                }
+                                @if (a.Parents.Count > 0)
+                                {
+                                    <div class="text-secondary">Added by @string.Join(", ", a.Parents)</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(a.Email))
+                                {
+                                    <div class="text-secondary">@a.Email</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(a.Phone))
+                                {
+                                    <div class="text-secondary">@a.Phone</div>
+                                }
+                            </td>
+                            <td class="text-secondary small text-nowrap">@a.SignedUpUtc.ToString("MMM d, yyyy")</td>
+                            <td class="text-end text-nowrap">
+                                <form class="d-inline" asp-action="Approve" asp-route-id="@a.Id" method="post">
+                                    <button class="btn btn-sm btn-panel" type="submit">Approve</button>
+                                </form>
+                                <form class="d-inline" asp-action="Decline" asp-route-id="@a.Id" method="post"
+                                      onsubmit="return confirm('Decline @a.Name? The account stays deactivated.');">
+                                    <button class="btn btn-sm btn-panel-outline" type="submit">Decline</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

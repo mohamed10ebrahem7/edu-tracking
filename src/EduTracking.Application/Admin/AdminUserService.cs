@@ -30,7 +30,7 @@ public class AdminUserService(IApplicationDbContext db, AccountAdminService acco
                 Email = u.Email,
                 Phone = u.PhoneNumber,
                 Status = !u.IsActive
-                    ? AccountStatus.Inactive
+                    ? (u.AwaitingApproval ? AccountStatus.AwaitingApproval : AccountStatus.Inactive)
                     : u.MustChangePassword ? AccountStatus.Pending : AccountStatus.Active,
                 IsActive = u.IsActive,
                 IsCurrentUser = u.Id == currentUserId,
@@ -154,7 +154,8 @@ public class AdminUserService(IApplicationDbContext db, AccountAdminService acco
         {
             AccountStatus.Active => query.Where(u => u.IsActive && !u.MustChangePassword),
             AccountStatus.Pending => query.Where(u => u.IsActive && u.MustChangePassword),
-            AccountStatus.Inactive => query.Where(u => !u.IsActive),
+            AccountStatus.Inactive => query.Where(u => !u.IsActive && !u.AwaitingApproval),
+            AccountStatus.AwaitingApproval => query.Where(u => u.AwaitingApproval),
             _ => query
         };
     }

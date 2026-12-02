@@ -21,6 +21,9 @@ public class ParentRow
     public IReadOnlyList<ChildLink> Children { get; init; } = [];
     public string Status { get; init; } = AccountStatus.Active;
     public bool IsActive { get; init; }
+
+    /// <summary>Signed up on their own (or added by a parent) rather than created by an admin.</summary>
+    public bool IsSelfRegistered { get; init; }
     public DateTime JoinedUtc { get; init; }
 
     /// <summary>Normally one value; a parent could in principle differ per child.</summary>

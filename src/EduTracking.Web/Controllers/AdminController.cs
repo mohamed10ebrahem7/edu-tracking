@@ -21,12 +21,39 @@ public class AdminController(
     AdminSessionsService sessions,
     AdminExamService exams,
     AdminReportService reports,
-    AdminSettingsService settings) : Controller
+    AdminSettingsService settings,
+    AdminApprovalService approvals) : Controller
 {
     /// <summary>The dashboard; <paramref name="role"/> filters the "Recent Users" table.</summary>
     public async Task<IActionResult> Index(string? role)
     {
         return View(await dashboard.GetAsync(CurrentUserId, CurrentUserName, role));
+    }
+
+    // ---------- approvals ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Approvals()
+    {
+        return View(await approvals.GetAsync(CurrentUserName));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Approve(Guid id)
+    {
+        var name = await accounts.GetNameAsync(id) ?? "The account";
+        Report(await approvals.ApproveAsync(id), $"{name} is approved and can sign in.");
+        return RedirectToAction(nameof(Approvals));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Decline(Guid id)
+    {
+        var name = await accounts.GetNameAsync(id) ?? "The account";
+        Report(await approvals.DeclineAsync(id), $"{name} was declined and stays deactivated.");
+        return RedirectToAction(nameof(Approvals));
     }
 
     // ---------- classes ----------

@@ -47,9 +47,10 @@ public class ParentAdminService(IApplicationDbContext db, AccountAdminService ac
                     .Select(c => new ChildLink(c.Student.User.FullName, c.Relationship, c.IsPrimaryContact))
                     .ToList(),
                 Status = !p.User.IsActive
-                    ? AccountStatus.Inactive
+                    ? (p.User.AwaitingApproval ? AccountStatus.AwaitingApproval : AccountStatus.Inactive)
                     : p.User.MustChangePassword ? AccountStatus.Pending : AccountStatus.Active,
                 IsActive = p.User.IsActive,
+                IsSelfRegistered = p.User.IsSelfRegistered,
                 JoinedUtc = p.User.CreatedAtUtc
             })
             .ToListAsync();
@@ -254,7 +255,8 @@ public class ParentAdminService(IApplicationDbContext db, AccountAdminService ac
         {
             AccountStatus.Active => query.Where(p => p.User.IsActive && !p.User.MustChangePassword),
             AccountStatus.Pending => query.Where(p => p.User.IsActive && p.User.MustChangePassword),
-            AccountStatus.Inactive => query.Where(p => !p.User.IsActive),
+            AccountStatus.Inactive => query.Where(p => !p.User.IsActive && !p.User.AwaitingApproval),
+            AccountStatus.AwaitingApproval => query.Where(p => p.User.AwaitingApproval),
             _ => query
         };
     }

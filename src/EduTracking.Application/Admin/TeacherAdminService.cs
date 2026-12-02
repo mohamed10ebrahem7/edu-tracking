@@ -47,7 +47,7 @@ public class TeacherAdminService(IApplicationDbContext db, AccountAdminService a
                 SessionsThisWeek = db.Sessions
                     .Count(s => s.TeacherId == t.UserId && s.StartUtc >= weekStart && s.StartUtc < weekEnd),
                 Status = !t.User.IsActive
-                    ? AccountStatus.Inactive
+                    ? (t.User.AwaitingApproval ? AccountStatus.AwaitingApproval : AccountStatus.Inactive)
                     : t.User.MustChangePassword ? AccountStatus.Pending : AccountStatus.Active,
                 AcceptingBookings = t.IsAcceptingBookings,
                 IsActive = t.User.IsActive,
@@ -187,7 +187,8 @@ public class TeacherAdminService(IApplicationDbContext db, AccountAdminService a
         {
             AccountStatus.Active => query.Where(t => t.User.IsActive && !t.User.MustChangePassword),
             AccountStatus.Pending => query.Where(t => t.User.IsActive && t.User.MustChangePassword),
-            AccountStatus.Inactive => query.Where(t => !t.User.IsActive),
+            AccountStatus.Inactive => query.Where(t => !t.User.IsActive && !t.User.AwaitingApproval),
+            AccountStatus.AwaitingApproval => query.Where(t => t.User.AwaitingApproval),
             _ => query
         };
     }

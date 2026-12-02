@@ -42,6 +42,7 @@ public class AdminActivityService(IApplicationDbContext db)
                     u.Id,
                     u.FullName,
                     u.CreatedAtUtc,
+                    u.IsSelfRegistered,
                     Role = db.UserRoles.Where(ur => ur.UserId == u.Id)
                         .Join(db.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name)
                         .FirstOrDefault()
@@ -49,7 +50,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .ToListAsync();
 
             entries.AddRange(users.Select(u => new ActivityEntry(u.CreatedAtUtc, ActivityKind.Accounts,
-                $"New {(u.Role ?? "user").ToLowerInvariant()} account: {u.FullName}", "bi-person-plus", Ui.RoleTone(u.Role ?? ""),
+                $"New {(u.Role ?? "user").ToLowerInvariant()} account: {u.FullName}{(u.IsSelfRegistered ? " (signed up)" : "")}", "bi-person-plus", Ui.RoleTone(u.Role ?? ""),
                 EditLink(u.Role, u.Id))));
         }
 

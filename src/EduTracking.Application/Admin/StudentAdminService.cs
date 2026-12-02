@@ -51,9 +51,10 @@ public class StudentAdminService(IApplicationDbContext db, AccountAdminService a
                     p.StudentId == s.UserId &&
                     (p.Attendance == AttendanceStatus.Present || p.Attendance == AttendanceStatus.Late)),
                 Status = !s.User.IsActive
-                    ? AccountStatus.Inactive
+                    ? (s.User.AwaitingApproval ? AccountStatus.AwaitingApproval : AccountStatus.Inactive)
                     : s.User.MustChangePassword ? AccountStatus.Pending : AccountStatus.Active,
                 IsActive = s.User.IsActive,
+                IsSelfRegistered = s.User.IsSelfRegistered,
                 JoinedUtc = s.User.CreatedAtUtc
             })
             .ToListAsync();
@@ -181,7 +182,8 @@ public class StudentAdminService(IApplicationDbContext db, AccountAdminService a
         {
             AccountStatus.Active => query.Where(s => s.User.IsActive && !s.User.MustChangePassword),
             AccountStatus.Pending => query.Where(s => s.User.IsActive && s.User.MustChangePassword),
-            AccountStatus.Inactive => query.Where(s => !s.User.IsActive),
+            AccountStatus.Inactive => query.Where(s => !s.User.IsActive && !s.User.AwaitingApproval),
+            AccountStatus.AwaitingApproval => query.Where(s => s.User.AwaitingApproval),
             _ => query
         };
     }

@@ -24,6 +24,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Parent portal: family dashboard (coming up, requests, results, recent absences) and, per
   linked child, schedule and past sessions, classes and join requests, reports and marks;
   feedback a teacher keeps from parents stays hidden
+- Sign-up for students and parents: parents add accounts for their children or link an existing
+  child with a one-time code from the child; optional admin approval and an on/off switch
+  (`Registration` in appsettings.json); sign-ups are rate-limited per IP
 - First sign-in with an admin-issued temporary password forces a password change (all roles)
 - Times stored in UTC and shown in each user's time zone, safe across daylight-saving changes
 

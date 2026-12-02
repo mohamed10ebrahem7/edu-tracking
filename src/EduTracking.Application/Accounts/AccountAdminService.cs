@@ -97,6 +97,9 @@ public class AccountAdminService(IApplicationDbContext db, UserManager<Applicati
         }
 
         user.IsActive = isActive;
+
+        // Activating approves a waiting sign-up; deactivating ends the wait too.
+        user.AwaitingApproval = false;
         await db.SaveChangesAsync();
 
         // Invalidates any cookie the user is still holding.
