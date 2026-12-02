@@ -29,7 +29,9 @@
         <a class="panel-nav-link @IsActive("classes")" asp-controller="Teacher" asp-action="Classes">
             <i class="bi bi-collection"></i> My Classes
         </a>
-        <span class="panel-nav-link disabled"><i class="bi bi-people"></i> Students <span class="nav-soon">Soon</span></span>
+        <a class="panel-nav-link @IsActive("students")" asp-controller="Teacher" asp-action="Students">
+            <i class="bi bi-people"></i> Students
+        </a>
         <a class="panel-nav-link @IsActive("exams")" asp-controller="Teacher" asp-action="Exams">
             <i class="bi bi-journal-check"></i> Exams
         </a>

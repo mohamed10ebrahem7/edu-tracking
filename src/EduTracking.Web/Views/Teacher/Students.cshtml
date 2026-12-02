@@ -1,0 +1,78 @@
+@model TeacherStudentsViewModel
+@{
+    ViewData["Title"] = "Students";
+    ViewData["ActiveNav"] = "students";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.Subjects;
+}
+
+<div class="mb-3">
+    <h1 class="h5 fw-bold mb-1">Students</h1>
+    <span class="text-secondary small">
+        Everyone who has been in one of your classes. Figures count only your own meetings and exams.
+    </span>
+</div>
+
+<section class="card-soft">
+    <form class="toolbar" method="get" asp-action="Students">
+        <div class="panel-search me-auto">
+            <i class="bi bi-search"></i>
+            <input type="search" name="search" value="@Model.Search" placeholder="Search by name..." aria-label="Search students" />
+        </div>
+        <span class="text-secondary small">@Model.CurrentCount current · @Model.Students.Count in all</span>
+        <button class="btn btn-panel-outline" type="submit">Search</button>
+    </form>
+
+    <div class="table-responsive">
+        <table class="panel-table">
+            <thead>
+                <tr><th>Student</th><th>Current classes</th><th>Attendance</th><th>Rating</th><th>Exam average</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Students.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-secondary py-5">No students yet.</td></tr>
+                }
+                @foreach (var s in Model.Students)
+                {
+                    <tr>
+                        <td>
+                            <a class="d-flex align-items-center gap-2 text-decoration-none" asp-action="Student" asp-route-id="@s.StudentId">
+                                <span class="avatar-initials tone-@(s.IsCurrent ? "purple" : "gray")">@Ui.Initials(s.Name)</span>
+                                <span>
+                                    <span class="d-block fw-semibold">@s.Name</span>
+                                    <span class="text-secondary small">@Ui.GradeLabel(s.Grade)</span>
+                                </span>
+                            </a>
+                        </td>
+                        <td>
+                            @if (!s.IsCurrent)
+                            {
+                                <span class="text-secondary small">Former student</span>
+                            }
+                            @foreach (var c in s.CurrentClasses)
+                            {
+                                <span class="subject-chip">@c</span>
+                            }
+                        </td>
+                        <td>
+                            @(s.Attendance.Rate is { } rate ? $"{rate}%" : "—")
+                            @if (s.Attendance.Marked > 0)
+                            {
+                                <div class="text-secondary small">@s.Attendance.Marked marked</div>
+                            }
+                        </td>
+                        <td>@(s.Attendance.AverageRating?.ToString("0.0") ?? "—")</td>
+                        <td>
+                            @(s.ExamAveragePercent is { } avg ? $"{avg:0.#}%" : "—")
+                            @if (s.ExamsMarked > 0)
+                            {
+                                <div class="text-secondary small">@s.ExamsMarked exam@(s.ExamsMarked == 1 ? "" : "s")</div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

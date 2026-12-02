@@ -19,7 +19,8 @@ public class TeacherController(
     TeacherAvailabilityService availability,
     TeacherMeetingService meetings,
     TeacherClassesService classes,
-    TeacherExamService exams) : Controller
+    TeacherExamService exams,
+    TeacherStudentsService students) : Controller
 {
     public IActionResult Index() => RedirectToAction(nameof(Schedule));
 
@@ -186,6 +187,21 @@ public class TeacherController(
     {
         Report(await meetings.SaveReportAsync(TeacherId, id, topicsCovered, homework));
         return RedirectToAction(nameof(Meeting), new { id });
+    }
+
+    // ---------- students ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Students(string? search)
+    {
+        return View(await students.ListAsync(TeacherId, CurrentUserName, search));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Student(Guid id)
+    {
+        var model = await students.GetAsync(TeacherId, id, CurrentUserName);
+        return model is null ? NotFound() : View(model);
     }
 
     // ---------- exams ----------

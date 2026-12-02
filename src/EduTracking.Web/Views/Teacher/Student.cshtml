@@ -1,0 +1,143 @@
+@model TeacherStudentDetailViewModel
+@{
+    ViewData["Title"] = Model.Name;
+    ViewData["ActiveNav"] = "students";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.Subjects;
+}
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <span class="avatar-initials tone-purple">@Ui.Initials(Model.Name)</span>
+    <div>
+        <div class="crumbs mb-1"><a asp-action="Students">Students</a> / @Model.Name</div>
+        <h1 class="h5 fw-bold mb-0">@Model.Name</h1>
+        <span class="text-secondary small">
+            @Ui.GradeLabel(Model.Grade)
+            @if (!string.IsNullOrWhiteSpace(Model.School))
+            {
+                <text>· @Model.School</text>
+            }
+            @if (Model.Guardians.Count > 0)
+            {
+                <text>· parents: @string.Join(", ", Model.Guardians)</text>
+            }
+        </span>
+    </div>
+</div>
+
+<partial name="Panel/_StatCards" model="Model.Stats" />
+
+<div class="row g-3 mt-0">
+    <div class="col-xl-7">
+        <div class="card-soft mb-3">
+            <div class="card-soft-header pb-3">
+                <h2 class="card-soft-title">Recent meetings</h2>
+            </div>
+            @if (Model.RecentMeetings.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">No attendance taken for this student yet.</p>
+            }
+            else
+            {
+                <ul class="tidy-list">
+                    @foreach (var m in Model.RecentMeetings)
+                    {
+                        var (tone, label) = Labels.Attendance(m.Attendance);
+                        <li class="align-items-start">
+                            <div>
+                                <a class="fw-semibold text-decoration-none" asp-action="Meeting" asp-route-id="@m.SessionId">@m.ClassName</a>
+                                <div class="text-secondary small">@m.Date.ToString("ddd, MMM d") · @m.Start.ToString("HH:mm")</div>
+                                @if (!string.IsNullOrWhiteSpace(m.Comment))
+                                {
+                                    <div class="small mt-1">“@m.Comment”</div>
+                                }
+                            </div>
+                            <span class="ms-auto d-flex align-items-center gap-2">
+                                @if (m.Rating is { } rating)
+                                {
+                                    <span class="text-secondary small">@rating/5</span>
+                                }
+                                <span class="badge-soft tone-@tone">@label</span>
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        <div class="card-soft">
+            <div class="card-soft-header pb-3">
+                <h2 class="card-soft-title">Your exams</h2>
+            </div>
+            @if (Model.Exams.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">No marks from your exams yet.</p>
+            }
+            else
+            {
+                <table class="panel-table">
+                    <thead><tr><th>Exam</th><th>Score</th><th>Grade</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var e in Model.Exams)
+                        {
+                            <tr>
+                                <td>
+                                    <a class="fw-semibold text-decoration-none" asp-action="Gradebook" asp-route-id="@e.ExamId">@e.Title</a>
+                                    <div class="text-secondary small">@(e.WhenLocal?.ToString("MMM d, yyyy") ?? "")</div>
+                                </td>
+                                <td>
+                                    @if (e.Score is { } score)
+                                    {
+                                        <span class="fw-semibold">@score.ToString("0.##")</span><span class="text-secondary">/@e.TotalMarks.ToString("0.##")</span>
+                                        <div class="text-secondary small">@e.Percent?.ToString("0.#")%</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary small">Not marked</span>
+                                    }
+                                </td>
+                                <td>@(e.Grade ?? "—")</td>
+                                <td>
+                                    @if (e.Score is { } s)
+                                    {
+                                        <span class="badge-soft tone-@(s >= e.PassMarks ? "green" : "red")">@(s >= e.PassMarks ? "Pass" : "Below pass")</span>
+                                    }
+                                    @if (!e.Released)
+                                    {
+                                        <span class="badge-soft tone-gray">Not released</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="card-soft">
+            <div class="card-soft-header pb-3">
+                <h2 class="card-soft-title">Your classes</h2>
+            </div>
+            <ul class="tidy-list">
+                @foreach (var c in Model.Classes)
+                {
+                    <li class="d-block">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <a class="fw-semibold text-decoration-none" asp-action="Group" asp-route-id="@c.GroupId">@c.Name</a>
+                            <span class="badge-soft tone-@(c.Status == MemberStatus.Active ? "green" : "gray") ms-auto">
+                                @(c.Status == MemberStatus.Active ? "In class" : c.Status.ToString())
+                            </span>
+                        </div>
+                        <div class="text-secondary small">
+                            @c.Subject · joined @c.JoinedAtUtc.ToString("MMM d, yyyy") ·
+                            attendance @(c.Attendance.Rate is { } rate ? $"{rate}%" : "—")
+                            (@c.Attendance.Present present, @c.Attendance.Late late, @c.Attendance.Absent absent, @c.Attendance.Excused excused)
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

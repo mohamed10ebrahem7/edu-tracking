@@ -13,8 +13,10 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 - Sign-in with ASP.NET Core Identity and four roles: Admin, Teacher, Parent, Student
 - Admin panel: dashboard and user management (create, edit, activate/deactivate, reset password)
-- Teacher panel: week schedule grid, class groups (create/edit, join requests, members,
-  closing a single meeting), working hours and time off
+- Teacher panel: week schedule grid, class groups (create/edit, join requests, members),
+  working hours and time off; a page per meeting (online link, cancelling, attendance with
+  ratings and comments, session report); My Classes with meetings that still need attendance
+  or a report; exams with a marking sheet and a "release results" step; a Students page
 - Student portal: dashboard, find a class and ask to join, my classes and requests (withdraw,
   leave), weekly schedule and past sessions with feedback, reports and marks, my account
 - First sign-in with an admin-issued temporary password forces a password change (all roles)

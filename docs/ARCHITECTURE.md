@@ -54,7 +54,7 @@ The use cases, grouped by feature:
 | --- | --- |
 | `Accounts/` | `AccountAdminService`: create login, activate/deactivate, reset password, transactions |
 | `Admin/` | `TeacherAdminService`, `StudentAdminService`, `ParentAdminService`, `AdminUserService` |
-| `Teaching/` | `ClassGroupService`, `TeacherScheduleService`, `TeacherAvailabilityService`; `ClassPlaces` (the one way a place is claimed or released) |
+| `Teaching/` | `ClassGroupService`, `TeacherScheduleService`, `TeacherAvailabilityService`, `TeacherMeetingService` (meeting page, link, cancel, attendance, report), `TeacherClassesService`, `TeacherExamService` (exams, marking, releasing results), `TeacherStudentsService`; `ClassPlaces` (the one way a place is claimed or released) and `TeacherContext` (teacher's clock and subject line) |
 | `Students/` | `StudentPortalService`, `StudentClassService`, `StudentScheduleService`, `StudentReportService`, `StudentDashboardService` |
 | `Accounts/` (self) | `AccountSelfService`: a user changing their own password |
 
@@ -75,6 +75,18 @@ database provider or the concrete context. `AddApplication()` registers the serv
   the student's own time zone.
 - Student services take the acting user separately from the student, so a parent portal can
   reuse them for each child.
+
+### How the teacher side feeds the student portal
+
+- The students of a meeting (for attendance) are found with the same membership rule the
+  student schedule uses, so a teacher marks exactly the students who see that meeting.
+- Saving attendance creates one `SessionParticipant` per student and marks the meeting
+  Completed when everyone is marked. A cancelled meeting stays on record as
+  `CancelledByTeacher` and keeps its slot blocked.
+- An exam belongs to a subject and grade, not a class: its expected students are the teacher's
+  current students in classes of that subject and grade, matching the student's "upcoming exams".
+  Marks are visible to students only after `Exam.ResultsReleasedAtUtc` is set
+  (migration `ExamResultsReleased`); marks lock the exam's marking scheme.
 - Admin-issued temporary passwords (`MustChangePassword`) become a cookie claim
   (`AppClaimsPrincipalFactory`); `RequirePasswordChangeFilter` keeps such users on the
   change-password page until they choose their own.

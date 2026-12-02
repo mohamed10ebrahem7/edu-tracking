@@ -1,4 +1,5 @@
 using System.Net;
+using EduTracking.Domain;
 
 namespace EduTracking.IntegrationTests;
 
@@ -237,5 +238,44 @@ public sealed class TeacherGradebookPageTests : IDisposable
         var reports = await studentBrowser.GetStringAsync("/Student/Reports");
         Assert.Contains("Neat working", reports);
         Assert.Contains("85%", reports);
+    }
+}
+
+public sealed class TeacherStudentsPageTests : IDisposable
+{
+    private readonly WebApp web = new();
+
+    public void Dispose() => web.Dispose();
+
+    [Fact]
+    public async Task Students_pages_render_and_other_teachers_students_are_not_found()
+    {
+        var math = await Seed.SubjectAsync(web.Data);
+        var teacher = await Seed.TeacherAsync(web.Data, math, "Omar Hassan");
+        await Seed.TeacherAsync(web.Data, math, "Nour Adel");
+        var algebra = await Seed.ClassAsync(web.Data, teacher, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, title: "Algebra", weeks: 6);
+        var student = await Seed.StudentAsync(web.Data, "Sara Ali");
+        await Classroom.JoinAsync(web.Data, student, algebra);
+        await Classroom.ShiftIntoPastAsync(web.Data, algebra, 3);
+        var sessions = await Classroom.SessionIdsAsync(web.Data, algebra);
+        await Classroom.MarkAsync(web.Data, sessions[0], student, AttendanceStatus.Present, 4, "Focused");
+        await Classroom.MarkAsync(web.Data, sessions[1], student, AttendanceStatus.Late, 3);
+        await Classroom.MarkAsync(web.Data, sessions[2], student, AttendanceStatus.Present, 5, "Excellent");
+        var exam = await Classroom.ExamAsync(web.Data, teacher, math, "Fractions quiz", DateTime.UtcNow.AddDays(-2), total: 20, pass: 10);
+        await Classroom.MarkExamAsync(web.Data, exam, student, 18, "A");
+
+        var browser = await web.SignInAsync("omar.hassan");
+        var list = await browser.GetStringAsync("/Teacher/Students");
+        Assert.Contains("Sara Ali", list);
+        Assert.Contains("100%", list);
+        await PageSnapshot.SaveAsync(browser, "/Teacher/Students", "teacher-students");
+
+        var detail = await browser.GetStringAsync($"/Teacher/Student/{student}");
+        Assert.Contains("Excellent", detail);
+        Assert.Contains("Fractions quiz", detail);
+        await PageSnapshot.SaveAsync(browser, $"/Teacher/Student/{student}", "teacher-student");
+
+        var other = await web.SignInAsync("nour.adel");
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, (await other.GetAsync($"/Teacher/Student/{student}")).StatusCode);
     }
 }
