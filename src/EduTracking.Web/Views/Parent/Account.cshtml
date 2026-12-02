@@ -11,7 +11,7 @@
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
         <h1 class="h5 fw-bold mb-1">My Account</h1>
-        <span class="text-secondary small">Your details and the children linked to you are kept by the school. Ask an administrator to change them.</span>
+        <span class="text-secondary small">Your details are kept by the school. Ask an administrator to change them.</span>
     </div>
     <a class="btn btn-panel ms-auto" asp-controller="Account" asp-action="ChangePassword">
         <i class="bi bi-key"></i> Change password
@@ -43,7 +43,8 @@
         <div class="card-soft p-3">
             <div class="d-flex align-items-center mb-2">
                 <h2 class="card-soft-title mb-0">Linked children</h2>
-                <a class="btn btn-sm btn-panel-outline ms-auto" asp-action="AddChild">Add a child</a>
+                <a class="btn btn-sm btn-panel-outline ms-auto" asp-action="LinkChild">Link a child</a>
+                <a class="btn btn-sm btn-panel-outline ms-2" asp-action="AddChild">Add a child</a>
             </div>
             @if (Model.ChildrenAwaitingApproval.Count > 0)
             {

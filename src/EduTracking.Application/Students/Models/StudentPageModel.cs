@@ -41,4 +41,9 @@ public class StudentAccountViewModel : StudentPageModel
     public string TimeZone { get; init; } = "";
     public DateTime MemberSinceUtc { get; init; }
     public IReadOnlyList<string> Guardians { get; init; } = [];
+
+    /// <summary>The student's current parent link code, if one is still valid.</summary>
+    public string? ParentLinkCode { get; init; }
+    public DateTime? ParentLinkCodeExpiresLocal { get; init; }
+    public bool ParentLinkingOpen { get; init; }
 }

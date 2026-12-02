@@ -16,6 +16,14 @@ public class Student
     public string? School { get; set; }
     public string? Notes { get; set; }
 
+    /// <summary>
+    /// A short one-time code the student creates so a parent can link to them. Cleared once used;
+    /// only valid until <see cref="ParentLinkCodeExpiresAtUtc"/>.
+    /// </summary>
+    public string? ParentLinkCode { get; set; }
+
+    public DateTime? ParentLinkCodeExpiresAtUtc { get; set; }
+
     public ICollection<ParentStudent> Parents { get; set; } = [];
     public ICollection<SessionParticipant> Sessions { get; set; } = [];
     public ICollection<BookingRequest> BookingRequests { get; set; } = [];

@@ -55,6 +55,36 @@
     </div>
 
     <div class="col-lg-5">
+        @if (Model.ParentLinkingOpen)
+        {
+            <div class="card-soft p-3 mb-3">
+                <h2 class="card-soft-title mb-2">Link a parent</h2>
+                @if (Model.ParentLinkCode is { } code)
+                {
+                    <p class="small mb-2">Give your parent this code and your username, <strong>@Model.UserName</strong>:</p>
+                    <div class="fs-3 fw-bold font-monospace mb-1" aria-label="Parent link code">@code[..4]-@code[4..]</div>
+                    <p class="text-secondary small mb-3">
+                        It works once, until @Model.ParentLinkCodeExpiresLocal?.ToString("ddd, MMM d · HH:mm").
+                        Only share it with your parent or guardian.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <form asp-action="CreateParentCode" method="post"><button class="btn btn-sm btn-panel-outline" type="submit">New code</button></form>
+                        <form asp-action="CancelParentCode" method="post"><button class="btn btn-sm btn-link link-muted" type="submit">Cancel code</button></form>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-secondary small mb-3">
+                        If your parent has an account, create a code for them. They enter it with your username to see your
+                        classes and results.
+                    </p>
+                    <form asp-action="CreateParentCode" method="post">
+                        <button class="btn btn-panel" type="submit"><i class="bi bi-link-45deg"></i> Create a code</button>
+                    </form>
+                }
+            </div>
+        }
+
         <div class="card-soft p-3">
             <h2 class="card-soft-title mb-2">Parents &amp; guardians</h2>
             @if (Model.Guardians.Count == 0)

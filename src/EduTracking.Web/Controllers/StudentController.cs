@@ -17,7 +17,8 @@ public class StudentController(
     StudentClassService classes,
     StudentScheduleService schedule,
     StudentReportService reports,
-    StudentDashboardService dashboard) : Controller
+    StudentDashboardService dashboard,
+    EduTracking.Application.Parents.ParentLinkService parentLinks) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -112,6 +113,32 @@ public class StudentController(
     {
         var model = await portal.GetAccountAsync(StudentId);
         return model is null ? MissingProfile() : View(model);
+    }
+
+    /// <summary>Creates a one-time code the student gives a parent so the parent can link to them.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateParentCode()
+    {
+        if (!parentLinks.Enabled)
+        {
+            TempData["Error"] = "The school links parents. Ask an administrator.";
+        }
+        else if (await parentLinks.CreateCodeAsync(StudentId) is null)
+        {
+            return MissingProfile();
+        }
+
+        return RedirectToAction(nameof(Account));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CancelParentCode()
+    {
+        await parentLinks.CancelCodeAsync(StudentId);
+        TempData["Success"] = "The code no longer works.";
+        return RedirectToAction(nameof(Account));
     }
 
     // ---------- shared ----------

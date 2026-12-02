@@ -12,7 +12,10 @@
         <h1 class="h5 fw-bold mb-1">Welcome, @Model.CurrentUserName.Split(' ')[0]</h1>
         <span class="text-secondary small">What is coming up for your @(several ? "children" : "child"), and how it is going.</span>
     </div>
-    <a class="btn btn-panel ms-auto" asp-action="AddChild"><i class="bi bi-person-plus"></i> Add a child</a>
+    <div class="ms-auto d-flex gap-2">
+        <a class="btn btn-panel-outline" asp-action="LinkChild"><i class="bi bi-link-45deg"></i> Link a child</a>
+        <a class="btn btn-panel" asp-action="AddChild"><i class="bi bi-person-plus"></i> Add a child</a>
+    </div>
 </div>
 
 @if (Model.Cards.Count == 0)

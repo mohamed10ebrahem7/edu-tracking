@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<StudentDashboardService>();
 
         services.AddScoped<ParentPortalService>();
+        services.AddScoped<ParentLinkService>();
 
         return services;
     }

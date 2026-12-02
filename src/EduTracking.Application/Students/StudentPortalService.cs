@@ -6,7 +6,7 @@ namespace EduTracking.Application.Students;
 /// Shared lookups for the student portal. Every student query is scoped to the signed-in
 /// student's id, which is also their user id.
 /// </summary>
-public class StudentPortalService(IApplicationDbContext db)
+public class StudentPortalService(IApplicationDbContext db, Microsoft.Extensions.Options.IOptions<Accounts.RegistrationOptions> registration)
 {
     /// <summary>Null when the account has no student profile or has been deactivated.</summary>
     public Task<StudentProfileHeader?> GetHeaderAsync(Guid studentId) =>
@@ -32,7 +32,9 @@ public class StudentPortalService(IApplicationDbContext db)
                 s.DateOfBirth,
                 s.User.TimeZoneId,
                 s.User.CreatedAtUtc,
-                Guardians = s.Parents.OrderBy(p => p.Parent.User.FullName).Select(p => p.Parent.User.FullName).ToList()
+                Guardians = s.Parents.OrderBy(p => p.Parent.User.FullName).Select(p => p.Parent.User.FullName).ToList(),
+                s.ParentLinkCode,
+                s.ParentLinkCodeExpiresAtUtc
             })
             .FirstOrDefaultAsync();
 
@@ -40,6 +42,9 @@ public class StudentPortalService(IApplicationDbContext db)
         {
             return null;
         }
+
+        var clock = new Domain.Common.WallClock(account.TimeZoneId);
+        var codeValid = account.ParentLinkCode is not null && account.ParentLinkCodeExpiresAtUtc > DateTime.UtcNow;
 
         var model = new StudentAccountViewModel
         {
@@ -52,7 +57,11 @@ public class StudentPortalService(IApplicationDbContext db)
             DateOfBirth = account.DateOfBirth,
             TimeZone = new Domain.Common.WallClock(account.TimeZoneId).ZoneName,
             MemberSinceUtc = account.CreatedAtUtc,
-            Guardians = account.Guardians
+            Guardians = account.Guardians,
+            ParentLinkingOpen = registration.Value.Enabled,
+            ParentLinkCode = codeValid ? account.ParentLinkCode : null,
+            ParentLinkCodeExpiresLocal = codeValid && clock.ToLocal(account.ParentLinkCodeExpiresAtUtc!.Value) is var (d, t)
+                ? d.ToDateTime(t) : null
         };
 
         return new StudentProfileHeader(studentId, account.FullName, account.GradeLevel, account.TimeZoneId).Apply(model);

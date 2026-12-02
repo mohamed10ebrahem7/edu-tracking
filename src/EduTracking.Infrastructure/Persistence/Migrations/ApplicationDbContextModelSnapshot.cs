@@ -683,6 +683,13 @@ namespace EduTracking.Infrastructure.Persistence.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("ParentLinkCode")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<DateTime?>("ParentLinkCodeExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("School")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");

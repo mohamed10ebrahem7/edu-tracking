@@ -16,7 +16,7 @@ namespace EduTracking.Web.Controllers;
 /// opens for a child an admin linked to them; any other child id is a 404.
 /// </summary>
 [Authorize(Roles = AppRoles.Parent)]
-public class ParentController(ParentPortalService portal, RegistrationService registration) : Controller
+public class ParentController(ParentPortalService portal, RegistrationService registration, ParentLinkService links) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -135,6 +135,45 @@ public class ParentController(ParentPortalService portal, RegistrationService re
             ? $"{form.FullName}'s account is created. It appears here once the school approves it."
             : $"{form.FullName}'s account is ready. They sign in as {form.UserName}.";
         return result.AwaitingApproval ? RedirectToAction(nameof(Account)) : RedirectToAction(nameof(Index));
+    }
+
+    // ---------- linking an existing child ----------
+
+    [HttpGet]
+    public async Task<IActionResult> LinkChild()
+    {
+        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        return View(header.Apply(new LinkChildViewModel { LinkingOpen = links.Enabled }));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RegistrationLimits.Policy)]
+    public async Task<IActionResult> LinkChild(string? userName, string? code, string? relationship)
+    {
+        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        var result = await links.LinkAsync(ParentId, userName, code, relationship);
+        if (result.Succeeded)
+        {
+            TempData["Success"] = result.Notice;
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(header.Apply(new LinkChildViewModel
+        {
+            LinkingOpen = links.Enabled,
+            UserName = userName,
+            Relationship = relationship,
+            Error = result.Error
+        }));
     }
 
     private static string TimeZoneFor(ParentHeader header) =>

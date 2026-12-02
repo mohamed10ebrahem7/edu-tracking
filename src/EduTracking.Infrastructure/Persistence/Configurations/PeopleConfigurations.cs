@@ -31,6 +31,7 @@ public class StudentConfiguration : IEntityTypeConfiguration<Student>
         builder.Property(s => s.Notes).HasMaxLength(1000);
 
         builder.HasIndex(s => s.GradeLevel);
+        builder.Property(s => s.ParentLinkCode).HasMaxLength(16);
     }
 }
 

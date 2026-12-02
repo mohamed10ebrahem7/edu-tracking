@@ -126,3 +126,12 @@ public class AddChildViewModel : ParentPageModel
     public bool SignUpOpen { get; init; }
     public bool RequiresApproval { get; init; }
 }
+
+/// <summary>"Link a child": connect to a child who already has an account, using their code.</summary>
+public class LinkChildViewModel : ParentPageModel
+{
+    public bool LinkingOpen { get; init; }
+    public string? UserName { get; init; }
+    public string? Relationship { get; init; }
+    public string? Error { get; init; }
+}
