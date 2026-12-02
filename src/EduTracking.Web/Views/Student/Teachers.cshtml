@@ -1,0 +1,27 @@
+@model StudentTeachersViewModel
+@{
+    ViewData["Title"] = "Book a Teacher";
+    ViewData["ActiveNav"] = "teachers";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.PanelSubtitle;
+}
+
+<div class="mb-3">
+    <h1 class="h5 fw-bold mb-1">Book a Teacher</h1>
+    <span class="text-secondary small">Book a private session in a teacher's free time, for yourself or with friends. Times in @Model.ZoneName.</span>
+</div>
+
+<section class="card-soft mb-3">
+    <form class="toolbar" method="get" asp-action="Teachers">
+        <select class="form-select w-auto" name="subjectId" aria-label="Filter by subject">
+            <option value="">All subjects</option>
+            @foreach (var s in Model.Subjects)
+            {
+                <option value="@s.Id" selected="@(Model.SubjectId == s.Id)">@s.Name</option>
+            }
+        </select>
+        <button class="btn btn-panel-outline" type="submit">Apply</button>
+    </form>
+</section>
+
+<partial name="Booking/_TeacherCards" model='(Model.Teachers, "Teacher", (Guid?)null)' />

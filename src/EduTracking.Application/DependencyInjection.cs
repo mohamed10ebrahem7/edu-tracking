@@ -1,4 +1,5 @@
 using EduTracking.Application.Admin;
+using EduTracking.Application.Booking;
 using EduTracking.Application.Parents;
 using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
@@ -34,6 +35,8 @@ public static class DependencyInjection
         services.AddScoped<TeacherClassesService>();
         services.AddScoped<TeacherExamService>();
         services.AddScoped<TeacherStudentsService>();
+
+        services.AddScoped<PrivateBookingService>();
 
         services.AddScoped<StudentPortalService>();
         services.AddScoped<StudentClassService>();

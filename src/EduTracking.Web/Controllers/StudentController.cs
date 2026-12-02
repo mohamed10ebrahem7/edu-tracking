@@ -18,7 +18,8 @@ public class StudentController(
     StudentScheduleService schedule,
     StudentReportService reports,
     StudentDashboardService dashboard,
-    EduTracking.Application.Parents.ParentLinkService parentLinks) : Controller
+    EduTracking.Application.Parents.ParentLinkService parentLinks,
+    EduTracking.Application.Booking.PrivateBookingService booking) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -54,6 +55,38 @@ public class StudentController(
     {
         Report(await classes.RequestToJoinAsync(StudentId, id, message, StudentId));
         return RedirectToAction(nameof(Class), new { id });
+    }
+
+    // ---------- private sessions ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Teachers(int? subjectId)
+    {
+        if (await portal.GetHeaderAsync(StudentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        var clock = new EduTracking.Domain.Common.WallClock(header.TimeZoneId);
+        return View(header.Apply(new StudentTeachersViewModel
+        {
+            SubjectId = subjectId,
+            Subjects = await booking.SubjectsAsync(),
+            Teachers = await booking.ListTeachersAsync(clock, subjectId),
+            ZoneName = clock.ZoneName
+        }));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Teacher(Guid id, DateOnly? week)
+    {
+        if (await portal.GetHeaderAsync(StudentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        var slots = await booking.GetSlotsAsync(id, new EduTracking.Domain.Common.WallClock(header.TimeZoneId), week);
+        return slots is null ? NotFound() : View(header.Apply(new StudentTeacherSlotsViewModel { Slots = slots }));
     }
 
     // ---------- my classes and requests ----------

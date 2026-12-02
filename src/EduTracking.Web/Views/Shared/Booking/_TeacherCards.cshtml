@@ -1,0 +1,40 @@
+@model (IReadOnlyList<BookableTeacher> Teachers, string Action, Guid? ChildId)
+@* Teachers who take private sessions; shared by the student and parent portals. *@
+
+@if (Model.Teachers.Count == 0)
+{
+    <div class="card-soft p-4 text-center text-secondary">No teacher is taking private bookings for this subject right now.</div>
+}
+else
+{
+    <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-xxl-3">
+        @foreach (var t in Model.Teachers)
+        {
+            <div class="col">
+                <div class="card-soft h-100 p-3 d-flex flex-column">
+                    <div class="d-flex align-items-start gap-2 mb-2">
+                        <span class="avatar-initials tone-green">@Ui.Initials(t.Name)</span>
+                        <div class="me-auto">
+                            <div class="fw-semibold">@t.Name</div>
+                            <div class="text-secondary small">@string.Join(", ", t.Subjects)</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold">@t.HourlyRate.ToString("0.##")</div>
+                            <div class="text-secondary small">per student / hour</div>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(t.Bio))
+                    {
+                        <p class="small text-secondary mb-2">@(t.Bio.Length > 160 ? t.Bio[..160] + "…" : t.Bio)</p>
+                    }
+                    <div class="small text-secondary mt-auto">
+                        @(t.NextFreeLocal is { } next ? $"Next free: {next:ddd, MMM d · HH:mm}" : "No free time in the next weeks")
+                        · @(t.AutoApprove ? "confirms instantly" : "teacher confirms each booking")
+                    </div>
+                    <a class="btn btn-sm btn-panel-outline mt-2 align-self-start" asp-action="@Model.Action" asp-route-id="@t.TeacherId"
+                       asp-route-child="@Model.ChildId">See free times</a>
+                </div>
+            </div>
+        }
+    </div>
+}

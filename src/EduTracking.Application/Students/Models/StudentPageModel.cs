@@ -47,3 +47,18 @@ public class StudentAccountViewModel : StudentPageModel
     public DateTime? ParentLinkCodeExpiresLocal { get; init; }
     public bool ParentLinkingOpen { get; init; }
 }
+
+/// <summary>"Book a Teacher": teachers who take private sessions.</summary>
+public class StudentTeachersViewModel : StudentPageModel
+{
+    public int? SubjectId { get; init; }
+    public IReadOnlyList<Booking.SubjectOption> Subjects { get; init; } = [];
+    public IReadOnlyList<Booking.BookableTeacher> Teachers { get; init; } = [];
+    public string ZoneName { get; init; } = "";
+}
+
+/// <summary>One teacher's free slots, to book a private session.</summary>
+public class StudentTeacherSlotsViewModel : StudentPageModel
+{
+    public Booking.TeacherSlotsView Slots { get; init; } = new();
+}
