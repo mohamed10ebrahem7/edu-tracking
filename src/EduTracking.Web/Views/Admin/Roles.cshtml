@@ -1,0 +1,39 @@
+@model AdminRolesViewModel
+@{
+    ViewData["Title"] = "Roles & Permissions";
+    ViewData["ActiveNav"] = "roles";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+}
+
+<div class="mb-3">
+    <h1 class="h5 fw-bold mb-1">Roles &amp; Permissions</h1>
+    <span class="text-secondary small">
+        Every account has one of four fixed roles, which decides which panel it opens and what it can do.
+        Roles are set when an account is created; they are not edited here.
+    </span>
+</div>
+
+<div class="row g-3 row-cols-1 row-cols-lg-2">
+    @foreach (var role in Model.Roles)
+    {
+        <div class="col">
+            <div class="card-soft h-100 p-3 d-flex flex-column">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge-soft tone-@role.Tone">@role.Name</span>
+                    <span class="fw-bold fs-5 ms-auto">@role.Total</span>
+                    <span class="text-secondary small">account@(role.Total == 1 ? "" : "s")</span>
+                </div>
+                <div class="text-secondary small mb-3">
+                    @role.Active active · @role.Pending still on a temporary password · @role.Inactive deactivated
+                </div>
+                <ul class="small mb-3 ps-3">
+                    @foreach (var line in role.CanDo)
+                    {
+                        <li>@line</li>
+                    }
+                </ul>
+                <a class="btn btn-sm btn-panel-outline mt-auto align-self-start" asp-action="@role.ListAction">Manage @role.Name.ToLowerInvariant()s</a>
+            </div>
+        </div>
+    }
+</div>

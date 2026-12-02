@@ -1,0 +1,72 @@
+@model AdminActivityLogViewModel
+@{
+    ViewData["Title"] = "Activity Log";
+    ViewData["ActiveNav"] = "activity";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+}
+
+<div class="mb-3">
+    <h1 class="h5 fw-bold mb-1">Activity Log</h1>
+    <span class="text-secondary small">
+        What happened across the school, newest first, in @Model.ZoneName. Built from the dates the system records
+        (accounts, join requests, classes, attendance, cancellations, exams); it is not a full audit trail of every edit.
+    </span>
+</div>
+
+<div class="card-soft">
+    <div class="toolbar">
+        <div class="filter-tabs">
+            <a class="@(Model.Kind is null ? "active" : "")" asp-action="Activity">All</a>
+            @foreach (var kind in Enum.GetValues<ActivityKind>())
+            {
+                <a class="@(Model.Kind == kind ? "active" : "")" asp-action="Activity" asp-route-kind="@kind">@kind</a>
+            }
+        </div>
+    </div>
+
+    @if (Model.Entries.Count == 0)
+    {
+        <p class="text-secondary small px-3 py-4 mb-0 text-center">Nothing to show.</p>
+    }
+    else
+    {
+        <ul class="tidy-list">
+            @foreach (var row in Model.Entries)
+            {
+                var e = row.Entry;
+                <li>
+                    <span class="icon-bubble icon-bubble-sm tone-@e.Tone"><i class="bi @e.Icon"></i></span>
+                    <span class="flex-grow-1">
+                        @if (e.Link is { } link)
+                        {
+                            <a class="text-reset text-decoration-none" href="@link">@e.Title</a>
+                        }
+                        else
+                        {
+                            @e.Title
+                        }
+                        <span class="d-block text-secondary small">@e.Kind</span>
+                    </span>
+                    <span class="text-end text-nowrap small">
+                        <span class="d-block">@row.WhenLocal.ToString("MMM d, yyyy · HH:mm")</span>
+                        <span class="text-secondary">@row.TimeAgo</span>
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Model.Page > 1 || Model.HasMore)
+    {
+        <div class="d-flex gap-2 p-3 border-top">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-panel-outline" asp-action="Activity" asp-route-kind="@Model.Kind" asp-route-page="@(Model.Page - 1)">Newer</a>
+            }
+            @if (Model.HasMore)
+            {
+                <a class="btn btn-panel-outline ms-auto" asp-action="Activity" asp-route-kind="@Model.Kind" asp-route-page="@(Model.Page + 1)">Older</a>
+            }
+        </div>
+    }
+</div>

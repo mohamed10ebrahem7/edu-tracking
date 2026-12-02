@@ -1,6 +1,6 @@
 @*
-    Static navigation for the admin panel. Pages set ViewData["ActiveNav"] to highlight
-    their entry; give each item its asp-controller/asp-action as those screens get built.
+    Navigation for the admin panel. Pages set ViewData["ActiveNav"] to highlight their entry.
+    Entries with nothing behind them yet are rendered disabled rather than as dead links.
 *@
 @{
     var active = ViewData["ActiveNav"] as string ?? "dashboard";
@@ -42,13 +42,13 @@
         <a class="panel-nav-link @IsActive("sessions")" asp-controller="Admin" asp-action="Sessions"><i class="bi bi-calendar-event"></i> Sessions</a>
         <a class="panel-nav-link @IsActive("exams")" asp-controller="Admin" asp-action="Exams"><i class="bi bi-file-earmark-text"></i> Exams</a>
         <a class="panel-nav-link @IsActive("reports")" asp-controller="Admin" asp-action="Reports"><i class="bi bi-bar-chart"></i> Reports</a>
-        <a class="panel-nav-link" href="#"><i class="bi bi-patch-question"></i> MVQ Questions</a>
+        <span class="panel-nav-link disabled"><i class="bi bi-patch-question"></i> MCQ Questions <span class="nav-soon">Soon</span></span>
 
         <div class="panel-nav-heading">Settings</div>
 
-        <a class="panel-nav-link" href="#"><i class="bi bi-shield-lock"></i> Roles &amp; Permissions</a>
-        <a class="panel-nav-link" href="#"><i class="bi bi-gear"></i> System Settings</a>
-        <a class="panel-nav-link" href="#"><i class="bi bi-journal-text"></i> Audit Logs</a>
+        <a class="panel-nav-link @IsActive("roles")" asp-controller="Admin" asp-action="Roles"><i class="bi bi-shield-lock"></i> Roles &amp; Permissions</a>
+        <a class="panel-nav-link @IsActive("activity")" asp-controller="Admin" asp-action="Activity"><i class="bi bi-journal-text"></i> Activity Log</a>
+        <span class="panel-nav-link disabled"><i class="bi bi-gear"></i> System Settings <span class="nav-soon">Soon</span></span>
     </nav>
 
     <div class="panel-sidebar-footer">

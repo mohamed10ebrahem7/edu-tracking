@@ -53,7 +53,7 @@ The use cases, grouped by feature:
 | Folder | Services |
 | --- | --- |
 | `Accounts/` | `AccountAdminService`: create login, activate/deactivate, reset password, transactions |
-| `Admin/` | `TeacherAdminService`, `StudentAdminService`, `ParentAdminService`, `AdminUserService` |
+| `Admin/` | `TeacherAdminService`, `StudentAdminService`, `ParentAdminService`, `AdminUserService` (accounts); `AdminDashboardService`, `AdminActivityService`, `AdminClassService`, `AdminSessionsService`, `AdminExamService`, `AdminReportService`, `AdminSettingsService` (read-only oversight) |
 | `Teaching/` | `ClassGroupService`, `TeacherScheduleService`, `TeacherAvailabilityService`, `TeacherMeetingService` (meeting page, link, cancel, attendance, report), `TeacherClassesService`, `TeacherExamService` (exams, marking, releasing results), `TeacherStudentsService`; `ClassPlaces` (the one way a place is claimed or released) and `TeacherContext` (teacher's clock and subject line) |
 | `Students/` | `StudentPortalService`, `StudentClassService`, `StudentScheduleService`, `StudentReportService`, `StudentDashboardService` |
 | `Parents/` | `ParentPortalService`: the parent's linked children and every parent page, built on the student services |
@@ -76,6 +76,15 @@ database provider or the concrete context. `AddApplication()` registers the serv
   the student's own time zone.
 - Student services take the acting user separately from the student, so a parent portal can
   reuse them for each child.
+
+### Admin panel
+
+- Everything on the dashboard is queried on each request; nothing is hard-coded.
+- The activity feed and log are built from timestamps the system already stores (accounts,
+  join requests and answers, classes, cancellations, attendance, exams, released results).
+  There is no audit table, so it is called an activity log, not an audit trail.
+- Classes, sessions and exams are read-only for admins: teachers own them. "Needs attention"
+  and attendance figures use the same rules as the teacher and student screens.
 
 ### Parent portal
 

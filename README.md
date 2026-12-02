@@ -12,7 +12,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Features
 
 - Sign-in with ASP.NET Core Identity and four roles: Admin, Teacher, Parent, Student
-- Admin panel: dashboard and user management (create, edit, activate/deactivate, reset password)
+- Admin panel: a dashboard built from live data (users, meetings, activity, what needs attention),
+  user management (create, edit, activate/deactivate, reset password), and read-only views of
+  every class, session and exam, institution reports over a date range, an activity log and roles
 - Teacher panel: week schedule grid, class groups (create/edit, join requests, members),
   working hours and time off; a page per meeting (online link, cancelling, attendance with
   ratings and comments, session report); My Classes with meetings that still need attendance
