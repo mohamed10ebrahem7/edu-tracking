@@ -1,0 +1,8 @@
+@model ParentHomeViewModel
+@{
+    ViewData["Title"] = "My Children";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.PanelSubtitle;
+}
+
+<partial name="_NoChildren" />

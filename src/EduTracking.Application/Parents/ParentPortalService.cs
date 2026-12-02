@@ -59,6 +59,20 @@ public class ParentPortalService(
         return header.Apply(new ParentHomeViewModel { Cards = cards });
     }
 
+    // ---------- one child ----------
+
+    public async Task<ParentScheduleViewModel> GetScheduleAsync(ParentHeader header, ChildSummary child, DateOnly? week) =>
+        header.Apply(new ParentScheduleViewModel
+        {
+            Week = await schedule.GetWeekAsync(child.StudentId, week) ?? new StudentWeekViewModel()
+        }, child);
+
+    public async Task<ParentHistoryViewModel> GetHistoryAsync(ParentHeader header, ChildSummary child, int page) =>
+        header.Apply(new ParentHistoryViewModel
+        {
+            History = await schedule.GetHistoryAsync(child.StudentId, page, forParent: true) ?? new StudentHistoryViewModel()
+        }, child);
+
     public async Task<ParentAccountViewModel?> GetAccountAsync(Guid parentId)
     {
         if (await GetHeaderAsync(parentId) is not { } header)

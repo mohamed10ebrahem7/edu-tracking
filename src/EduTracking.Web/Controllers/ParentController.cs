@@ -20,6 +20,16 @@ public class ParentController(ParentPortalService portal) : Controller
         return model is null ? MissingProfile() : View(model);
     }
 
+    // ---------- one child's schedule ----------
+
+    [HttpGet]
+    public Task<IActionResult> Schedule(Guid? child, DateOnly? week) =>
+        ForChildAsync(child, async (header, c) => View(await portal.GetScheduleAsync(header, c, week)));
+
+    [HttpGet]
+    public Task<IActionResult> History(Guid? child, int page = 1) =>
+        ForChildAsync(child, async (header, c) => View(await portal.GetHistoryAsync(header, c, page)));
+
     // ---------- account ----------
 
     [HttpGet]
@@ -30,6 +40,25 @@ public class ParentController(ParentPortalService portal) : Controller
     }
 
     // ---------- shared ----------
+
+    /// <summary>
+    /// Runs a child page for a child linked to this parent: the requested one, or the first
+    /// when none is named. An unlinked child is a 404; a parent with no children sees a note.
+    /// </summary>
+    private async Task<IActionResult> ForChildAsync(Guid? childId, Func<ParentHeader, ChildSummary, Task<IActionResult>> page)
+    {
+        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        if (header.Resolve(childId) is { } child)
+        {
+            return await page(header, child);
+        }
+
+        return childId is null ? View("NoChildren", header.Apply(new ParentHomeViewModel())) : NotFound();
+    }
 
     private IActionResult MissingProfile() => RedirectToAction("AccessDenied", "Account");
 

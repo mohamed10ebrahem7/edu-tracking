@@ -50,7 +50,11 @@ public class StudentScheduleService(IApplicationDbContext db, StudentPortalServi
         });
     }
 
-    public async Task<StudentHistoryViewModel?> GetHistoryAsync(Guid studentId, int page)
+    /// <param name="forParent">
+    /// True when a parent is looking: the teacher's rating and comment are left out where the
+    /// teacher chose that parents should not see them. Attendance is always shown.
+    /// </param>
+    public async Task<StudentHistoryViewModel?> GetHistoryAsync(Guid studentId, int page, bool forParent = false)
     {
         if (await portal.GetHeaderAsync(studentId) is not { } student)
         {
@@ -63,7 +67,7 @@ public class StudentScheduleService(IApplicationDbContext db, StudentPortalServi
 
         var entries = await LoadAsync(studentId, clock,
             db.Sessions.Where(s => s.StartUtc < now), newestFirst: true,
-            take: StudentHistoryViewModel.PageSize + 1, skip: (page - 1) * StudentHistoryViewModel.PageSize);
+            take: StudentHistoryViewModel.PageSize + 1, skip: (page - 1) * StudentHistoryViewModel.PageSize, forParent: forParent);
 
         return student.Apply(new StudentHistoryViewModel
         {
@@ -90,7 +94,7 @@ public class StudentScheduleService(IApplicationDbContext db, StudentPortalServi
     /// meeting: joined before it ended, and still a member, or left only after it started.
     /// </summary>
     private async Task<List<StudentHistoryEntry>> LoadAsync(Guid studentId, WallClock clock,
-        IQueryable<Session> window, bool newestFirst, int? take, int skip = 0)
+        IQueryable<Session> window, bool newestFirst, int? take, int skip = 0, bool forParent = false)
     {
         var now = DateTime.UtcNow;
 
@@ -127,7 +131,7 @@ public class StudentScheduleService(IApplicationDbContext db, StudentPortalServi
                 s.MeetingUrl,
                 Participant = s.Participants
                     .Where(p => p.StudentId == studentId)
-                    .Select(p => new { p.Attendance, p.MinutesAttended, p.PerformanceRating, p.TeacherComment })
+                    .Select(p => new { p.Attendance, p.MinutesAttended, p.PerformanceRating, p.TeacherComment, p.IsVisibleToParent })
                     .FirstOrDefault(),
                 Topics = s.Report != null ? s.Report.TopicsCovered : null,
                 Homework = s.Report != null ? s.Report.Homework : null
@@ -143,8 +147,10 @@ public class StudentScheduleService(IApplicationDbContext db, StudentPortalServi
             var meeting = new StudentMeeting(r.Id, r.ClassGroupId, date, start, end, name, r.Subject, r.Teacher, r.Kind,
                 r.Status, r.CancellationReason, r.MeetingUrl, r.EndUtc <= now, r.Participant?.Attendance);
 
-            return new StudentHistoryEntry(meeting, r.Participant?.MinutesAttended, r.Participant?.PerformanceRating,
-                r.Participant?.TeacherComment, r.Topics, r.Homework);
+            var hidden = forParent && r.Participant is { IsVisibleToParent: false };
+            return new StudentHistoryEntry(meeting, r.Participant?.MinutesAttended,
+                hidden ? null : r.Participant?.PerformanceRating,
+                hidden ? null : r.Participant?.TeacherComment, r.Topics, r.Homework);
         })];
     }
 

@@ -1,0 +1,79 @@
+@model ParentHistoryViewModel
+@{
+    var history = Model.History;
+    var child = Model.Child!;
+    ViewData["Title"] = $"{child.FirstName}'s schedule";
+    ViewData["Lead"] = $"What happened in each meeting: attendance, the teacher's feedback, and what was covered. Times shown in {history.ZoneName}.";
+    ViewData["ActiveNav"] = "schedule";
+    ViewData["ChildId"] = child.StudentId;
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.PanelSubtitle;
+}
+
+<partial name="_ChildPageHeader" model="Model" />
+<partial name="_ScheduleTabs" model="Model" />
+
+@if (history.Entries.Count == 0)
+{
+    <div class="card-soft p-4 text-center text-secondary">
+        <i class="bi bi-clock-history fs-3 d-block mb-2"></i>
+        No past sessions yet.
+    </div>
+}
+
+@foreach (var entry in history.Entries)
+{
+    var m = entry.Meeting;
+    var (tone, label) = m.Badge;
+
+    <div class="card-soft p-3 mb-3">
+        <div class="d-flex flex-wrap align-items-start gap-2">
+            <div>
+                <div class="fw-semibold">@m.ClassName</div>
+                <div class="text-secondary small">@m.Date.ToString("dddd, MMM d, yyyy") · @m.TimeLabel · @m.Subject · @m.Teacher</div>
+            </div>
+            <span class="ms-auto d-flex align-items-center gap-2">
+                @if (entry.Rating is { } rating)
+                {
+                    <span class="text-secondary small" title="Teacher's rating">@rating/5</span>
+                }
+                <span class="badge-soft tone-@tone">@label</span>
+            </span>
+        </div>
+
+        @if (entry.TopicsCovered is not null || entry.Homework is not null || entry.TeacherComment is not null)
+        {
+            <dl class="row small mt-2 mb-0">
+                @if (entry.TopicsCovered is not null)
+                {
+                    <dt class="col-sm-3 text-secondary fw-normal">Covered</dt>
+                    <dd class="col-sm-9" style="white-space: pre-line">@entry.TopicsCovered</dd>
+                }
+                @if (entry.Homework is not null)
+                {
+                    <dt class="col-sm-3 text-secondary fw-normal">Homework</dt>
+                    <dd class="col-sm-9" style="white-space: pre-line">@entry.Homework</dd>
+                }
+                @if (entry.TeacherComment is not null)
+                {
+                    <dt class="col-sm-3 text-secondary fw-normal">Teacher's note</dt>
+                    <dd class="col-sm-9 mb-0">“@entry.TeacherComment”</dd>
+                }
+            </dl>
+        }
+    </div>
+}
+
+@if (history.Page > 1 || history.HasMore)
+{
+    <div class="d-flex gap-2">
+        @if (history.Page > 1)
+        {
+            <a class="btn btn-panel-outline" asp-action="History" asp-route-child="@child.StudentId" asp-route-page="@(history.Page - 1)">Newer</a>
+        }
+        @if (history.HasMore)
+        {
+            <a class="btn btn-panel-outline ms-auto" asp-action="History" asp-route-child="@child.StudentId" asp-route-page="@(history.Page + 1)">Older</a>
+        }
+    </div>
+}

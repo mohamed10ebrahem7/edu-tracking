@@ -68,3 +68,15 @@ public class ParentAccountViewModel : ParentPageModel
 }
 
 public record LinkedChild(string Name, string GradeLabel, string Relationship, bool IsPrimaryContact);
+
+/// <summary>A child's week, as the parent sees it.</summary>
+public class ParentScheduleViewModel : ParentPageModel
+{
+    public Students.StudentWeekViewModel Week { get; init; } = new();
+}
+
+/// <summary>A child's past sessions, without feedback the teacher kept from parents.</summary>
+public class ParentHistoryViewModel : ParentPageModel
+{
+    public Students.StudentHistoryViewModel History { get; init; } = new();
+}

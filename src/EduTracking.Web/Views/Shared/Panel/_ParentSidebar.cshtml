@@ -24,7 +24,9 @@
 
         <div class="panel-nav-heading">Your child</div>
 
-        <span class="panel-nav-link disabled"><i class="bi bi-calendar-week"></i> Schedule <span class="nav-soon">Soon</span></span>
+        <a class="panel-nav-link @IsActive("schedule")" asp-controller="Parent" asp-action="Schedule" asp-route-child="@child">
+            <i class="bi bi-calendar-week"></i> Schedule
+        </a>
         <span class="panel-nav-link disabled"><i class="bi bi-collection"></i> Classes <span class="nav-soon">Soon</span></span>
         <span class="panel-nav-link disabled"><i class="bi bi-bar-chart"></i> Reports &amp; Marks <span class="nav-soon">Soon</span></span>
 

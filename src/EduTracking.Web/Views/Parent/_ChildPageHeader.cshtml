@@ -1,0 +1,14 @@
+@model ParentPageModel
+@* Title row of a child page: what the page is, and whose it is. *@
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h5 fw-bold mb-1">@ViewData["Title"]</h1>
+        @if (ViewData["Lead"] is string lead)
+        {
+            <span class="text-secondary small">@lead</span>
+        }
+    </div>
+    <div class="ms-auto">
+        <partial name="_ChildSwitcher" model="Model" />
+    </div>
+</div>
