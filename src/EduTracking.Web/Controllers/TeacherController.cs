@@ -18,7 +18,8 @@ public class TeacherController(
     ClassGroupService groups,
     TeacherAvailabilityService availability,
     TeacherMeetingService meetings,
-    TeacherClassesService classes) : Controller
+    TeacherClassesService classes,
+    TeacherExamService exams) : Controller
 {
     public IActionResult Index() => RedirectToAction(nameof(Schedule));
 
@@ -185,6 +186,75 @@ public class TeacherController(
     {
         Report(await meetings.SaveReportAsync(TeacherId, id, topicsCovered, homework));
         return RedirectToAction(nameof(Meeting), new { id });
+    }
+
+    // ---------- exams ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Exams()
+    {
+        return View(await exams.ListAsync(TeacherId, CurrentUserName));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> CreateExam()
+    {
+        return View("ExamForm", await exams.NewFormAsync(TeacherId, CurrentUserName));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateExam(ExamFormViewModel form)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View("ExamForm", await exams.FillAsync(TeacherId, form, CurrentUserName));
+        }
+
+        var result = await exams.CreateAsync(TeacherId, form);
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            return View("ExamForm", await exams.FillAsync(TeacherId, form, CurrentUserName));
+        }
+
+        TempData["Success"] = result.Notice;
+        return RedirectToAction(nameof(Exams));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditExam(int id)
+    {
+        var form = await exams.GetForEditAsync(TeacherId, id, CurrentUserName);
+        return form is null ? NotFound() : View("ExamForm", form);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditExam(ExamFormViewModel form)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View("ExamForm", await exams.FillAsync(TeacherId, form, CurrentUserName));
+        }
+
+        var result = await exams.UpdateAsync(TeacherId, form);
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            return View("ExamForm", await exams.FillAsync(TeacherId, form, CurrentUserName));
+        }
+
+        TempData["Success"] = result.Notice;
+        return RedirectToAction(nameof(Exams));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteExam(int id)
+    {
+        Report(await exams.DeleteAsync(TeacherId, id));
+        return RedirectToAction(nameof(Exams));
     }
 
     // ---------- working hours and time off ----------

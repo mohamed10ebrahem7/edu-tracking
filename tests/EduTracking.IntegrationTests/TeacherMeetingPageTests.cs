@@ -159,3 +159,44 @@ public sealed class TeacherClassesPageTests : IDisposable
         await PageSnapshot.SaveAsync(browser, "/Teacher/Classes", "teacher-classes");
     }
 }
+
+public sealed class TeacherExamPageTests : IDisposable
+{
+    private readonly WebApp web = new();
+
+    public void Dispose() => web.Dispose();
+
+    [Fact]
+    public async Task Teacher_creates_an_exam_through_the_form()
+    {
+        var math = await Seed.SubjectAsync(web.Data);
+        var teacher = await Seed.TeacherAsync(web.Data, math, "Omar Hassan");
+        var algebra = await Seed.ClassAsync(web.Data, teacher, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, title: "Algebra");
+        var student = await Seed.StudentAsync(web.Data, "Sara Ali");
+        await Classroom.JoinAsync(web.Data, student, algebra);
+        var browser = await web.SignInAsync("omar.hassan");
+
+        var created = await browser.PostFormAsync("/Teacher/CreateExam", "/Teacher/CreateExam", new()
+        {
+            ["Title"] = "Fractions quiz",
+            ["SubjectId"] = math.ToString(),
+            ["GradeLevel"] = "Grade7",
+            ["TotalMarks"] = "20",
+            ["PassMarks"] = "10",
+            ["Date"] = Seed.Tomorrow().AddDays(7).ToString("yyyy-MM-dd"),
+            ["StartTime"] = "11:00",
+            ["DurationMinutes"] = "30",
+            ["IsPublished"] = "true"
+        });
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, created.StatusCode);
+
+        var list = await browser.GetStringAsync("/Teacher/Exams");
+        Assert.Contains("Fractions quiz", list);
+        Assert.Contains("Published", list);
+        await PageSnapshot.SaveAsync(browser, "/Teacher/Exams", "teacher-exams");
+        await PageSnapshot.SaveAsync(browser, "/Teacher/CreateExam", "teacher-exam-form");
+
+        var studentBrowser = await web.SignInAsync("sara.ali");
+        Assert.Contains("Fractions quiz", await studentBrowser.GetStringAsync("/Student/Reports"));
+    }
+}

@@ -1,0 +1,133 @@
+@model ExamFormViewModel
+@{
+    var heading = Model.IsNew ? "New exam" : "Edit exam";
+    ViewData["Title"] = heading;
+    ViewData["ActiveNav"] = "exams";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.Subjects;
+
+    // Once marks exist the marking scheme is fixed: those fields are shown as text and
+    // posted back unchanged.
+    var locked = Model.HasMarks;
+}
+
+<div class="crumbs mb-2">
+    <a asp-action="Exams">Exams</a> / @heading
+</div>
+
+<h1 class="h5 mb-3">@heading</h1>
+
+<form method="post" asp-action="@(Model.IsNew ? "CreateExam" : "EditExam")" class="col-xl-9">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+    @if (Model.AvailableSubjects.Count == 0)
+    {
+        <div class="alert alert-warning">You are not assigned to any subject yet. Ask an admin to add your subjects.</div>
+    }
+
+    @if (locked)
+    {
+        <div class="alert alert-info small">
+            Marks have been entered, so the subject, grade and marking scheme are fixed and the exam stays published.
+            You can still rename it or move its date.
+        </div>
+    }
+
+    <div class="card-soft p-3 mb-3">
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label" asp-for="Title"></label>
+                <input class="form-control" asp-for="Title" placeholder="For example: Unit 3 test" />
+                <span class="text-danger small" asp-validation-for="Title"></span>
+            </div>
+
+            <div class="col-sm-6">
+                <label class="form-label" asp-for="SubjectId"></label>
+                @if (locked)
+                {
+                    <input type="hidden" asp-for="SubjectId" />
+                    <p class="form-control-plaintext">@Model.AvailableSubjects.FirstOrDefault(s => s.Id == Model.SubjectId)?.Name</p>
+                }
+                else
+                {
+                    <select class="form-select" asp-for="SubjectId">
+                        <option value="0">Choose a subject</option>
+                        @foreach (var subject in Model.AvailableSubjects)
+                        {
+                            <option value="@subject.Id">@subject.Name</option>
+                        }
+                    </select>
+                    <span class="text-danger small" asp-validation-for="SubjectId"></span>
+                }
+            </div>
+
+            <div class="col-sm-6">
+                <label class="form-label" asp-for="GradeLevel"></label>
+                @if (locked)
+                {
+                    <input type="hidden" asp-for="GradeLevel" />
+                    <p class="form-control-plaintext">@Ui.GradeLabel(Model.GradeLevel)</p>
+                }
+                else
+                {
+                    <select class="form-select" asp-for="GradeLevel">
+                        @foreach (var grade in GradeChoice.All)
+                        {
+                            <option value="@((GradeLevel)grade.Value)" selected="@((int)Model.GradeLevel == grade.Value)">@grade.Label</option>
+                        }
+                    </select>
+                }
+            </div>
+
+            <div class="col-sm-6">
+                <label class="form-label" asp-for="TotalMarks"></label>
+                <input class="form-control" asp-for="TotalMarks" type="number" step="0.5" min="1" max="1000" readonly="@locked" />
+                <span class="text-danger small" asp-validation-for="TotalMarks"></span>
+            </div>
+
+            <div class="col-sm-6">
+                <label class="form-label" asp-for="PassMarks"></label>
+                <input class="form-control" asp-for="PassMarks" type="number" step="0.5" min="0" max="1000" readonly="@locked" />
+                <span class="text-danger small" asp-validation-for="PassMarks"></span>
+            </div>
+
+            <div class="col-sm-4">
+                <label class="form-label" asp-for="Date"></label>
+                <input class="form-control" asp-for="Date" type="date" />
+                <span class="text-danger small" asp-validation-for="Date"></span>
+            </div>
+
+            <div class="col-sm-4">
+                <label class="form-label" asp-for="StartTime"></label>
+                <input class="form-control" asp-for="StartTime" type="time" />
+                <span class="text-danger small" asp-validation-for="StartTime"></span>
+            </div>
+
+            <div class="col-sm-4">
+                <label class="form-label" asp-for="DurationMinutes"></label>
+                <input class="form-control" asp-for="DurationMinutes" type="number" min="5" max="600" />
+                <span class="text-danger small" asp-validation-for="DurationMinutes"></span>
+            </div>
+
+            <div class="col-12">
+                @if (locked)
+                {
+                    <input type="hidden" asp-for="IsPublished" />
+                }
+                <div class="form-check">
+                    <input class="form-check-input" asp-for="IsPublished" disabled="@locked" />
+                    <label class="form-check-label" asp-for="IsPublished"></label>
+                </div>
+                <div class="form-text">Times are in @Model.ZoneName. A draft stays hidden from students.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-panel" type="submit" disabled="@(Model.AvailableSubjects.Count == 0)">
+            @(Model.IsNew ? "Create exam" : "Save changes")
+        </button>
+        <a class="btn btn-panel-outline" asp-action="Exams">Cancel</a>
+    </div>
+</form>

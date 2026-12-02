@@ -30,7 +30,9 @@
             <i class="bi bi-collection"></i> My Classes
         </a>
         <span class="panel-nav-link disabled"><i class="bi bi-people"></i> Students <span class="nav-soon">Soon</span></span>
-        <span class="panel-nav-link disabled"><i class="bi bi-journal-check"></i> Assignments <span class="nav-soon">Soon</span></span>
+        <a class="panel-nav-link @IsActive("exams")" asp-controller="Teacher" asp-action="Exams">
+            <i class="bi bi-journal-check"></i> Exams
+        </a>
         <span class="panel-nav-link disabled"><i class="bi bi-bar-chart"></i> Reports <span class="nav-soon">Soon</span></span>
         <span class="panel-nav-link disabled"><i class="bi bi-chat-dots"></i> Messages <span class="nav-soon">Soon</span></span>
     </nav>
