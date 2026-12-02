@@ -56,6 +56,25 @@ public static class Ui
     public static string DayName(DayOfWeek day) => CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(day);
 
     /// <summary>A role name for display; role keys stay English in the database.</summary>
+    /// <summary>"a, b, c" with the language's comma (Arabic uses "،").</summary>
+    public static string Join(IEnumerable<string> items) => string.Join(T(",") + " ", items);
+
+    public static string AttendanceLabel(AttendanceStatus status) => status switch
+    {
+        AttendanceStatus.Present => T("Present"),
+        AttendanceStatus.Absent => T("Absent"),
+        AttendanceStatus.Late => T("Late"),
+        AttendanceStatus.Excused => T("Excused"),
+        _ => T("Not marked")
+    };
+
+    public static string MemberLabel(MemberStatus status) => status switch
+    {
+        MemberStatus.Active => T("In class"),
+        MemberStatus.Left => T("Left"),
+        _ => T("Removed")
+    };
+
     public static string RoleLabel(string role) => role switch
     {
         "Student" => T("Student"),

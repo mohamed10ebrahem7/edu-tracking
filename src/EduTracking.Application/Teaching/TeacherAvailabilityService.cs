@@ -86,13 +86,13 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
     {
         if (input.MinBookingNoticeHours is < 0 or > BookingSettingsInput.MaxNoticeHours)
         {
-            return GroupResult.Fail($"Notice must be between 0 and {BookingSettingsInput.MaxNoticeHours} hours.");
+            return GroupResult.Fail(T("Notice must be between 0 and {0} hours.", BookingSettingsInput.MaxNoticeHours));
         }
 
         var teacher = await db.Teachers.FirstOrDefaultAsync(t => t.UserId == teacherId);
         if (teacher is null)
         {
-            return GroupResult.Fail("Your teacher profile could not be found.");
+            return GroupResult.Fail(T("Your teacher profile could not be found."));
         }
 
         teacher.IsAcceptingBookings = input.IsAcceptingBookings;
@@ -101,15 +101,15 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
         await db.SaveChangesAsync();
 
         return GroupResult.Ok(0, input.IsAcceptingBookings
-            ? "Booking settings saved."
-            : "Booking settings saved. Students and parents cannot book private sessions with you until you turn bookings back on.");
+            ? T("Booking settings saved.")
+            : T("Booking settings saved. Students and parents cannot book private sessions with you until you turn bookings back on."));
     }
 
     public async Task<GroupResult> AddWorkingHoursAsync(Guid teacherId, WorkingHoursInput input)
     {
         if (input.EndTime <= input.StartTime)
         {
-            return GroupResult.Fail("The end time has to be after the start time.");
+            return GroupResult.Fail(T("The end time has to be after the start time."));
         }
 
         var clock = await ClockAsync(teacherId);
@@ -123,7 +123,7 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
 
         if (clashes)
         {
-            return GroupResult.Fail($"You already have working hours covering part of that {input.DayOfWeek}.");
+            return GroupResult.Fail(T("You already have working hours covering part of that {0}.", input.DayOfWeek));
         }
 
         db.TeacherAvailabilities.Add(new TeacherWeeklyAvailability
@@ -139,7 +139,7 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
 
         await db.SaveChangesAsync();
 
-        return GroupResult.Ok(notice: $"{input.DayOfWeek} {input.StartTime:HH\\:mm}-{input.EndTime:HH\\:mm} added.");
+        return GroupResult.Ok(notice: T("{0} {1:HH:mm}-{2:HH:mm} added.", Ui.DayName(input.DayOfWeek), input.StartTime, input.EndTime));
     }
 
     /// <summary>
@@ -153,7 +153,7 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
 
         if (window is null)
         {
-            return GroupResult.Fail("Those working hours no longer exist.");
+            return GroupResult.Fail(T("Those working hours no longer exist."));
         }
 
         var used = await db.ClassGroupSchedules.AnyAsync(s => s.ClassGroup.TeacherId == teacherId
@@ -163,27 +163,27 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
 
         if (used)
         {
-            return GroupResult.Fail("A class is scheduled inside these hours. Move or delete the class first.");
+            return GroupResult.Fail(T("A class is scheduled inside these hours. Move or delete the class first."));
         }
 
         db.TeacherAvailabilities.Remove(window);
         await db.SaveChangesAsync();
 
-        return GroupResult.Ok(notice: "Working hours removed.");
+        return GroupResult.Ok(notice: T("Working hours removed."));
     }
 
     public async Task<GroupResult> AddTimeOffAsync(Guid teacherId, TimeOffInput input)
     {
         if (input.To < input.From)
         {
-            return GroupResult.Fail("The last day off cannot be before the first.");
+            return GroupResult.Fail(T("The last day off cannot be before the first."));
         }
 
         var clock = await ClockAsync(teacherId);
 
         if (input.To < clock.Today())
         {
-            return GroupResult.Fail("Those dates have already passed. Time off only affects classes created from now on.");
+            return GroupResult.Fail(T("Those dates have already passed. Time off only affects classes created from now on."));
         }
 
         var startUtc = clock.StartOfDayUtc(input.From);
@@ -196,7 +196,7 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
 
         if (booked > 0)
         {
-            return GroupResult.Fail($"{booked} meetings in that range already have students. Cancel them first.");
+            return GroupResult.Fail(T("{0} meetings in that range already have students. Cancel them first.", booked));
         }
 
         db.TeacherTimeOffs.Add(new TeacherTimeOff
@@ -209,7 +209,7 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
 
         await db.SaveChangesAsync();
 
-        return GroupResult.Ok(notice: "Time off added. Existing meetings in that range stay put until you cancel them.");
+        return GroupResult.Ok(notice: T("Time off added. Existing meetings in that range stay put until you cancel them."));
     }
 
     public async Task<GroupResult> RemoveTimeOffAsync(Guid teacherId, int id)
@@ -217,13 +217,13 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
         var off = await db.TeacherTimeOffs.FirstOrDefaultAsync(o => o.Id == id && o.TeacherId == teacherId);
         if (off is null)
         {
-            return GroupResult.Fail("That time off no longer exists.");
+            return GroupResult.Fail(T("That time off no longer exists."));
         }
 
         db.TeacherTimeOffs.Remove(off);
         await db.SaveChangesAsync();
 
-        return GroupResult.Ok(notice: "Time off removed.");
+        return GroupResult.Ok(notice: T("Time off removed."));
     }
 
     private async Task<WallClock> ClockAsync(Guid teacherId) =>

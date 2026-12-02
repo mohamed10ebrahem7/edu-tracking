@@ -1,6 +1,6 @@
 @model TeacherExamsViewModel
 @{
-    ViewData["Title"] = "Exams";
+    ViewData["Title"] = T("Exams");
     ViewData["ActiveNav"] = "exams";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.Subjects;
@@ -8,19 +8,19 @@
 
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
-        <h1 class="h5 fw-bold mb-1">Exams</h1>
+        <h1 class="h5 fw-bold mb-1">@T("Exams")</h1>
         <span class="text-secondary small">
-            An exam is for one subject and grade: your current students in classes of that subject and grade sit it.
-            Times shown in @Model.ZoneName.
+            @T("An exam is for one subject and grade: your current students in classes of that subject and grade sit it.")
+            @T("Times shown in {0}.", Ui.ZoneLabel(Model.ZoneName))
         </span>
     </div>
-    <a class="btn btn-panel ms-auto" asp-action="CreateExam"><i class="bi bi-plus-lg"></i> New exam</a>
+    <a class="btn btn-panel ms-auto" asp-action="CreateExam"><i class="bi bi-plus-lg"></i> @T("New exam")</a>
 </div>
 
 @foreach (var (heading, rows, empty) in new[]
 {
-    ("Upcoming", Model.Upcoming, "No upcoming exams."),
-    ("Past", Model.Past, "No past exams yet.")
+    (T("Upcoming"), Model.Upcoming, T("No upcoming exams.")),
+    (T("Past"), Model.Past, T("No past exams yet."))
 })
 {
     <div class="card-soft mb-3">
@@ -35,7 +35,7 @@
         {
             <div class="table-responsive">
                 <table class="panel-table">
-                    <thead><tr><th>Exam</th><th>When</th><th>Marks</th><th>Marked</th><th>Status</th><th></th></tr></thead>
+                    <thead><tr><th>@T("Exam")</th><th>@T("When")</th><th>@T("Marks")</th><th>@T("Marked")</th><th>@T("Status")</th><th></th></tr></thead>
                     <tbody>
                         @foreach (var e in rows)
                         {
@@ -48,29 +48,29 @@
                                     @(e.WhenLocal?.ToString("ddd, MMM d · HH:mm") ?? "—")
                                     @if (e.DurationMinutes is { } minutes)
                                     {
-                                        <div>@minutes min</div>
+                                        <div>@T("{0} min", minutes)</div>
                                     }
                                 </td>
                                 <td>@e.TotalMarks.ToString("0.##")</td>
                                 <td>@e.Marked/@e.Students</td>
                                 <td>
-                                    <span class="badge-soft tone-@(e.IsPublished ? "green" : "gray")">@(e.IsPublished ? "Published" : "Draft")</span>
+                                    <span class="badge-soft tone-@(e.IsPublished ? "green" : "gray")">@(e.IsPublished ? T("Published") : T("Draft"))</span>
                                     @if (e.ResultsReleased)
                                     {
-                                        <span class="badge-soft tone-blue">Results out</span>
+                                        <span class="badge-soft tone-blue">@T("Results out")</span>
                                     }
                                 </td>
                                 <td class="text-end text-nowrap">
                                     @if (e.IsPublished)
                                     {
-                                        <a class="btn btn-sm btn-panel" asp-action="Gradebook" asp-route-id="@e.Id">Marks</a>
+                                        <a class="btn btn-sm btn-panel" asp-action="Gradebook" asp-route-id="@e.Id">@T("Marks")</a>
                                     }
-                                    <a class="btn btn-sm btn-panel-outline" asp-action="EditExam" asp-route-id="@e.Id">Edit</a>
+                                    <a class="btn btn-sm btn-panel-outline" asp-action="EditExam" asp-route-id="@e.Id">@T("Edit")</a>
                                     @if (e.Marked == 0)
                                     {
                                         <form class="d-inline" asp-action="DeleteExam" asp-route-id="@e.Id" method="post"
                                               data-confirm="@T("Delete {0}?", e.Title)">
-                                            <button class="btn btn-sm btn-link link-muted" type="submit">Delete</button>
+                                            <button class="btn btn-sm btn-link link-muted" type="submit">@T("Delete")</button>
                                         </form>
                                     }
                                 </td>

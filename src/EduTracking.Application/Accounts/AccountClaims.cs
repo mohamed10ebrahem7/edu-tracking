@@ -8,4 +8,7 @@ public static class AccountClaims
     /// layer sends such a user to the change-password page before anything else.
     /// </summary>
     public const string MustChangePassword = "edutrack:must_change_password";
+
+    /// <summary>The person's full name, shown in the panel's top bar instead of the username.</summary>
+    public const string FullName = "edutrack:full_name";
 }

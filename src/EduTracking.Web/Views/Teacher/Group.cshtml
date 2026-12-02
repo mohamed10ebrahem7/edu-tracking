@@ -12,38 +12,40 @@
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
         <div class="crumbs mb-1">
-            <a asp-action="Schedule">My Schedule</a> / @Model.Subject
+            <a asp-action="Schedule">@T("My Schedule")</a> / @Model.Subject
         </div>
         <h1 class="h5 fw-bold mb-1">@Model.Name</h1>
         <span class="text-secondary small">
-            @Model.Detail · @Model.Seats students ·
+            @Model.Detail · @T("{0} students", Model.Seats) ·
             @Model.StartDate.ToString("MMM d") - @Model.EndDate.ToString("MMM d, yyyy")
-            @(Model.RepeatsWeekly ? " · weekly" : " · one week only")
+            · @(Model.RepeatsWeekly ? T("weekly") : T("one week only"))
         </span>
     </div>
 
     <div class="ms-auto d-flex gap-2">
         @if (Model.IsPrivate)
         {
-            <span class="badge-soft tone-purple align-self-center"><i class="bi bi-lock"></i> Private</span>
+            <span class="badge-soft tone-purple align-self-center"><i class="bi bi-lock"></i> @T("Private")</span>
         }
         else
         {
             <span class="badge-soft tone-@(Model.IsFull ? "gray" : Model.IsOpenForEnrollment ? "green" : "orange") align-self-center">
-                @(Model.IsFull ? "Full" : Model.IsOpenForEnrollment ? "Open to join" : "Closed to new students")
+                @(Model.IsFull ? T("Full") : Model.IsOpenForEnrollment ? T("Open to join") : T("Closed to new students"))
             </span>
         }
-        <a class="btn btn-panel-outline" asp-action="EditGroup" asp-route-id="@Model.Id">Edit class</a>
+        <a class="btn btn-panel-outline" asp-action="EditGroup" asp-route-id="@Model.Id">@T("Edit class")</a>
     </div>
 </div>
 
 @if (Model.IsPrivate)
 {
     <div class="alert alert-light border small">
-        A private session booked in your free time. Each student pays the per-student price.
+        @T("A private session booked in your free time. Each student pays the per-student price.")
         @if (Model.InvitedCount > 0)
         {
-            <text>@Model.InvitedCount invited @(Model.InvitedCount == 1 ? "student has" : "students have") not answered yet; they appear below once they accept.</text>
+            @(Model.InvitedCount == 1
+                ? T("1 invited student has not answered yet; they appear below once they accept.")
+                : T("{0} invited students have not answered yet; they appear below once they accept.", Model.InvitedCount))
         }
     </div>
 }
@@ -54,12 +56,12 @@
         {
             <div class="card-soft mb-3">
                 <div class="card-soft-header pb-3">
-                    <h2 class="card-soft-title">Waiting to join (@Model.PendingRequests.Count)</h2>
+                    <h2 class="card-soft-title">@T("Waiting to join ({0})", Model.PendingRequests.Count)</h2>
                     @if (Model.PendingRequests.Count > 1)
                     {
                         <form asp-action="ApproveAll" method="post" class="ms-auto">
                             <input type="hidden" name="groupId" value="@Model.Id" />
-                            <button class="btn btn-sm btn-panel" type="submit" disabled="@Model.IsFull">Approve all</button>
+                            <button class="btn btn-sm btn-panel" type="submit" disabled="@Model.IsFull">@T("Approve all")</button>
                         </form>
                     }
                 </div>
@@ -72,10 +74,10 @@
                             <div>
                                 <div class="fw-semibold">@request.StudentName</div>
                                 <div class="text-secondary small">
-                                    @Ui.GradeLabel(request.Grade) · asked @request.RequestedAtUtc.ToString("MMM d")
+                                    @Ui.GradeLabel(request.Grade) · @T("asked {0:MMM d}", request.RequestedAtUtc)
                                     @if (request.RequestedByName is { } by)
                                     {
-                                        <text>@(request.RequestedByParent ? $"by {by} (parent)" : $"· invited by {by}")</text>
+                                        <text>@(request.RequestedByParent ? T("by {0} (parent)", by) : T("· invited by {0}", by))</text>
                                     }
                                     @if (!string.IsNullOrWhiteSpace(request.Message))
                                     {
@@ -88,12 +90,12 @@
                                 <form asp-action="ApproveRequest" method="post">
                                     <input type="hidden" name="id" value="@request.Id" />
                                     <input type="hidden" name="groupId" value="@Model.Id" />
-                                    <button class="btn btn-sm btn-panel" type="submit" disabled="@Model.IsFull">Approve</button>
+                                    <button class="btn btn-sm btn-panel" type="submit" disabled="@Model.IsFull">@T("Approve")</button>
                                 </form>
                                 <form asp-action="DeclineRequest" method="post">
                                     <input type="hidden" name="id" value="@request.Id" />
                                     <input type="hidden" name="groupId" value="@Model.Id" />
-                                    <button class="btn btn-sm btn-panel-outline" type="submit">Decline</button>
+                                    <button class="btn btn-sm btn-panel-outline" type="submit">@T("Decline")</button>
                                 </form>
                             </div>
                         </li>
@@ -103,7 +105,7 @@
                 @if (Model.IsFull)
                 {
                     <p class="text-secondary small px-3 pb-3 mb-0">
-                        The class is full. Raise the limit on the class to let anyone else in.
+                        @T("The class is full. Raise the limit on the class to let anyone else in.")
                     </p>
                 }
             </div>
@@ -111,13 +113,13 @@
 
         <div class="card-soft">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Students (@Model.Seats)</h2>
+                <h2 class="card-soft-title">@T("Students ({0})", Model.Seats)</h2>
             </div>
 
             @if (active.Count == 0)
             {
                 <p class="text-secondary small px-3 pb-3 mb-0">
-                    Nobody has joined yet. Students ask to join, and their request shows up here.
+                    @T("Nobody has joined yet. Students ask to join, and their request shows up here.")
                 </p>
             }
             else
@@ -130,7 +132,7 @@
                             <div>
                                 <div class="fw-semibold">@member.Name</div>
                                 <div class="text-secondary small">
-                                    @Ui.GradeLabel(member.Grade) · joined @member.JoinedAtUtc.ToString("MMM d, yyyy")
+                                    @Ui.GradeLabel(member.Grade) · @T("joined {0:MMM d, yyyy}", member.JoinedAtUtc)
                                 </div>
                             </div>
 
@@ -138,7 +140,7 @@
                                   data-confirm="@T("Remove {0} from this class?", member.Name)">
                                 <input type="hidden" name="id" value="@Model.Id" />
                                 <input type="hidden" name="studentId" value="@member.StudentId" />
-                                <button class="btn btn-sm btn-panel-outline" type="submit">Remove</button>
+                                <button class="btn btn-sm btn-panel-outline" type="submit">@T("Remove")</button>
                             </form>
                         </li>
                     }
@@ -149,8 +151,8 @@
             {
                 <div class="px-3 py-2 border-top">
                     <span class="text-secondary small">
-                        Previously in this class:
-                        @string.Join(", ", past.Select(m => $"{m.Name} ({m.Status})"))
+                        @T("Previously in this class:")
+                        @Ui.Join(past.Select(m => $"{m.Name} ({Ui.MemberLabel(m.Status)})"))
                     </span>
                 </div>
             }
@@ -159,7 +161,7 @@
 
     <div class="col-lg-6">
         <div class="card-soft p-3 mb-3">
-            <h2 class="card-soft-title mb-2">Weekly pattern</h2>
+            <h2 class="card-soft-title mb-2">@T("Weekly pattern")</h2>
             <ul class="list-unstyled small mb-0">
                 @foreach (var row in Model.Schedule)
                 {
@@ -172,16 +174,16 @@
 
         <div class="card-soft">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Meetings (@Model.Occurrences.Count)</h2>
+                <h2 class="card-soft-title">@T("Meetings ({0})", Model.Occurrences.Count)</h2>
             </div>
 
             <div class="table-responsive">
             <table class="panel-table">
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Status</th>
+                        <th>@T("Date")</th>
+                        <th>@T("Time")</th>
+                        <th>@T("Status")</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -208,7 +210,7 @@
                                           data-confirm="@T("Close this meeting?")">
                                         <input type="hidden" name="id" value="@occurrence.SlotId" />
                                         <input type="hidden" name="groupId" value="@Model.Id" />
-                                        <button class="btn btn-sm btn-panel-outline" type="submit">Close</button>
+                                        <button class="btn btn-sm btn-panel-outline" type="submit">@T("Close")</button>
                                     </form>
                                 }
                                 </div>

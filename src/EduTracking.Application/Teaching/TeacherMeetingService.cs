@@ -85,12 +85,12 @@ public class TeacherMeetingService(IApplicationDbContext db)
         var session = await db.Sessions.FirstOrDefaultAsync(s => s.Id == sessionId && s.TeacherId == teacherId);
         if (session is null)
         {
-            return GroupResult.Fail("That meeting no longer exists.");
+            return GroupResult.Fail(T("That meeting no longer exists."));
         }
 
         if (session.Status is SessionStatus.Cancelled or SessionStatus.CancelledByTeacher || session.EndUtc <= DateTime.UtcNow)
         {
-            return GroupResult.Fail("The link can only be changed before the meeting ends.");
+            return GroupResult.Fail(T("The link can only be changed before the meeting ends."));
         }
 
         var link = string.IsNullOrWhiteSpace(url) ? null : url.Trim();
@@ -98,19 +98,19 @@ public class TeacherMeetingService(IApplicationDbContext db)
         {
             if (link.Length > MaxUrlLength)
             {
-                return GroupResult.Fail($"Keep the link to {MaxUrlLength} characters.");
+                return GroupResult.Fail(T("Keep the link to {0} characters.", MaxUrlLength));
             }
 
             if (!Uri.TryCreate(link, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
             {
-                return GroupResult.Fail("Enter a full web address starting with https://.");
+                return GroupResult.Fail(T("Enter a full web address starting with https://."));
             }
         }
 
         session.MeetingUrl = link;
         await db.SaveChangesAsync();
 
-        return GroupResult.Ok(session.ClassGroupId, link is null ? "Online link removed." : "Online link saved.");
+        return GroupResult.Ok(session.ClassGroupId, link is null ? T("Online link removed.") : T("Online link saved."));
     }
 
     /// <summary>
@@ -122,12 +122,12 @@ public class TeacherMeetingService(IApplicationDbContext db)
         var text = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
         if (text is null)
         {
-            return GroupResult.Fail("Tell your students why the meeting is cancelled.");
+            return GroupResult.Fail(T("Tell your students why the meeting is cancelled."));
         }
 
         if (text.Length > MaxReasonLength)
         {
-            return GroupResult.Fail($"Keep the reason to {MaxReasonLength} characters.");
+            return GroupResult.Fail(T("Keep the reason to {0} characters.", MaxReasonLength));
         }
 
         var session = await db.Sessions
@@ -136,28 +136,28 @@ public class TeacherMeetingService(IApplicationDbContext db)
 
         if (session is null)
         {
-            return GroupResult.Fail("That meeting no longer exists.");
+            return GroupResult.Fail(T("That meeting no longer exists."));
         }
 
         if (session.Status != SessionStatus.Scheduled)
         {
-            return GroupResult.Fail("Only a scheduled meeting can be cancelled.");
+            return GroupResult.Fail(T("Only a scheduled meeting can be cancelled."));
         }
 
         if (session.EndUtc <= DateTime.UtcNow)
         {
-            return GroupResult.Fail("This meeting has already happened.");
+            return GroupResult.Fail(T("This meeting has already happened."));
         }
 
         if (await db.SessionParticipants.AnyAsync(p => p.SessionId == sessionId))
         {
-            return GroupResult.Fail("Attendance has already been taken for this meeting.");
+            return GroupResult.Fail(T("Attendance has already been taken for this meeting."));
         }
 
         session.Status = SessionStatus.CancelledByTeacher;
         session.CancellationReason = text;
         session.Slot.Status = SlotStatus.Unavailable;
-        session.Slot.Note = "Cancelled";
+        session.Slot.Note = T("Cancelled");
 
         try
         {
@@ -165,10 +165,10 @@ public class TeacherMeetingService(IApplicationDbContext db)
         }
         catch (DbUpdateConcurrencyException)
         {
-            return GroupResult.Fail("Someone changed this meeting while the page was open. Reload and try again.");
+            return GroupResult.Fail(T("Someone changed this meeting while the page was open. Reload and try again."));
         }
 
-        return GroupResult.Ok(session.ClassGroupId, "Meeting cancelled. Your students will see it on their schedule.");
+        return GroupResult.Ok(session.ClassGroupId, T("Meeting cancelled. Your students will see it on their schedule."));
     }
 
     // ---------- attendance and feedback ----------
@@ -184,18 +184,18 @@ public class TeacherMeetingService(IApplicationDbContext db)
 
         if (session is null)
         {
-            return GroupResult.Fail("That meeting no longer exists.");
+            return GroupResult.Fail(T("That meeting no longer exists."));
         }
 
         if (session.Status is SessionStatus.Cancelled or SessionStatus.CancelledByTeacher)
         {
-            return GroupResult.Fail("This meeting was cancelled.");
+            return GroupResult.Fail(T("This meeting was cancelled."));
         }
 
         var now = DateTime.UtcNow;
         if (session.StartUtc > now)
         {
-            return GroupResult.Fail("Attendance can be taken once the meeting has started.");
+            return GroupResult.Fail(T("Attendance can be taken once the meeting has started."));
         }
 
         var roster = await RosterAsync(session.Id, session.ClassGroupId, session.StartUtc, session.EndUtc);
@@ -206,27 +206,27 @@ public class TeacherMeetingService(IApplicationDbContext db)
         {
             if (!onRoster.Contains(row.StudentId))
             {
-                return GroupResult.Fail("One of the students is not in this meeting.");
+                return GroupResult.Fail(T("One of the students is not in this meeting."));
             }
 
             if (!Enum.IsDefined(row.Attendance))
             {
-                return GroupResult.Fail("Choose present, late, absent or excused.");
+                return GroupResult.Fail(T("Choose present, late, absent or excused."));
             }
 
             if (row.Rating is < 1 or > 5)
             {
-                return GroupResult.Fail("Ratings go from 1 to 5.");
+                return GroupResult.Fail(T("Ratings go from 1 to 5."));
             }
 
             if (row.MinutesAttended is < 0 || row.MinutesAttended > duration)
             {
-                return GroupResult.Fail($"Minutes attended must be between 0 and {duration}.");
+                return GroupResult.Fail(T("Minutes attended must be between 0 and {0}.", duration));
             }
 
             if (row.Comment?.Trim().Length > MaxCommentLength)
             {
-                return GroupResult.Fail($"Keep comments to {MaxCommentLength} characters.");
+                return GroupResult.Fail(T("Keep comments to {0} characters.", MaxCommentLength));
             }
         }
 
@@ -277,8 +277,8 @@ public class TeacherMeetingService(IApplicationDbContext db)
         await db.SaveChangesAsync();
 
         return GroupResult.Ok(session.ClassGroupId, everyoneMarked
-            ? "Attendance saved. The meeting is complete."
-            : "Attendance saved. Some students are not marked yet.");
+            ? T("Attendance saved. The meeting is complete.")
+            : T("Attendance saved. Some students are not marked yet."));
     }
 
     // ---------- session report ----------
@@ -294,17 +294,17 @@ public class TeacherMeetingService(IApplicationDbContext db)
 
         if (covered is null)
         {
-            return GroupResult.Fail("Write what the meeting covered.");
+            return GroupResult.Fail(T("Write what the meeting covered."));
         }
 
         if (covered.Length > MaxTopicsLength)
         {
-            return GroupResult.Fail($"Keep the topics to {MaxTopicsLength} characters.");
+            return GroupResult.Fail(T("Keep the topics to {0} characters.", MaxTopicsLength));
         }
 
         if (work?.Length > MaxHomeworkLength)
         {
-            return GroupResult.Fail($"Keep the homework to {MaxHomeworkLength} characters.");
+            return GroupResult.Fail(T("Keep the homework to {0} characters.", MaxHomeworkLength));
         }
 
         var session = await db.Sessions
@@ -313,17 +313,17 @@ public class TeacherMeetingService(IApplicationDbContext db)
 
         if (session is null)
         {
-            return GroupResult.Fail("That meeting no longer exists.");
+            return GroupResult.Fail(T("That meeting no longer exists."));
         }
 
         if (session.Status is SessionStatus.Cancelled or SessionStatus.CancelledByTeacher)
         {
-            return GroupResult.Fail("This meeting was cancelled.");
+            return GroupResult.Fail(T("This meeting was cancelled."));
         }
 
         if (session.StartUtc > DateTime.UtcNow)
         {
-            return GroupResult.Fail("The report can be written once the meeting has started.");
+            return GroupResult.Fail(T("The report can be written once the meeting has started."));
         }
 
         if (session.Report is null)
@@ -344,7 +344,7 @@ public class TeacherMeetingService(IApplicationDbContext db)
 
         await db.SaveChangesAsync();
 
-        return GroupResult.Ok(session.ClassGroupId, "Report saved. Your students can read it under Past sessions.");
+        return GroupResult.Ok(session.ClassGroupId, T("Report saved. Your students can read it under Past sessions."));
     }
 
     /// <summary>

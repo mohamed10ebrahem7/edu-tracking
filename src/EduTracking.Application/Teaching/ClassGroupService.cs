@@ -135,7 +135,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
         form.WorkingHours = await db.TeacherAvailabilities
             .Where(a => a.TeacherId == teacherId && a.IsActive)
             .OrderBy(a => a.DayOfWeek).ThenBy(a => a.StartTime)
-            .Select(a => $"{a.DayOfWeek} {a.StartTime:HH\\:mm} - {a.EndTime:HH\\:mm}")
+            .Select(a => $"{Ui.DayName(a.DayOfWeek)} {a.StartTime:HH\\:mm} - {a.EndTime:HH\\:mm}")
             .ToListAsync();
 
         return form;
@@ -146,7 +146,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
         var teacher = await LoadTeacherAsync(teacherId, form.SubjectId);
         if (teacher is null)
         {
-            return GroupResult.Fail("Your teacher profile is missing. Ask an admin to check your account.");
+            return GroupResult.Fail(T("Your teacher profile is missing. Ask an admin to check your account."));
         }
 
         var days = Ticked(form);
@@ -157,7 +157,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
         if (!teacher.TeachesSubject)
         {
-            return GroupResult.Fail("Pick one of the subjects you are assigned to teach.");
+            return GroupResult.Fail(T("Pick one of the subjects you are assigned to teach."));
         }
 
         if (await OutsideWorkingHoursAsync(teacherId, form, days) is { } outside)
@@ -210,13 +210,13 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
         var group = await db.ClassGroups.FirstOrDefaultAsync(g => g.Id == form.Id && g.TeacherId == teacherId);
         if (group is null)
         {
-            return GroupResult.Fail("That class no longer exists.");
+            return GroupResult.Fail(T("That class no longer exists."));
         }
 
         var teacher = await LoadTeacherAsync(teacherId, form.SubjectId);
         if (teacher is null)
         {
-            return GroupResult.Fail("Your teacher profile is missing. Ask an admin to check your account.");
+            return GroupResult.Fail(T("Your teacher profile is missing. Ask an admin to check your account."));
         }
 
         var days = Ticked(form);
@@ -227,7 +227,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
         if (form.MaxStudents < group.MembersCount)
         {
-            return GroupResult.Fail($"{group.MembersCount} students have already joined, so the limit cannot go below that.");
+            return GroupResult.Fail(T("{0} students have already joined, so the limit cannot go below that.", group.MembersCount));
         }
 
         var attended = await db.SessionParticipants.AnyAsync(p => p.Session.ClassGroupId == group.Id);
@@ -238,19 +238,18 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             if (await ScheduleChangedAsync(group, form, days))
             {
                 return GroupResult.Fail(
-                    "Students have already joined this class, so its subject, grade and times are fixed. " +
-                    "Create a new class for a different schedule.");
+                    T("Students have already joined this class, so its subject, grade and times are fixed. Create a new class for a different schedule."));
             }
 
             ApplyOpenFields(group, form);
             await db.SaveChangesAsync();
 
-            return GroupResult.Ok(group.Id, "Class updated.");
+            return GroupResult.Ok(group.Id, T("Class updated."));
         }
 
         if (!teacher.TeachesSubject)
         {
-            return GroupResult.Fail("Pick one of the subjects you are assigned to teach.");
+            return GroupResult.Fail(T("Pick one of the subjects you are assigned to teach."));
         }
 
         if (await OutsideWorkingHoursAsync(teacherId, form, days) is { } outside)
@@ -311,7 +310,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
                 Invited = g.JoinRequests.Count(r => r.Status == BookingRequestStatus.Invited),
                 Schedule = g.Schedule
                     .OrderBy(s => s.DayOfWeek)
-                    .Select(s => $"{s.DayOfWeek} {s.StartTime:HH\\:mm} - {s.EndTime:HH\\:mm}")
+                    .Select(s => $"{Ui.DayName(s.DayOfWeek)} {s.StartTime:HH\\:mm} - {s.EndTime:HH\\:mm}")
                     .ToList(),
                 Members = g.Members
                     .OrderBy(m => m.Student.User.FullName)
@@ -399,12 +398,12 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
             if (request is null)
             {
-                return GroupResult.Fail("That request no longer exists.");
+                return GroupResult.Fail(T("That request no longer exists."));
             }
 
             if (request.Status != BookingRequestStatus.Pending)
             {
-                return GroupResult.Fail("That request has already been decided.");
+                return GroupResult.Fail(T("That request has already been decided."));
             }
 
             var member = await db.ClassGroupMembers
@@ -416,7 +415,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             {
                 if (!await db.ClaimPlaceAsync(request.ClassGroupId))
                 {
-                    return GroupResult.Fail("The class filled up before this request could be approved.");
+                    return GroupResult.Fail(T("The class filled up before this request could be approved."));
                 }
 
                 if (member is null)
@@ -444,7 +443,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
             await db.SaveChangesAsync();
 
-            return GroupResult.Ok(request.ClassGroupId, "Request approved.");
+            return GroupResult.Ok(request.ClassGroupId, T("Request approved."));
         }, r => r.Succeeded);
 
     /// <summary>
@@ -461,7 +460,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
         if (pending.Count == 0)
         {
-            return GroupResult.Fail("Nobody is waiting to join this class.");
+            return GroupResult.Fail(T("Nobody is waiting to join this class."));
         }
 
         var approved = 0;
@@ -472,13 +471,13 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             {
                 return approved == 0
                     ? result
-                    : GroupResult.Ok(groupId, $"Approved {approved} of {pending.Count}; the class is full now.");
+                    : GroupResult.Ok(groupId, T("Approved {0} of {1}; the class is full now.", approved, pending.Count));
             }
 
             approved++;
         }
 
-        return GroupResult.Ok(groupId, approved == 1 ? "Request approved." : $"All {approved} requests approved.");
+        return GroupResult.Ok(groupId, approved == 1 ? T("Request approved.") : T("All {0} requests approved.", approved));
     }
 
     public async Task<GroupResult> DeclineRequestAsync(Guid teacherId, long requestId, string? message, Guid actingUserId)
@@ -488,12 +487,12 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
         if (request is null)
         {
-            return GroupResult.Fail("That request no longer exists.");
+            return GroupResult.Fail(T("That request no longer exists."));
         }
 
         if (request.Status != BookingRequestStatus.Pending)
         {
-            return GroupResult.Fail("That request has already been decided.");
+            return GroupResult.Fail(T("That request has already been decided."));
         }
 
         request.Status = BookingRequestStatus.Declined;
@@ -504,7 +503,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
         await db.SaveChangesAsync();
         await db.ReleaseIfEmptyAsync(request.ClassGroupId);
 
-        return GroupResult.Ok(request.ClassGroupId, "Request declined.");
+        return GroupResult.Ok(request.ClassGroupId, T("Request declined."));
     }
 
     public Task<GroupResult> RemoveMemberAsync(Guid teacherId, int groupId, Guid studentId, Guid actingUserId) =>
@@ -517,12 +516,12 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
             if (member is null)
             {
-                return GroupResult.Fail("That student is not in this class.");
+                return GroupResult.Fail(T("That student is not in this class."));
             }
 
             if (member.Status != MemberStatus.Active)
             {
-                return GroupResult.Fail("That student has already left this class.");
+                return GroupResult.Fail(T("That student has already left this class."));
             }
 
             member.Status = MemberStatus.Removed;
@@ -533,7 +532,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             await db.ReleasePlaceAsync(groupId);
             await db.ReleaseIfEmptyAsync(groupId);
 
-            return GroupResult.Ok(groupId, "Student removed from the class.");
+            return GroupResult.Ok(groupId, T("Student removed from the class."));
         }, r => r.Succeeded);
 
     /// <summary>
@@ -548,12 +547,12 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
         if (slot is null)
         {
-            return GroupResult.Fail("That block no longer exists.");
+            return GroupResult.Fail(T("That block no longer exists."));
         }
 
         if (slot.Status == SlotStatus.Unavailable)
         {
-            return GroupResult.Fail("That block is already closed.");
+            return GroupResult.Fail(T("That block is already closed."));
         }
 
         var groupId = 0;
@@ -569,12 +568,12 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
             if (members > 0)
             {
-                return GroupResult.Fail("Students have joined this class, so this meeting cannot be closed.");
+                return GroupResult.Fail(T("Students have joined this class, so this meeting cannot be closed."));
             }
 
             if (await db.SessionParticipants.AnyAsync(p => p.SessionId == session.Id))
             {
-                return GroupResult.Fail("Attendance has already been recorded for this meeting.");
+                return GroupResult.Fail(T("Attendance has already been recorded for this meeting."));
             }
 
             db.Sessions.Remove(session);
@@ -583,7 +582,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
         slot.Status = SlotStatus.Unavailable;
         slot.Origin = SlotOrigin.Manual;
         slot.ClassGroupScheduleId = null;
-        slot.Note = "Closed by teacher";
+        slot.Note = T("Closed by teacher");
 
         if (rowVersion is { Length: > 0 })
         {
@@ -596,10 +595,10 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
         }
         catch (DbUpdateConcurrencyException)
         {
-            return GroupResult.Fail("Someone changed this block while the page was open. Reload and try again.");
+            return GroupResult.Fail(T("Someone changed this block while the page was open. Reload and try again."));
         }
 
-        return GroupResult.Ok(groupId, "That meeting is now closed.");
+        return GroupResult.Ok(groupId, T("That meeting is now closed."));
     }
 
     // ---------- generation ----------
@@ -623,22 +622,22 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
     {
         if (days.Count == 0)
         {
-            return "Tick at least one day, and give it a start and an end time.";
+            return T("Tick at least one day, and give it a start and an end time.");
         }
 
         if (days.FirstOrDefault(d => d.End <= d.Start) is { } backwards)
         {
-            return $"{backwards.Day} ends before it starts.";
+            return T("{0} ends before it starts.", backwards.Day);
         }
 
         if (form.EndDate < form.StartDate)
         {
-            return "The last week cannot end before the first week starts.";
+            return T("The last week cannot end before the first week starts.");
         }
 
         if (form.EndDate.DayNumber - form.StartDate.DayNumber > MaxDateRangeDays)
         {
-            return "Keep the date range within about a year.";
+            return T("Keep the date range within about a year.");
         }
 
         return null;
@@ -656,7 +655,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
         if (windows.Count == 0)
         {
-            return "You have no working hours yet. Set them under Availability, then create the class.";
+            return T("You have no working hours yet. Set them under Availability, then create the class.");
         }
 
         foreach (var day in days)
@@ -664,8 +663,8 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             var inside = windows.Any(w => w.DayOfWeek == day.Day && w.StartTime <= day.Start && w.EndTime >= day.End);
             if (!inside)
             {
-                return $"{day.Day} {day.Start:HH\\:mm}-{day.End:HH\\:mm} is outside your working hours. " +
-                       "Widen them under Availability, or move the class.";
+                return T("{0} {1:HH:mm}-{2:HH:mm} is outside your working hours. Widen them under Availability, or move the class.",
+                    Ui.DayName(day.Day), day.Start, day.End);
             }
         }
 
@@ -726,12 +725,12 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
         if (planned.Count == 0)
         {
-            return plan with { Error = "That produces no meetings at all. Check the days and the date range." };
+            return plan with { Error = T("That produces no meetings at all. Check the days and the date range.") };
         }
 
         if (planned.Count > MaxOccurrences)
         {
-            return plan with { Error = $"That would create {planned.Count} meetings. Shorten the date range." };
+            return plan with { Error = T("That would create {0} meetings. Shorten the date range.", planned.Count) };
         }
 
         planned.Sort((a, b) => a.StartUtc.CompareTo(b.StartUtc));
@@ -742,7 +741,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             {
                 return plan with
                 {
-                    Error = $"Two of the days you picked overlap on {planned[i].Date:ddd d MMM}."
+                    Error = T("Two of the days you picked overlap on {0:ddd d MMM}.", planned[i].Date)
                 };
             }
         }
@@ -751,8 +750,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
         {
             return plan with
             {
-                Error = $"You already have something booked on {clash.Date:ddd d MMM} at " +
-                        $"{clash.LocalStart:HH\\:mm}. Pick another time."
+                Error = T("You already have something booked on {0:ddd d MMM} at {1:HH:mm}. Pick another time.", clash.Date, clash.LocalStart)
             };
         }
 
@@ -848,16 +846,16 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
     private static string Describe(OccurrencePlan plan)
     {
-        var parts = new List<string> { $"{plan.Occurrences.Count} meetings scheduled." };
+        var parts = new List<string> { T("{0} meetings scheduled.", plan.Occurrences.Count) };
 
         if (plan.SkippedTimeOff > 0)
         {
-            parts.Add($"{plan.SkippedTimeOff} skipped for time off.");
+            parts.Add(T("{0} skipped for time off.", plan.SkippedTimeOff));
         }
 
         if (plan.SkippedMissingHour > 0)
         {
-            parts.Add($"{plan.SkippedMissingHour} skipped: that hour does not exist on the day the clocks change.");
+            parts.Add(T("{0} skipped: that hour does not exist on the day the clocks change.", plan.SkippedMissingHour));
         }
 
         return string.Join(" ", parts);

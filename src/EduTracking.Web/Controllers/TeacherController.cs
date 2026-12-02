@@ -379,7 +379,7 @@ public class TeacherController(
         }
     }
 
-    private string CurrentUserName => User.Identity?.Name ?? "Teacher";
+    private string CurrentUserName => User.FindFirstValue(EduTracking.Application.Accounts.AccountClaims.FullName) ?? User.Identity?.Name ?? T("Teacher");
 
     /// <summary>A teacher's profile shares its key with the account, so this is both.</summary>
     private Guid TeacherId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)

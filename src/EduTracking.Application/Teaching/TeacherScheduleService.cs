@@ -200,7 +200,7 @@ public class TeacherScheduleService(IApplicationDbContext db)
                         Date = date,
                         Start = start,
                         End = end,
-                        Note = off is null ? null : off.Reason ?? "Time off"
+                        Note = off is null ? null : off.Reason ?? T("Time off")
                     });
                 }
 
@@ -332,15 +332,15 @@ public class TeacherScheduleService(IApplicationDbContext db)
 
         return
         [
-            new StatCard("Total Slots", total.ToString(), "this week", "bi-calendar3", "purple"),
-            new StatCard("Booked Slots", scheduled.ToString(), Share(scheduled, total), "bi-calendar-check", "green"),
-            new StatCard("Available Slots", free.ToString(), Share(free, total), "bi-calendar-plus", "blue"),
-            new StatCard("Today's Slots", todayLabel, "booked of total", "bi-clock-history", "orange")
+            new StatCard(N("Total Slots"), total.ToString(), N("This week"), "bi-calendar3", "purple"),
+            new StatCard(N("Booked Slots"), scheduled.ToString(), Share(scheduled, total), "bi-calendar-check", "green"),
+            new StatCard(N("Available Slots"), free.ToString(), Share(free, total), "bi-calendar-plus", "blue"),
+            new StatCard(N("Today's Slots"), todayLabel, N("booked of total"), "bi-clock-history", "orange")
         ];
     }
 
     private static string Share(int part, int total) =>
-        total == 0 ? "no slots yet" : $"{Math.Round(part * 100.0 / total)}% of the week";
+        total == 0 ? T("no slots yet") : T("{0}% of the week", Math.Round(part * 100.0 / total));
 
     private static TimeOnly Add(TimeOnly start, int minutes, TimeOnly limit)
     {

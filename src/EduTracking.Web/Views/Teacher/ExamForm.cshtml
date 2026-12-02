@@ -1,6 +1,6 @@
 @model ExamFormViewModel
 @{
-    var heading = Model.IsNew ? "New exam" : "Edit exam";
+    var heading = Model.IsNew ? T("New exam") : T("Edit exam");
     ViewData["Title"] = heading;
     ViewData["ActiveNav"] = "exams";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
@@ -12,7 +12,7 @@
 }
 
 <div class="crumbs mb-2">
-    <a asp-action="Exams">Exams</a> / @heading
+    <a asp-action="Exams">@T("Exams")</a> / @heading
 </div>
 
 <h1 class="h5 mb-3">@heading</h1>
@@ -23,14 +23,13 @@
 
     @if (Model.AvailableSubjects.Count == 0)
     {
-        <div class="alert alert-warning">You are not assigned to any subject yet. Ask an admin to add your subjects.</div>
+        <div class="alert alert-warning">@T("You are not assigned to any subject yet. Ask an admin to add your subjects.")</div>
     }
 
     @if (locked)
     {
         <div class="alert alert-info small">
-            Marks have been entered, so the subject, grade and marking scheme are fixed and the exam stays published.
-            You can still rename it or move its date.
+            @T("Marks have been entered, so the subject, grade and marking scheme are fixed and the exam stays published. You can still rename it or move its date.")
         </div>
     }
 
@@ -38,7 +37,7 @@
         <div class="row g-3">
             <div class="col-12">
                 <label class="form-label" asp-for="Title"></label>
-                <input class="form-control" asp-for="Title" placeholder="For example: Unit 3 test" />
+                <input class="form-control" asp-for="Title" placeholder="@T("For example: Unit 3 test")" />
                 <span class="text-danger small" asp-validation-for="Title"></span>
             </div>
 
@@ -52,7 +51,7 @@
                 else
                 {
                     <select class="form-select" asp-for="SubjectId">
-                        <option value="0">Choose a subject</option>
+                        <option value="0">@T("Choose a subject")</option>
                         @foreach (var subject in Model.AvailableSubjects)
                         {
                             <option value="@subject.Id">@subject.Name</option>
@@ -119,15 +118,15 @@
                     <input class="form-check-input" asp-for="IsPublished" disabled="@locked" />
                     <label class="form-check-label" asp-for="IsPublished"></label>
                 </div>
-                <div class="form-text">Times are in @Model.ZoneName. A draft stays hidden from students.</div>
+                <div class="form-text">@T("Times are in {0}.", Ui.ZoneLabel(Model.ZoneName)) @T("A draft stays hidden from students.")</div>
             </div>
         </div>
     </div>
 
     <div class="d-flex gap-2">
         <button class="btn btn-panel" type="submit" disabled="@(Model.AvailableSubjects.Count == 0)">
-            @(Model.IsNew ? "Create exam" : "Save changes")
+            @(Model.IsNew ? T("Create exam") : T("Save changes"))
         </button>
-        <a class="btn btn-panel-outline" asp-action="Exams">Cancel</a>
+        <a class="btn btn-panel-outline" asp-action="Exams">@T("Cancel")</a>
     </div>
 </form>

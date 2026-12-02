@@ -11,7 +11,7 @@
 }
 
 <div class="crumbs mb-2">
-    <a asp-action="Schedule">My Schedule</a> / @Model.Heading
+    <a asp-action="Schedule">@T("My Schedule")</a> / @Model.Heading
 </div>
 
 <h1 class="h5 mb-3">@Model.Heading</h1>
@@ -23,22 +23,21 @@
     @if (Model.AvailableSubjects.Count == 0)
     {
         <div class="alert alert-warning">
-            You are not assigned to any subject yet, so a class cannot be created. Ask an admin to add your subjects.
+            @T("You are not assigned to any subject yet, so a class cannot be created. Ask an admin to add your subjects.")
         </div>
     }
 
     @if (fixedUp)
     {
         <div class="alert alert-info">
-            Students have already joined this class, so its subject, grade, type and times are fixed.
-            You can still rename it, raise the limit, or close it to new students.
+            @T("Students have already joined this class, so its subject, grade, type and times are fixed. You can still rename it, raise the limit, or close it to new students.")
         </div>
     }
 
     <div class="row g-3">
         <div class="col-lg-7">
             <div class="card-soft p-3">
-                <h2 class="card-soft-title mb-3">What is being taught</h2>
+                <h2 class="card-soft-title mb-3">@T("What is being taught")</h2>
 
                 <div class="row g-3">
                     <div class="col-sm-6">
@@ -53,7 +52,7 @@
                         else
                         {
                             <select class="form-select" asp-for="SubjectId">
-                                <option value="0">Choose a subject</option>
+                                <option value="0">@T("Choose a subject")</option>
                                 @foreach (var subject in Model.AvailableSubjects)
                                 {
                                     <option value="@subject.Id">@subject.Name</option>
@@ -86,14 +85,14 @@
                         @if (fixedUp)
                         {
                             <input type="hidden" asp-for="Kind" />
-                            <p class="form-control-plaintext">@Model.Kind</p>
+                            <p class="form-control-plaintext">@Ui.KindLabel(Model.Kind)</p>
                         }
                         else
                         {
                             <select class="form-select" asp-for="Kind">
                                 @foreach (var kind in Enum.GetValues<ClassKind>())
                                 {
-                                    <option value="@kind">@kind</option>
+                                    <option value="@kind">@Ui.KindLabel(kind)</option>
                                 }
                             </select>
                         }
@@ -101,32 +100,31 @@
 
                     <div class="col-sm-8">
                         <label class="form-label" asp-for="Title"></label>
-                        <input class="form-control" asp-for="Title" placeholder="Shown instead of the subject name" />
+                        <input class="form-control" asp-for="Title" placeholder="@T("Shown instead of the subject name")" />
                         <span class="text-danger small" asp-validation-for="Title"></span>
                     </div>
 
                     <div class="col-sm-4">
                         <label class="form-label" asp-for="MaxStudents"></label>
                         <input class="form-control" asp-for="MaxStudents" type="number" min="1" max="@ClassGroup.MaxAllowedStudents" />
-                        <div class="form-text">1 makes it a one-to-one class.</div>
+                        <div class="form-text">@T("1 makes it a one-to-one class.")</div>
                         <span class="text-danger small" asp-validation-for="MaxStudents"></span>
                     </div>
                 </div>
             </div>
 
             <div class="card-soft p-3 mt-3">
-                <h2 class="card-soft-title mb-1">When it meets</h2>
+                <h2 class="card-soft-title mb-1">@T("When it meets")</h2>
                 <p class="text-secondary small">
-                    Tick each day the class runs. Times are your local wall clock and must sit inside your
-                    working hours.
+                    @T("Tick each day the class runs. Times are your local wall clock and must sit inside your working hours.")
                 </p>
 
                 <table class="panel-table">
                     <thead>
                         <tr>
-                            <th style="width: 42%">Day</th>
-                            <th>From</th>
-                            <th>To</th>
+                            <th style="width: 42%">@T("Day")</th>
+                            <th>@T("From")</th>
+                            <th>@T("To")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -180,7 +178,7 @@
 
         <div class="col-lg-5">
             <div class="card-soft p-3">
-                <h2 class="card-soft-title mb-3">How long it runs</h2>
+                <h2 class="card-soft-title mb-3">@T("How long it runs")</h2>
 
                 <div class="row g-3">
                     <div class="col-sm-6">
@@ -213,7 +211,7 @@
                 {
                     <input type="hidden" asp-for="RepeatsWeekly" />
                     <p class="small text-secondary mt-3 mb-0">
-                        @(Model.RepeatsWeekly ? "Repeats every week." : "Runs in the first week only.")
+                        @(Model.RepeatsWeekly ? T("Repeats every week.") : T("Runs in the first week only."))
                     </p>
                 }
                 else
@@ -221,26 +219,26 @@
                     <div class="form-check mt-3">
                         <input class="form-check-input" type="checkbox" asp-for="RepeatsWeekly" />
                         <label class="form-check-label" asp-for="RepeatsWeekly"></label>
-                        <div class="form-text">Untick for a one-off: only the first week is scheduled.</div>
+                        <div class="form-text">@T("Untick for a one-off: only the first week is scheduled.")</div>
                     </div>
                 }
 
                 <div class="form-check mt-2">
                     <input class="form-check-input" type="checkbox" asp-for="IsOpenForEnrollment" />
                     <label class="form-check-label" asp-for="IsOpenForEnrollment"></label>
-                    <div class="form-text">Students can ask to join while there is room.</div>
+                    <div class="form-text">@T("Students can ask to join while there is room.")</div>
                 </div>
             </div>
 
             <div class="card-soft p-3 mt-3">
-                <h2 class="card-soft-title mb-2">Your working hours</h2>
+                <h2 class="card-soft-title mb-2">@T("Your working hours")</h2>
 
                 @if (Model.WorkingHours.Count == 0)
                 {
                     <p class="text-secondary small mb-2">
-                        You have none set, so a class cannot be placed anywhere yet.
+                        @T("You have none set, so a class cannot be placed anywhere yet.")
                     </p>
-                    <a class="btn btn-panel-outline" asp-action="Availability">Set working hours</a>
+                    <a class="btn btn-panel-outline" asp-action="Availability">@T("Set working hours")</a>
                 }
                 else
                 {
@@ -259,8 +257,8 @@
 
     <div class="d-flex gap-2 mt-3">
         <button class="btn btn-panel" type="submit" disabled="@(Model.AvailableSubjects.Count == 0)">
-            @(Model.IsNew ? "Create class" : "Save changes")
+            @(Model.IsNew ? T("Create class") : T("Save changes"))
         </button>
-        <a class="btn btn-panel-outline" asp-action="Schedule">Cancel</a>
+        <a class="btn btn-panel-outline" asp-action="Schedule">@T("Cancel")</a>
     </div>
 </form>

@@ -33,7 +33,7 @@ public record TeacherClassRow(
     /// <summary>A private session a student or parent booked in a free slot.</summary>
     public bool IsPrivate { get; init; }
 
-    public string Detail => IsPrivate ? $"{Ui.GradeLabel(GradeLevel)} - Private" : $"{Ui.GradeLabel(GradeLevel)} - {Kind}";
+    public string Detail => IsPrivate ? $"{Ui.GradeLabel(GradeLevel)} - {T("Private")}" : $"{Ui.GradeLabel(GradeLevel)} - {Ui.KindLabel(Kind)}";
     public bool IsFull => Members >= MaxStudents;
 }
 
@@ -49,8 +49,8 @@ public record NeedsAttentionRow(
 {
     public string Missing => (MissingAttendance, MissingReport) switch
     {
-        (true, true) => "Attendance and report",
-        (true, false) => "Attendance",
-        _ => "Report"
+        (true, true) => T("Attendance and report"),
+        (true, false) => T("Attendance"),
+        _ => T("Report")
     };
 }

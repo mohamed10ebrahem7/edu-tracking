@@ -1,6 +1,6 @@
 @model GradebookViewModel
 @{
-    ViewData["Title"] = $"Marks · {Model.Title}";
+    ViewData["Title"] = T("Marks · {0}", Model.Title);
     ViewData["ActiveNav"] = "exams";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.Subjects;
@@ -8,7 +8,7 @@
 
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
-        <div class="crumbs mb-1"><a asp-action="Exams">Exams</a> / @Model.Title</div>
+        <div class="crumbs mb-1"><a asp-action="Exams">@T("Exams")</a> / @Model.Title</div>
         <h1 class="h5 fw-bold mb-1">@Model.Title</h1>
         <span class="text-secondary small">
             @Model.Subject · @Ui.GradeLabel(Model.GradeLevel)
@@ -16,24 +16,24 @@
             {
                 <text>· @when.ToString("ddd, MMM d · HH:mm")</text>
             }
-            · out of @Model.TotalMarks.ToString("0.##"), pass at @Model.PassMarks.ToString("0.##")
+            · @T("out of {0:0.##}, pass at {1:0.##}", Model.TotalMarks, Model.PassMarks)
         </span>
     </div>
     <div class="ms-auto d-flex align-items-center gap-2">
         @if (Model.ResultsReleased)
         {
-            <span class="badge-soft tone-blue">Results out since @Model.ResultsReleasedLocal!.Value.ToString("MMM d")</span>
+            <span class="badge-soft tone-blue">@T("Results out since {0:MMM d}", Model.ResultsReleasedLocal!.Value)</span>
             <form asp-action="ReleaseResults" asp-route-id="@Model.ExamId" method="post"
                   data-confirm="@T("Hide the results from students again?")">
                 <input type="hidden" name="release" value="false" />
-                <button class="btn btn-panel-outline" type="submit">Hide results</button>
+                <button class="btn btn-panel-outline" type="submit">@T("Hide results")</button>
             </form>
         }
         else if (Model.CanRelease)
         {
             <form asp-action="ReleaseResults" asp-route-id="@Model.ExamId" method="post"
                   data-confirm="@T("Release the results? Every marked student will see their mark.")">
-                <button class="btn btn-panel" type="submit"><i class="bi bi-send"></i> Release results</button>
+                <button class="btn btn-panel" type="submit"><i class="bi bi-send"></i> @T("Release results")</button>
             </form>
         }
     </div>
@@ -41,25 +41,25 @@
 
 @if (!Model.IsPublished)
 {
-    <div class="alert alert-secondary small">This exam is a draft. <a asp-action="EditExam" asp-route-id="@Model.ExamId">Publish it</a> to start marking.</div>
+    <div class="alert alert-secondary small">@T("This exam is a draft.") <a asp-action="EditExam" asp-route-id="@Model.ExamId">@T("Publish it")</a> @T("to start marking.")</div>
 }
 else if (!Model.HasStarted)
 {
-    <div class="alert alert-secondary small">Marking opens once the exam has started.</div>
+    <div class="alert alert-secondary small">@T("Marking opens once the exam has started.")</div>
 }
 else if (!Model.ResultsReleased)
 {
-    <div class="alert alert-info small">Students cannot see these marks until you release the results, so you can enter them over several sittings.</div>
+    <div class="alert alert-info small">@T("Students cannot see these marks until you release the results, so you can enter them over several sittings.")</div>
 }
 
 <div class="card-soft">
     <div class="card-soft-header pb-3 d-flex align-items-center">
-        <h2 class="card-soft-title">Students (@Model.Rows.Count)</h2>
+        <h2 class="card-soft-title">@T("Students ({0})", Model.Rows.Count)</h2>
         <span class="text-secondary small ms-auto">
-            @Model.MarkedCount marked
+            @T("{0} marked", Model.MarkedCount)
             @if (Model.AveragePercent is { } avg)
             {
-                <text>· class average @avg.ToString("0.#")%</text>
+                <text>· @T("class average {0:0.#}%", avg)</text>
             }
         </span>
     </div>
@@ -67,7 +67,7 @@ else if (!Model.ResultsReleased)
     @if (Model.Rows.Count == 0)
     {
         <p class="text-secondary small px-3 pb-3 mb-0">
-            None of your current students are in a @Model.Subject class for @Ui.GradeLabel(Model.GradeLevel).
+            @T("None of your current students are in a {0} class for {1}.", Model.Subject, Ui.GradeLabel(Model.GradeLevel))
         </p>
     }
     else
@@ -76,7 +76,7 @@ else if (!Model.ResultsReleased)
             <div class="table-responsive">
                 <table class="panel-table">
                     <thead>
-                        <tr><th>Student</th><th style="width: 8rem">Score</th><th style="width: 6rem">Grade</th><th>Feedback</th><th>Result</th></tr>
+                        <tr><th>@T("Student")</th><th style="width: 8rem">@T("Score")</th><th style="width: 6rem">@T("Grade")</th><th>@T("Feedback")</th><th>@T("Result")</th></tr>
                     </thead>
                     <tbody>
                         @for (var i = 0; i < Model.Rows.Count; i++)
@@ -88,36 +88,36 @@ else if (!Model.ResultsReleased)
                                     <span class="d-block fw-semibold">@row.Name</span>
                                     @if (!row.IsExpected)
                                     {
-                                        <span class="text-secondary small">added to this sheet</span>
+                                        <span class="text-secondary small">@T("added to this sheet")</span>
                                     }
                                 </td>
                                 <td>
                                     <div class="input-group input-group-sm">
                                         <input class="form-control" type="number" step="0.25" min="0" max="@Model.TotalMarks"
                                                name="rows[@i].Score" value="@row.Score?.ToString("0.##")" disabled="@(!Model.CanMark)"
-                                               aria-label="Score for @row.Name" />
+                                               aria-label="@T("Score for {0}", row.Name)" />
                                         <span class="input-group-text">/@Model.TotalMarks.ToString("0.##")</span>
                                     </div>
                                 </td>
                                 <td>
                                     <input class="form-control form-control-sm" name="rows[@i].LetterGrade" value="@row.LetterGrade"
-                                           maxlength="@TeacherExamService.MaxGradeLength" placeholder="A" disabled="@(!Model.CanMark)"
-                                           aria-label="Letter grade for @row.Name" />
+                                           maxlength="@TeacherExamService.MaxGradeLength" placeholder="@T("A")" disabled="@(!Model.CanMark)"
+                                           aria-label="@T("Letter grade for {0}", row.Name)" />
                                 </td>
                                 <td>
                                     <input class="form-control form-control-sm" name="rows[@i].Feedback" value="@row.Feedback"
-                                           maxlength="@TeacherExamService.MaxFeedbackLength" placeholder="Feedback (optional)"
-                                           disabled="@(!Model.CanMark)" aria-label="Feedback for @row.Name" />
+                                           maxlength="@TeacherExamService.MaxFeedbackLength" placeholder="@T("Feedback (optional)")"
+                                           disabled="@(!Model.CanMark)" aria-label="@T("Feedback for {0}", row.Name)" />
                                 </td>
                                 <td>
                                     @if (row.Score is { } score)
                                     {
                                         var passed = score >= Model.PassMarks;
-                                        <span class="badge-soft tone-@(passed ? "green" : "red")">@(passed ? "Pass" : "Below pass")</span>
+                                        <span class="badge-soft tone-@(passed ? "green" : "red")">@(passed ? T("Pass") : T("Below pass"))</span>
                                     }
                                     else
                                     {
-                                        <span class="text-secondary small">Not marked</span>
+                                        <span class="text-secondary small">@T("Not marked")</span>
                                     }
                                 </td>
                             </tr>
@@ -128,8 +128,8 @@ else if (!Model.ResultsReleased)
             @if (Model.CanMark)
             {
                 <div class="d-flex align-items-center gap-2 p-3 border-top">
-                    <span class="text-secondary small">Leave a score empty for a student you have not marked yet.</span>
-                    <button class="btn btn-panel ms-auto" type="submit">Save marks</button>
+                    <span class="text-secondary small">@T("Leave a score empty for a student you have not marked yet.")</span>
+                    <button class="btn btn-panel ms-auto" type="submit">@T("Save marks")</button>
                 </div>
             }
         </form>
@@ -140,15 +140,15 @@ else if (!Model.ResultsReleased)
 {
     <form asp-action="AddExamStudent" asp-route-id="@Model.ExamId" method="post" class="card-soft p-3 mt-3 d-flex flex-wrap align-items-end gap-2">
         <div class="flex-grow-1">
-            <label for="studentId" class="form-label small">Another of your students sat this exam?</label>
+            <label for="studentId" class="form-label small">@T("Another of your students sat this exam?")</label>
             <select id="studentId" name="studentId" class="form-select" required>
-                <option value="">Choose a student…</option>
+                <option value="">@T("Choose a student…")</option>
                 @foreach (var s in Model.OtherStudents)
                 {
                     <option value="@s.Id">@s.Name</option>
                 }
             </select>
         </div>
-        <button class="btn btn-panel-outline" type="submit">Add to sheet</button>
+        <button class="btn btn-panel-outline" type="submit">@T("Add to sheet")</button>
     </form>
 }

@@ -108,11 +108,11 @@ public class TeacherClassesService(IApplicationDbContext db)
             NeedsAttention = needs,
             Stats =
             [
-                new("Running classes", current.Count.ToString(), null, "bi-collection", "purple"),
-                new("Students", students.ToString(), null, "bi-people", "green"),
-                new("Waiting to join", current.Sum(r => r.PendingRequests).ToString(), null, "bi-hourglass-split", "orange"),
-                new("Needs attention", needs.Count.ToString(),
-                    needs.Count == 0 ? "All meetings written up" : "Past meetings to finish", "bi-exclamation-circle",
+                new(N("Running classes"), current.Count.ToString(), null, "bi-collection", "purple"),
+                new(N("Students"), students.ToString(), null, "bi-people", "green"),
+                new(N("Waiting to join"), current.Sum(r => r.PendingRequests).ToString(), null, "bi-hourglass-split", "orange"),
+                new(N("Needs attention"), needs.Count.ToString(),
+                    needs.Count == 0 ? T("All meetings written up") : T("Past meetings to finish"), "bi-exclamation-circle",
                     needs.Count == 0 ? "blue" : "red")
             ]
         };

@@ -65,7 +65,7 @@ public record ScheduleCell
     public bool IsPrivate { get; init; }
 
     public string Seats => $"{Members}/{Capacity}";
-    public string? Detail => Grade is null ? null : IsPrivate ? $"{Ui.GradeLabel(Grade.Value)} - Private" : $"{Ui.GradeLabel(Grade.Value)} - {Kind}";
+    public string? Detail => Grade is null ? null : IsPrivate ? $"{Ui.GradeLabel(Grade.Value)} - {T("Private")}" : $"{Ui.GradeLabel(Grade.Value)} - {Ui.KindLabel(Kind)}";
     public string TimeLabel => $"{Start:HH\\:mm} - {End:HH\\:mm}";
     public bool HasClass => GroupId is not null;
 }

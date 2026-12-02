@@ -33,7 +33,7 @@ public class GroupDetailViewModel
     public IReadOnlyList<OccurrenceRow> Occurrences { get; init; } = [];
 
     public string Name => string.IsNullOrWhiteSpace(Title) ? Subject : Title;
-    public string Detail => IsPrivate ? $"{Ui.GradeLabel(GradeLevel)} - Private session" : $"{Ui.GradeLabel(GradeLevel)} - {Kind}";
+    public string Detail => IsPrivate ? T("{0} - Private session", Ui.GradeLabel(GradeLevel)) : $"{Ui.GradeLabel(GradeLevel)} - {Ui.KindLabel(Kind)}";
     public string Seats => $"{Members}/{MaxStudents}";
     public bool IsFull => Members >= MaxStudents;
 }

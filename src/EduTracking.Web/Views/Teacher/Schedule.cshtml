@@ -1,6 +1,6 @@
 @model ScheduleWeekViewModel
 @{
-    ViewData["Title"] = "My Schedule";
+    ViewData["Title"] = T("My Schedule");
     ViewData["ActiveNav"] = "schedule";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.Subjects;
@@ -8,18 +8,18 @@
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <div>
-        <h1 class="h5 mb-1">My Schedule</h1>
+        <h1 class="h5 mb-1">@T("My Schedule")</h1>
         <p class="text-secondary small mb-0">
-            Times shown in @Model.ZoneName. Classes you create appear here for every date they fall on.
+            @T("Times shown in {0}.", Ui.ZoneLabel(Model.ZoneName)) @T("Classes you create appear here for every date they fall on.")
         </p>
     </div>
 
     <div class="ms-auto d-flex gap-2">
         <a class="btn btn-panel-outline" asp-action="Availability">
-            <i class="bi bi-clock-history"></i> Manage availability
+            <i class="bi bi-clock-history"></i> @T("Manage availability")
         </a>
         <a class="btn btn-panel" asp-action="CreateGroup">
-            <i class="bi bi-plus-lg"></i> New class
+            <i class="bi bi-plus-lg"></i> @T("New class")
         </a>
     </div>
 </div>
@@ -30,11 +30,11 @@
     <div class="toolbar">
         <div class="btn-group">
             <a class="btn btn-panel-outline" asp-action="Schedule"
-               asp-route-week="@Model.PreviousWeekStart.ToString("yyyy-MM-dd")" aria-label="Previous week">
+               asp-route-week="@Model.PreviousWeekStart.ToString("yyyy-MM-dd")" aria-label="@T("Previous week")">
                 <i class="bi bi-chevron-left"></i>
             </a>
             <a class="btn btn-panel-outline" asp-action="Schedule"
-               asp-route-week="@Model.NextWeekStart.ToString("yyyy-MM-dd")" aria-label="Next week">
+               asp-route-week="@Model.NextWeekStart.ToString("yyyy-MM-dd")" aria-label="@T("Next week")">
                 <i class="bi bi-chevron-right"></i>
             </a>
         </div>
@@ -44,15 +44,15 @@
         @if (!Model.IsCurrentWeek)
         {
             <a class="link-muted" asp-action="Schedule"
-               asp-route-week="@Model.ThisWeekStart.ToString("yyyy-MM-dd")">Back to this week</a>
+               asp-route-week="@Model.ThisWeekStart.ToString("yyyy-MM-dd")">@T("Back to this week")</a>
         }
 
         <div class="ms-auto schedule-legend">
-            <span><i class="legend-swatch cell-booked"></i> Booked</span>
-            <span><i class="legend-swatch cell-scheduled"></i> Scheduled</span>
-            <span><i class="legend-swatch cell-free"></i> Available</span>
-            <span><i class="legend-swatch cell-unavailable"></i> Unavailable</span>
-            <span><i class="legend-swatch cell-break"></i> Break</span>
+            <span><i class="legend-swatch cell-booked"></i> @T("Booked")</span>
+            <span><i class="legend-swatch cell-scheduled"></i> @T("Scheduled")</span>
+            <span><i class="legend-swatch cell-free"></i> @T("Available")</span>
+            <span><i class="legend-swatch cell-unavailable"></i> @T("Unavailable")</span>
+            <span><i class="legend-swatch cell-break"></i> @T("Break")</span>
         </div>
     </div>
 
@@ -60,18 +60,17 @@
     {
         <div class="p-4 text-center">
             <span class="icon-bubble tone-purple mx-auto mb-2"><i class="bi bi-clock-history"></i></span>
-            <p class="fw-semibold mb-1">Set your working hours first</p>
+            <p class="fw-semibold mb-1">@T("Set your working hours first")</p>
             <p class="text-secondary small mb-3">
-                The schedule fills itself in from the hours you work: free time turns into available
-                slots, and a class can only be placed inside them.
+                @T("The schedule fills itself in from the hours you work: free time turns into available slots, and a class can only be placed inside them.")
             </p>
-            <a class="btn btn-panel" asp-action="Availability">Set working hours</a>
+            <a class="btn btn-panel" asp-action="Availability">@T("Set working hours")</a>
         </div>
     }
     else if (Model.Rows.Count == 0)
     {
         <div class="p-4 text-center text-secondary">
-            Nothing falls in this week. Try another week, or create a class.
+            @T("Nothing falls in this week. Try another week, or create a class.")
         </div>
     }
     else
@@ -80,7 +79,7 @@
             <table class="schedule-grid">
                 <thead>
                     <tr>
-                        <th class="time-col">Time</th>
+                        <th class="time-col">@T("Time")</th>
                         @foreach (var day in Model.Days)
                         {
                             <th class="@(day.IsToday ? "is-today" : null)">
@@ -112,7 +111,7 @@
                                                         <span class="cell-seats"><i class="bi bi-people"></i> @cell.Seats</span>
                                                         @if (cell.PendingRequests > 0)
                                                         {
-                                                            <span class="badge-soft tone-orange">@cell.PendingRequests waiting</span>
+                                                            <span class="badge-soft tone-orange">@T("{0} waiting", cell.PendingRequests)</span>
                                                         }
                                                     </span>
                                                 </a>
@@ -124,12 +123,12 @@
                                                    asp-route-start="@cell.Start.ToString("HH:mm")"
                                                    asp-route-end="@cell.End.ToString("HH:mm")">
                                                     <span class="cell-plus">+</span>
-                                                    <span class="cell-detail">Available Slot</span>
+                                                    <span class="cell-detail">@T("Available Slot")</span>
                                                 </a>
                                                 break;
 
                                             case CellKind.Break:
-                                                <span class="cell-flat">Break</span>
+                                                <span class="cell-flat">@T("Break")</span>
                                                 break;
 
                                             case CellKind.Unavailable when cell.SessionId is not null:
@@ -158,14 +157,12 @@
     <div class="d-flex gap-3">
         <span class="icon-bubble tone-blue"><i class="bi bi-info-circle"></i></span>
         <div class="small text-secondary">
-            <p class="fw-semibold text-body mb-1">How it works</p>
+            <p class="fw-semibold text-body mb-1">@T("How it works")</p>
             <p class="mb-1">
-                Working hours decide where classes can go. A purple <strong>Available Slot</strong> is free
-                time inside them: click the <strong>+</strong> to create a class starting there.
+                @T("Working hours decide where classes can go.") @T("A purple “Available Slot” is free time inside them: click + to create a class starting there.")
             </p>
             <p class="mb-0">
-                A class holds its own students, so a student joins once and keeps their place for every
-                meeting. A class turns green as soon as someone joins, and stays joinable until it is full.
+                @T("A class holds its own students, so a student joins once and keeps their place for every meeting. A class turns green as soon as someone joins, and stays joinable until it is full.")
             </p>
         </div>
     </div>

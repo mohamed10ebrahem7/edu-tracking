@@ -154,8 +154,8 @@ public class TeacherExamService(IApplicationDbContext db)
         await db.SaveChangesAsync();
 
         return GroupResult.Ok(exam.Id, form.IsPublished
-            ? "Exam created. Your students can see it under their upcoming exams."
-            : "Exam saved as a draft. Students will not see it until you publish it.");
+            ? T("Exam created. Your students can see it under their upcoming exams.")
+            : T("Exam saved as a draft. Students will not see it until you publish it."));
     }
 
     public async Task<GroupResult> UpdateAsync(Guid teacherId, ExamFormViewModel form)
@@ -163,7 +163,7 @@ public class TeacherExamService(IApplicationDbContext db)
         var exam = await db.Exams.FirstOrDefaultAsync(e => e.Id == form.Id && e.CreatedByTeacherId == teacherId);
         if (exam is null)
         {
-            return GroupResult.Fail("That exam no longer exists.");
+            return GroupResult.Fail(T("That exam no longer exists."));
         }
 
         var (when, error) = await ValidateAsync(teacherId, form);
@@ -177,12 +177,12 @@ public class TeacherExamService(IApplicationDbContext db)
             if (form.TotalMarks != exam.TotalMarks || form.PassMarks != exam.PassMarks
                 || form.SubjectId != exam.SubjectId || form.GradeLevel != exam.GradeLevel)
             {
-                return GroupResult.Fail("Marks have been entered, so the subject, grade, total and pass mark can no longer change.");
+                return GroupResult.Fail(T("Marks have been entered, so the subject, grade, total and pass mark can no longer change."));
             }
 
             if (!form.IsPublished)
             {
-                return GroupResult.Fail("Marks have been entered, so the exam must stay published.");
+                return GroupResult.Fail(T("Marks have been entered, so the exam must stay published."));
             }
         }
 
@@ -196,7 +196,7 @@ public class TeacherExamService(IApplicationDbContext db)
         exam.IsPublished = form.IsPublished;
 
         await db.SaveChangesAsync();
-        return GroupResult.Ok(exam.Id, "Exam updated.");
+        return GroupResult.Ok(exam.Id, T("Exam updated."));
     }
 
     public async Task<GroupResult> DeleteAsync(Guid teacherId, int id)
@@ -204,17 +204,17 @@ public class TeacherExamService(IApplicationDbContext db)
         var exam = await db.Exams.FirstOrDefaultAsync(e => e.Id == id && e.CreatedByTeacherId == teacherId);
         if (exam is null)
         {
-            return GroupResult.Fail("That exam no longer exists.");
+            return GroupResult.Fail(T("That exam no longer exists."));
         }
 
         if (await db.ExamAttempts.AnyAsync(a => a.ExamId == id && a.Score != null))
         {
-            return GroupResult.Fail("Marks have been entered for this exam, so it cannot be deleted.");
+            return GroupResult.Fail(T("Marks have been entered for this exam, so it cannot be deleted."));
         }
 
         db.Exams.Remove(exam);
         await db.SaveChangesAsync();
-        return GroupResult.Ok(0, "Exam deleted.");
+        return GroupResult.Ok(0, T("Exam deleted."));
     }
 
     // ---------- marking ----------
@@ -306,22 +306,22 @@ public class TeacherExamService(IApplicationDbContext db)
         {
             if (!allowed.Contains(row.StudentId))
             {
-                return GroupResult.Fail("One of the students is not one of yours.");
+                return GroupResult.Fail(T("One of the students is not one of yours."));
             }
 
             if (row.Score is { } score && (score < 0 || score > exam.TotalMarks))
             {
-                return GroupResult.Fail($"Scores must be between 0 and {exam.TotalMarks:0.##}.");
+                return GroupResult.Fail(T("Scores must be between 0 and {0:0.##}.", exam.TotalMarks));
             }
 
             if (row.LetterGrade?.Trim().Length > MaxGradeLength)
             {
-                return GroupResult.Fail($"Keep letter grades to {MaxGradeLength} characters.");
+                return GroupResult.Fail(T("Keep letter grades to {0} characters.", MaxGradeLength));
             }
 
             if (row.Feedback?.Trim().Length > MaxFeedbackLength)
             {
-                return GroupResult.Fail($"Keep feedback to {MaxFeedbackLength} characters.");
+                return GroupResult.Fail(T("Keep feedback to {0} characters.", MaxFeedbackLength));
             }
         }
 
@@ -356,8 +356,8 @@ public class TeacherExamService(IApplicationDbContext db)
 
         var marked = attempts.Values.Count(a => a.Score is not null);
         return GroupResult.Ok(examId, exam.ResultsReleasedAtUtc is null
-            ? $"Marks saved ({marked} marked). Students see them once you release the results."
-            : $"Marks saved ({marked} marked). Students see the changes straight away.");
+            ? T("Marks saved ({0} marked). Students see them once you release the results.", marked)
+            : T("Marks saved ({0} marked). Students see the changes straight away.", marked));
     }
 
     /// <summary>Adds one of the teacher's other students who also sat this exam.</summary>
@@ -371,17 +371,17 @@ public class TeacherExamService(IApplicationDbContext db)
 
         if (!(await AllowedStudentsAsync(teacherId, exam)).Contains(studentId))
         {
-            return GroupResult.Fail("Only your own students can be added.");
+            return GroupResult.Fail(T("Only your own students can be added."));
         }
 
         if (await db.ExamAttempts.AnyAsync(a => a.ExamId == examId && a.StudentId == studentId))
         {
-            return GroupResult.Fail("That student is already on the sheet.");
+            return GroupResult.Fail(T("That student is already on the sheet."));
         }
 
         db.ExamAttempts.Add(new ExamAttempt { ExamId = examId, StudentId = studentId, SubmittedAtUtc = exam.ScheduledAtUtc });
         await db.SaveChangesAsync();
-        return GroupResult.Ok(examId, "Student added to the sheet.");
+        return GroupResult.Ok(examId, T("Student added to the sheet."));
     }
 
     /// <summary>Shows the marks to students, or hides them again.</summary>
@@ -397,7 +397,7 @@ public class TeacherExamService(IApplicationDbContext db)
         {
             if (!await db.ExamAttempts.AnyAsync(a => a.ExamId == examId && a.Score != null))
             {
-                return GroupResult.Fail("Enter at least one mark before releasing the results.");
+                return GroupResult.Fail(T("Enter at least one mark before releasing the results."));
             }
 
             exam.ResultsReleasedAtUtc ??= DateTime.UtcNow;
@@ -409,8 +409,8 @@ public class TeacherExamService(IApplicationDbContext db)
 
         await db.SaveChangesAsync();
         return GroupResult.Ok(examId, released
-            ? "Results released. Students can see their marks under Reports & Marks."
-            : "Results hidden from students again.");
+            ? T("Results released. Students can see their marks under Reports & Marks.")
+            : T("Results hidden from students again."));
     }
 
     // ---------- rules ----------
@@ -439,17 +439,17 @@ public class TeacherExamService(IApplicationDbContext db)
         var exam = await db.Exams.FirstOrDefaultAsync(e => e.Id == examId && e.CreatedByTeacherId == teacherId);
         if (exam is null)
         {
-            return (null, "That exam no longer exists.");
+            return (null, T("That exam no longer exists."));
         }
 
         if (!exam.IsPublished)
         {
-            return (null, "Publish the exam before marking it.");
+            return (null, T("Publish the exam before marking it."));
         }
 
         if (exam.ScheduledAtUtc > DateTime.UtcNow)
         {
-            return (null, "Marking opens once the exam has started.");
+            return (null, T("Marking opens once the exam has started."));
         }
 
         return (exam, null);
@@ -461,33 +461,33 @@ public class TeacherExamService(IApplicationDbContext db)
     {
         if (string.IsNullOrWhiteSpace(form.Title))
         {
-            return (null, "Give the exam a title.");
+            return (null, T("Give the exam a title."));
         }
 
         if (!await db.TeacherSubjects.AnyAsync(ts => ts.TeacherId == teacherId && ts.SubjectId == form.SubjectId))
         {
-            return (null, "Pick one of the subjects you are assigned to teach.");
+            return (null, T("Pick one of the subjects you are assigned to teach."));
         }
 
         if (!Enum.IsDefined(form.GradeLevel))
         {
-            return (null, "Pick a grade.");
+            return (null, T("Pick a grade."));
         }
 
         if (form.TotalMarks <= 0 || form.PassMarks < 0 || form.PassMarks > form.TotalMarks)
         {
-            return (null, "The pass mark must be between 0 and the total marks.");
+            return (null, T("The pass mark must be between 0 and the total marks."));
         }
 
         if (form.Date is not { } date || form.StartTime is not { } time)
         {
-            return (null, "Pick the date and start time of the exam.");
+            return (null, T("Pick the date and start time of the exam."));
         }
 
         var clock = await db.TeacherClockAsync(teacherId);
         if (!clock.Exists(date, time))
         {
-            return (null, $"{time:HH\\:mm} does not exist on {date:MMM d} in {clock.ZoneName} because the clocks change. Pick another time.");
+            return (null, T("{0:HH:mm} does not exist on {1:MMM d} in {2} because the clocks change. Pick another time.", time, date, Ui.ZoneLabel(clock.ZoneName)));
         }
 
         return (clock.ToUtc(date, time), null);

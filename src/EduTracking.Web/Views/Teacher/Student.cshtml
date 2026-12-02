@@ -9,7 +9,7 @@
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
     <span class="avatar-initials tone-purple">@Ui.Initials(Model.Name)</span>
     <div>
-        <div class="crumbs mb-1"><a asp-action="Students">Students</a> / @Model.Name</div>
+        <div class="crumbs mb-1"><a asp-action="Students">@T("Students")</a> / @Model.Name</div>
         <h1 class="h5 fw-bold mb-0">@Model.Name</h1>
         <span class="text-secondary small">
             @Ui.GradeLabel(Model.Grade)
@@ -19,7 +19,7 @@
             }
             @if (Model.Guardians.Count > 0)
             {
-                <text>· parents: @string.Join(", ", Model.Guardians)</text>
+                <text>· @T("parents: {0}", Ui.Join(Model.Guardians))</text>
             }
         </span>
     </div>
@@ -31,11 +31,11 @@
     <div class="col-xl-7">
         <div class="card-soft mb-3">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Recent meetings</h2>
+                <h2 class="card-soft-title">@T("Recent meetings")</h2>
             </div>
             @if (Model.RecentMeetings.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">No attendance taken for this student yet.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("No attendance taken for this student yet.")</p>
             }
             else
             {
@@ -67,16 +67,16 @@
 
         <div class="card-soft">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Your exams</h2>
+                <h2 class="card-soft-title">@T("Your exams")</h2>
             </div>
             @if (Model.Exams.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">No marks from your exams yet.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("No marks from your exams yet.")</p>
             }
             else
             {
                 <table class="panel-table">
-                    <thead><tr><th>Exam</th><th>Score</th><th>Grade</th><th></th></tr></thead>
+                    <thead><tr><th>@T("Exam")</th><th>@T("Score")</th><th>@T("Grade")</th><th></th></tr></thead>
                     <tbody>
                         @foreach (var e in Model.Exams)
                         {
@@ -93,18 +93,18 @@
                                     }
                                     else
                                     {
-                                        <span class="text-secondary small">Not marked</span>
+                                        <span class="text-secondary small">@T("Not marked")</span>
                                     }
                                 </td>
                                 <td>@(e.Grade ?? "—")</td>
                                 <td>
                                     @if (e.Score is { } s)
                                     {
-                                        <span class="badge-soft tone-@(s >= e.PassMarks ? "green" : "red")">@(s >= e.PassMarks ? "Pass" : "Below pass")</span>
+                                        <span class="badge-soft tone-@(s >= e.PassMarks ? "green" : "red")">@(s >= e.PassMarks ? T("Pass") : T("Below pass"))</span>
                                     }
                                     @if (!e.Released)
                                     {
-                                        <span class="badge-soft tone-gray">Not released</span>
+                                        <span class="badge-soft tone-gray">@T("Not released")</span>
                                     }
                                 </td>
                             </tr>
@@ -118,7 +118,7 @@
     <div class="col-xl-5">
         <div class="card-soft">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Your classes</h2>
+                <h2 class="card-soft-title">@T("Your classes")</h2>
             </div>
             <ul class="tidy-list">
                 @foreach (var c in Model.Classes)
@@ -127,13 +127,13 @@
                         <div class="d-flex align-items-center gap-2 mb-1">
                             <a class="fw-semibold text-decoration-none" asp-action="Group" asp-route-id="@c.GroupId">@c.Name</a>
                             <span class="badge-soft tone-@(c.Status == MemberStatus.Active ? "green" : "gray") ms-auto">
-                                @(c.Status == MemberStatus.Active ? "In class" : c.Status.ToString())
+                                @Ui.MemberLabel(c.Status)
                             </span>
                         </div>
                         <div class="text-secondary small">
-                            @c.Subject · joined @c.JoinedAtUtc.ToString("MMM d, yyyy") ·
-                            attendance @(c.Attendance.Rate is { } rate ? $"{rate}%" : "—")
-                            (@c.Attendance.Present present, @c.Attendance.Late late, @c.Attendance.Absent absent, @c.Attendance.Excused excused)
+                            @c.Subject · @T("joined {0:MMM d, yyyy}", c.JoinedAtUtc) ·
+                            @T("attendance {0}", c.Attendance.Rate is { } rate ? $"{rate}%" : "—")
+                            (@T("{0} present · {1} late · {2} absent · {3} excused", c.Attendance.Present, c.Attendance.Late, c.Attendance.Absent, c.Attendance.Excused))
                         </div>
                     </li>
                 }

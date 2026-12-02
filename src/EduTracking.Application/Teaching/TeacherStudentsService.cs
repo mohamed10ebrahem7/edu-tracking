@@ -134,11 +134,11 @@ public class TeacherStudentsService(IApplicationDbContext db)
                     e.Score, e.TotalMarks, e.PassMarks, e.Grade, e.Released))],
             Stats =
             [
-                new("Attendance", overall.Rate is { } rate ? $"{rate}%" : "—",
-                    overall.Marked == 0 ? "No meetings marked yet" : $"{overall.Marked} meetings marked", "bi-calendar-check", "green"),
-                new("Average rating", overall.AverageRating is { } r ? $"{r:0.0} / 5" : "—", null, "bi-star", "orange"),
-                new("Exam average", average is { } a ? $"{a:0.0}%" : "—",
-                    marked.Count == 0 ? "No marks yet" : $"{marked.Count} exam{(marked.Count == 1 ? "" : "s")}", "bi-award", "purple")
+                new(N("Attendance"), overall.Rate is { } rate ? $"{rate}%" : "—",
+                    overall.Marked == 0 ? T("No meetings marked yet") : T("{0} meetings marked", overall.Marked), "bi-calendar-check", "green"),
+                new(N("Average rating"), overall.AverageRating is { } r ? $"{r:0.0} / 5" : "—", null, "bi-star", "orange"),
+                new(N("Exam average"), average is { } a ? $"{a:0.0}%" : "—",
+                    marked.Count == 0 ? T("No marks yet") : (marked.Count == 1 ? T("1 exam") : T("{0} exams", marked.Count)), "bi-award", "purple")
             ]
         };
     }

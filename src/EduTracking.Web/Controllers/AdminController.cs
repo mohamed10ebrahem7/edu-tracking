@@ -552,7 +552,7 @@ public class AdminController(
         }
     }
 
-    private string CurrentUserName => User.Identity?.Name ?? "Admin";
+    private string CurrentUserName => User.FindFirstValue(EduTracking.Application.Accounts.AccountClaims.FullName) ?? User.Identity?.Name ?? T("Admin");
 
     private Guid CurrentUserId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
         ? id

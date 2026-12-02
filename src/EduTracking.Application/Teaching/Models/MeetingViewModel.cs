@@ -36,7 +36,7 @@ public class MeetingViewModel
     public IReadOnlyList<MeetingStudentRow> Roster { get; init; } = [];
 
     public string TimeLabel => $"{Start:HH\\:mm} - {End:HH\\:mm}";
-    public string Detail => $"{Ui.GradeLabel(GradeLevel)} - {Kind}";
+    public string Detail => $"{Ui.GradeLabel(GradeLevel)} - {Ui.KindLabel(Kind)}";
     public bool IsCancelled => Status is SessionStatus.CancelledByTeacher or SessionStatus.Cancelled;
 
     /// <summary>A meeting can be called off until it has ended, unless attendance is already taken.</summary>

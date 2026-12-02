@@ -60,7 +60,7 @@ public class ClassGroupFormViewModel
     public bool HasMembers { get; set; }
 
     public bool IsNew => Id == 0;
-    public string Heading => IsNew ? "Create a class" : "Edit class";
+    public string Heading => IsNew ? T("Create a class") : T("Edit class");
 
     /// <summary>Seven rows Monday to Sunday, matching the schedule's columns.</summary>
     public static List<ClassDayInput> EmptyWeek() =>
@@ -78,7 +78,7 @@ public class ClassDayInput
     [DataType(DataType.Time)]
     public TimeOnly? EndTime { get; set; }
 
-    public string Name => DayOfWeek.ToString();
+    public string Name => Ui.DayName(DayOfWeek);
 }
 
 public record SubjectChoice(int Id, string Name);

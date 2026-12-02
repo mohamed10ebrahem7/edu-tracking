@@ -1,6 +1,6 @@
 @model MeetingViewModel
 @{
-    ViewData["Title"] = $"{Model.ClassName} · {Model.Date:MMM d}";
+    ViewData["Title"] = T("{0} · {1:MMM d}", Model.ClassName, Model.Date);
     ViewData["ActiveNav"] = "schedule";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.Subjects;
@@ -10,26 +10,26 @@
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
         <div class="crumbs mb-1">
-            <a asp-action="Schedule" asp-route-week="@Model.Date.ToString("yyyy-MM-dd")">My Schedule</a> /
+            <a asp-action="Schedule" asp-route-week="@Model.Date.ToString("yyyy-MM-dd")">@T("My Schedule")</a> /
             <a asp-action="Group" asp-route-id="@Model.GroupId">@Model.ClassName</a> /
             @Model.Date.ToString("MMM d")
         </div>
         <h1 class="h5 fw-bold mb-1">@Model.ClassName · @Model.Date.ToString("dddd, MMM d")</h1>
         <span class="text-secondary small">
-            @Model.TimeLabel (@Model.ZoneName) · @Model.Subject · @Model.Detail · @Model.Roster.Count student@(Model.Roster.Count == 1 ? "" : "s")
+            <span class="ltr-text">@Model.TimeLabel</span> (@Ui.ZoneLabel(Model.ZoneName)) · @Model.Subject · @Model.Detail · @(Model.Roster.Count == 1 ? T("1 student") : T("{0} students", Model.Roster.Count))
         </span>
     </div>
     <div class="ms-auto d-flex align-items-center gap-2">
         <span class="badge-soft tone-@tone">@label</span>
-        <a class="btn btn-panel-outline" asp-action="Group" asp-route-id="@Model.GroupId">Open class</a>
+        <a class="btn btn-panel-outline" asp-action="Group" asp-route-id="@Model.GroupId">@T("Open class")</a>
     </div>
 </div>
 
 @if (Model.IsCancelled)
 {
     <div class="alert alert-danger small">
-        <strong>Cancelled.</strong> @Model.CancellationReason
-        <span class="d-block text-secondary">Students see this meeting crossed out on their schedule, with your reason.</span>
+        <strong>@T("Cancelled.")</strong> @Model.CancellationReason
+        <span class="d-block text-secondary">@T("Students see this meeting crossed out on their schedule, with your reason.")</span>
     </div>
 }
 
@@ -38,17 +38,17 @@
         <div class="card-soft">
             <div class="card-soft-header pb-3 d-flex align-items-center">
                 <h2 class="card-soft-title">
-                    @(Model.CanTakeAttendance ? "Attendance" : "Students") (@Model.Roster.Count)
+                    @T("{0} ({1})", Model.CanTakeAttendance ? T("Attendance") : T("Students"), Model.Roster.Count)
                 </h2>
                 @if (Model.CanTakeAttendance && Model.Roster.Count > 0)
                 {
-                    <span class="text-secondary small ms-auto">@Model.MarkedCount of @Model.Roster.Count marked</span>
+                    <span class="text-secondary small ms-auto">@T("{0} of {1} marked", Model.MarkedCount, Model.Roster.Count)</span>
                 }
             </div>
 
             @if (Model.Roster.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">Nobody is in the class for this meeting.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("Nobody is in the class for this meeting.")</p>
             }
             else if (Model.CanTakeAttendance)
             {
@@ -66,24 +66,24 @@
                                     <div class="me-auto">
                                         <div class="fw-semibold">@student.Name</div>
                                         <div class="text-secondary small">
-                                            @(student.IsMarked ? "Marked" : "Not marked yet")
+                                            @(student.IsMarked ? T("Marked") : T("Not marked yet"))
                                             @if (student.Membership is MemberStatus.Left or MemberStatus.Removed)
                                             {
-                                                <text>· has since @(student.Membership == MemberStatus.Left ? "left" : "been removed")</text>
+                                                <text>· @(student.Membership == MemberStatus.Left ? T("has since left") : T("has since been removed"))</text>
                                             }
                                         </div>
                                     </div>
-                                    <select class="form-select form-select-sm w-auto" name="rows[@i].Attendance" aria-label="Attendance for @student.Name">
+                                    <select class="form-select form-select-sm w-auto" name="rows[@i].Attendance" aria-label="@T("Attendance for {0}", student.Name)">
                                         @foreach (var option in new[] { AttendanceStatus.Present, AttendanceStatus.Late, AttendanceStatus.Absent, AttendanceStatus.Excused, AttendanceStatus.NotMarked })
                                         {
-                                            <option value="@option" selected="@(option == shown)">@(option == AttendanceStatus.NotMarked ? "Not marked" : option.ToString())</option>
+                                            <option value="@option" selected="@(option == shown)">@Ui.AttendanceLabel(option)</option>
                                         }
                                     </select>
                                     <input class="form-control form-control-sm" style="width: 5.5rem" type="number" min="0" max="@Model.DurationMinutes"
-                                           name="rows[@i].MinutesAttended" value="@student.MinutesAttended" placeholder="min"
-                                           aria-label="Minutes attended by @student.Name" />
-                                    <select class="form-select form-select-sm w-auto" name="rows[@i].Rating" aria-label="Rating for @student.Name">
-                                        <option value="">Rating</option>
+                                           name="rows[@i].MinutesAttended" value="@student.MinutesAttended" placeholder="@T("min")"
+                                           aria-label="@T("Minutes attended by {0}", student.Name)" />
+                                    <select class="form-select form-select-sm w-auto" name="rows[@i].Rating" aria-label="@T("Rating for {0}", student.Name)">
+                                        <option value="">@T("Rating")</option>
                                         @for (byte r = 1; r <= 5; r++)
                                         {
                                             <option value="@r" selected="@(student.Rating == r)">@r / 5</option>
@@ -93,20 +93,20 @@
                                 <div class="d-flex flex-wrap align-items-center gap-2">
                                     <input class="form-control form-control-sm flex-grow-1" style="min-width: 12rem" name="rows[@i].Comment"
                                            value="@student.Comment" maxlength="@TeacherMeetingService.MaxCommentLength"
-                                           placeholder="Comment for @student.Name (optional)" aria-label="Comment for @student.Name" />
+                                           placeholder="@T("Comment for {0} (optional)", student.Name)" aria-label="@T("Comment for {0}", student.Name)" />
                                     <div class="form-check small mb-0">
                                         <input class="form-check-input" type="checkbox" id="visible-@i" name="rows[@i].VisibleToParent" value="true"
                                                checked="@student.VisibleToParent" />
                                         <input type="hidden" name="rows[@i].VisibleToParent" value="false" />
-                                        <label class="form-check-label" for="visible-@i">Parents can see</label>
+                                        <label class="form-check-label" for="visible-@i">@T("Parents can see")</label>
                                     </div>
                                 </div>
                             </li>
                         }
                     </ul>
                     <div class="d-flex align-items-center gap-2 p-3 border-top">
-                        <span class="text-secondary small">Minutes and ratings are kept only for present or late students.</span>
-                        <button class="btn btn-panel ms-auto" type="submit">Save attendance</button>
+                        <span class="text-secondary small">@T("Minutes and ratings are kept only for present or late students.")</span>
+                        <button class="btn btn-panel ms-auto" type="submit">@T("Save attendance")</button>
                     </div>
                 </form>
             }
@@ -123,7 +123,7 @@
                                     @Ui.GradeLabel(student.Grade)
                                     @if (student.Membership is MemberStatus.Left or MemberStatus.Removed)
                                     {
-                                        <text>· has since @(student.Membership == MemberStatus.Left ? "left" : "been removed")</text>
+                                        <text>· @(student.Membership == MemberStatus.Left ? T("has since left") : T("has since been removed"))</text>
                                     }
                                 </div>
                             </div>
@@ -132,7 +132,7 @@
                 </ul>
                 @if (!Model.IsCancelled)
                 {
-                    <p class="text-secondary small px-3 pb-3 mb-0">Attendance opens when the meeting starts.</p>
+                    <p class="text-secondary small px-3 pb-3 mb-0">@T("Attendance opens when the meeting starts.")</p>
                 }
             }
         </div>
@@ -143,38 +143,38 @@
         {
             <div class="card-soft p-3 mb-3">
                 <div class="d-flex align-items-center mb-2">
-                    <h2 class="card-soft-title mb-0">Session report</h2>
+                    <h2 class="card-soft-title mb-0">@T("Session report")</h2>
                     @if (Model.ReportSavedLocal is { } saved)
                     {
-                        <span class="text-secondary small ms-auto">saved @saved.ToString("MMM d, HH:mm")</span>
+                        <span class="text-secondary small ms-auto">@T("saved {0:MMM d, HH:mm}", saved)</span>
                     }
                 </div>
                 <form asp-action="SaveReport" asp-route-id="@Model.SessionId" method="post">
-                    <label for="topicsCovered" class="form-label small">What was covered</label>
+                    <label for="topicsCovered" class="form-label small">@T("What was covered")</label>
                     <textarea id="topicsCovered" name="topicsCovered" class="form-control mb-2" rows="3" required
                               maxlength="@TeacherMeetingService.MaxTopicsLength"
-                              placeholder="For example: solving linear equations; word problems">@Model.TopicsCovered</textarea>
-                    <label for="homework" class="form-label small">Homework (optional)</label>
+                              placeholder="@T("For example: solving linear equations; word problems")">@Model.TopicsCovered</textarea>
+                    <label for="homework" class="form-label small">@T("Homework (optional)")</label>
                     <textarea id="homework" name="homework" class="form-control mb-2" rows="2"
                               maxlength="@TeacherMeetingService.MaxHomeworkLength"
-                              placeholder="For example: exercises 1-10 on page 42">@Model.Homework</textarea>
-                    <button class="btn btn-panel w-100" type="submit">@(Model.HasReport ? "Update report" : "Save report")</button>
-                    <p class="text-secondary small mt-2 mb-0">The whole class sees this under Past sessions.</p>
+                              placeholder="@T("For example: exercises 1-10 on page 42")">@Model.Homework</textarea>
+                    <button class="btn btn-panel w-100" type="submit">@(Model.HasReport ? T("Update report") : T("Save report"))</button>
+                    <p class="text-secondary small mt-2 mb-0">@T("The whole class sees this under Past sessions.")</p>
                 </form>
             </div>
         }
 
         <div class="card-soft p-3 mb-3">
-            <h2 class="card-soft-title mb-2">Online link</h2>
+            <h2 class="card-soft-title mb-2">@T("Online link")</h2>
             @if (Model.CanEditLink)
             {
                 <form asp-action="SetMeetingLink" asp-route-id="@Model.SessionId" method="post">
-                    <input type="url" name="meetingUrl" value="@Model.MeetingUrl" class="form-control mb-2"
+                    <input type="url" name="meetingUrl" value="@Model.MeetingUrl" class="form-control mb-2 ltr-text" dir="ltr"
                            maxlength="@TeacherMeetingService.MaxUrlLength" placeholder="https://meet.example.com/..."
-                           aria-label="Online meeting link" />
-                    <button class="btn btn-panel w-100" type="submit">Save link</button>
+                           aria-label="@T("Online meeting link")" />
+                    <button class="btn btn-panel w-100" type="submit">@T("Save link")</button>
                     <p class="text-secondary small mt-2 mb-0">
-                        Students get a "Join online" button for this meeting. Leave it empty for a meeting in person.
+                        @T("Students get a \"Join online\" button for this meeting. Leave it empty for a meeting in person.")
                     </p>
                 </form>
             }
@@ -184,22 +184,22 @@
             }
             else
             {
-                <p class="text-secondary small mb-0">No online link.</p>
+                <p class="text-secondary small mb-0">@T("No online link.")</p>
             }
         </div>
 
         @if (Model.CanCancel)
         {
             <div class="card-soft p-3">
-                <h2 class="card-soft-title mb-2">Cancel this meeting</h2>
+                <h2 class="card-soft-title mb-2">@T("Cancel this meeting")</h2>
                 <form asp-action="CancelMeeting" asp-route-id="@Model.SessionId" method="post"
                       data-confirm="@T("Cancel this meeting for every student in the class?")">
-                    <label for="reason" class="form-label small">Reason (students see it)</label>
+                    <label for="reason" class="form-label small">@T("Reason (students see it)")</label>
                     <textarea id="reason" name="reason" class="form-control mb-2" rows="2" required
                               maxlength="@TeacherMeetingService.MaxReasonLength"
-                              placeholder="For example: I am ill today; we will catch up next week."></textarea>
-                    <button class="btn btn-panel-outline w-100" type="submit">Cancel meeting</button>
-                    <p class="text-secondary small mt-2 mb-0">The time stays blocked on your schedule. Other meetings of the class are not affected.</p>
+                              placeholder="@T("For example: I am ill today; we will catch up next week.")"></textarea>
+                    <button class="btn btn-panel-outline w-100" type="submit">@T("Cancel meeting")</button>
+                    <p class="text-secondary small mt-2 mb-0">@T("The time stays blocked on your schedule. Other meetings of the class are not affected.")</p>
                 </form>
             </div>
         }

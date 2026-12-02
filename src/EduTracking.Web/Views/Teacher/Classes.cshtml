@@ -1,6 +1,6 @@
 @model TeacherClassesViewModel
 @{
-    ViewData["Title"] = "My Classes";
+    ViewData["Title"] = T("My Classes");
     ViewData["ActiveNav"] = "classes";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.Subjects;
@@ -8,10 +8,10 @@
 
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
-        <h1 class="h5 fw-bold mb-1">My Classes</h1>
-        <span class="text-secondary small">Times shown in @Model.ZoneName.</span>
+        <h1 class="h5 fw-bold mb-1">@T("My Classes")</h1>
+        <span class="text-secondary small">@T("Times shown in {0}.", Ui.ZoneLabel(Model.ZoneName))</span>
     </div>
-    <a class="btn btn-panel ms-auto" asp-action="CreateGroup"><i class="bi bi-plus-lg"></i> New class</a>
+    <a class="btn btn-panel ms-auto" asp-action="CreateGroup"><i class="bi bi-plus-lg"></i> @T("New class")</a>
 </div>
 
 <partial name="Panel/_StatCards" model="Model.Stats" />
@@ -20,43 +20,43 @@
     <div class="col-xl-7">
         <div class="card-soft mb-3">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Running classes (@Model.Current.Count)</h2>
+                <h2 class="card-soft-title">@T("Running classes ({0})", Model.Current.Count)</h2>
             </div>
             @if (Model.Current.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">No running classes. <a asp-action="CreateGroup">Create one</a>.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("No running classes.") <a asp-action="CreateGroup">@T("Create one")</a>.</p>
             }
             else
             {
                 <div class="table-responsive">
                     <table class="panel-table">
-                        <thead><tr><th>Class</th><th>Students</th><th>Next meeting</th><th></th></tr></thead>
+                        <thead><tr><th>@T("Class")</th><th>@T("Students")</th><th>@T("Next meeting")</th><th></th></tr></thead>
                         <tbody>
                             @foreach (var c in Model.Current)
                             {
                                 <tr>
                                     <td>
                                         <a class="fw-semibold text-decoration-none" asp-action="Group" asp-route-id="@c.Id">@c.Name</a>
-                                        <div class="text-secondary small">@c.Subject · @c.Detail · until @c.EndDate.ToString("MMM d")</div>
+                                        <div class="text-secondary small">@c.Subject · @c.Detail · @T("until {0:MMM d}", c.EndDate)</div>
                                     </td>
                                     <td>
                                         <span class="@(c.IsFull ? "text-danger" : "")">@c.Members/@c.MaxStudents</span>
                                         @if (!c.IsOpenForEnrollment)
                                         {
-                                            <div class="text-secondary small">closed to new students</div>
+                                            <div class="text-secondary small">@T("Closed to new students")</div>
                                         }
                                     </td>
                                     <td class="text-secondary small">
-                                        @(c.NextMeetingLocal?.ToString("ddd, MMM d · HH:mm") ?? "None left")
+                                        @(c.NextMeetingLocal?.ToString("ddd, MMM d · HH:mm") ?? T("None left"))
                                         @if (c.MeetingsLeft > 0)
                                         {
-                                            <div>@c.MeetingsLeft left</div>
+                                            <div>@T("{0} left", c.MeetingsLeft)</div>
                                         }
                                     </td>
                                     <td class="text-end">
                                         @if (c.PendingRequests > 0)
                                         {
-                                            <a class="badge-soft tone-orange text-decoration-none" asp-action="Group" asp-route-id="@c.Id">@c.PendingRequests waiting</a>
+                                            <a class="badge-soft tone-orange text-decoration-none" asp-action="Group" asp-route-id="@c.Id">@T("{0} waiting", c.PendingRequests)</a>
                                         }
                                     </td>
                                 </tr>
@@ -71,7 +71,7 @@
         {
             <div class="card-soft">
                 <div class="card-soft-header pb-3">
-                    <h2 class="card-soft-title">Finished classes</h2>
+                    <h2 class="card-soft-title">@T("Finished classes")</h2>
                 </div>
                 <ul class="tidy-list">
                     @foreach (var c in Model.Finished)
@@ -80,7 +80,7 @@
                             <span class="icon-bubble tone-gray"><i class="bi bi-journal"></i></span>
                             <div>
                                 <a class="fw-semibold text-decoration-none" asp-action="Group" asp-route-id="@c.Id">@c.Name</a>
-                                <div class="text-secondary small">@c.Subject · @c.Detail · ended @c.EndDate.ToString("MMM d, yyyy") · @c.Members students</div>
+                                <div class="text-secondary small">@c.Subject · @c.Detail · @T("ended {0:MMM d, yyyy}", c.EndDate) · @T("{0} students", c.Members)</div>
                             </div>
                         </li>
                     }
@@ -92,11 +92,11 @@
     <div class="col-xl-5">
         <div class="card-soft">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Needs attention (@Model.NeedsAttention.Count)</h2>
+                <h2 class="card-soft-title">@T("Needs attention ({0})", Model.NeedsAttention.Count)</h2>
             </div>
             @if (Model.NeedsAttention.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">Every past meeting has attendance and a report. Well done.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("Every past meeting has attendance and a report. Well done.")</p>
             }
             else
             {
@@ -110,13 +110,13 @@
                             </div>
                             <div>
                                 <div class="fw-semibold">@n.ClassName</div>
-                                <div class="text-secondary small">@n.Date.ToString("dddd") · @n.Start.ToString("HH:mm") · missing @n.Missing.ToLowerInvariant()</div>
+                                <div class="text-secondary small">@n.Date.ToString("dddd") · @n.Start.ToString("HH:mm") · @T("missing: {0}", n.Missing)</div>
                             </div>
-                            <a class="btn btn-sm btn-panel-outline ms-auto" asp-action="Meeting" asp-route-id="@n.SessionId">Finish</a>
+                            <a class="btn btn-sm btn-panel-outline ms-auto" asp-action="Meeting" asp-route-id="@n.SessionId">@T("Finish")</a>
                         </li>
                     }
                 </ul>
-                <p class="text-secondary small px-3 pb-3 mb-0">Students see attendance and the report under their past sessions.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("Students see attendance and the report under their past sessions.")</p>
             }
         </div>
     </div>
