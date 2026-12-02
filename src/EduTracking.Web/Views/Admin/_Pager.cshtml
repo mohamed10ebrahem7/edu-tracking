@@ -1,0 +1,27 @@
+@model PagerModel
+
+<div class="table-footer">
+    <span class="text-secondary small">
+        Showing @Model.Page.FirstShown–@Model.Page.LastShown of @Model.Page.TotalItems @Model.Noun
+    </span>
+
+    @if (Model.Page.TotalPages > 1)
+    {
+        <nav aria-label="@Model.Noun pages">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.Page.Current == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="@Model.Action" asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current - 1)">Previous</a>
+                </li>
+                @for (var pageNumber = 1; pageNumber <= Model.Page.TotalPages; pageNumber++)
+                {
+                    <li class="page-item @(pageNumber == Model.Page.Current ? "active" : "")">
+                        <a class="page-link" asp-action="@Model.Action" asp-all-route-data="Model.Filter.ToRouteValues(pageNumber)">@pageNumber</a>
+                    </li>
+                }
+                <li class="page-item @(Model.Page.Current == Model.Page.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="@Model.Action" asp-all-route-data="Model.Filter.ToRouteValues(Model.Page.Current + 1)">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>

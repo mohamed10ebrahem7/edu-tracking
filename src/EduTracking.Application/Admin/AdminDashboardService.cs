@@ -75,7 +75,7 @@ public class AdminDashboardService(IApplicationDbContext db, AdminActivityServic
             new("Meetings Needing Attention", needsAttention.ToString(), needsAttention == 0 ? "All done" : "No attendance or report",
                 needsAttention == 0 ? "green" : "orange", "bi-clipboard-data", null),
             new("Join Requests Waiting", waiting.ToString(), waiting == 0 ? "None" : "Teachers to answer",
-                waiting == 0 ? "green" : "orange", "bi-hourglass-split", null),
+                waiting == 0 ? "green" : "orange", "bi-hourglass-split", "Classes"),
             new("Marks Not Released", awaitingRelease.ToString(), awaitingRelease == 0 ? "None" : "Exams with hidden marks",
                 awaitingRelease == 0 ? "green" : "gray", "bi-award", null)
         };

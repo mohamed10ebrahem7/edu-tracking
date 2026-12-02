@@ -16,12 +16,33 @@ public class AdminController(
     ParentAdminService parents,
     AdminUserService admins,
     AccountAdminService accounts,
-    AdminDashboardService dashboard) : Controller
+    AdminDashboardService dashboard,
+    AdminClassService classes) : Controller
 {
     /// <summary>The dashboard; <paramref name="role"/> filters the "Recent Users" table.</summary>
     public async Task<IActionResult> Index(string? role)
     {
         return View(await dashboard.GetAsync(CurrentUserId, CurrentUserName, role));
+    }
+
+    // ---------- classes ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Classes(string? search, Guid? teacherId, int? subjectId, GradeLevel? gradeLevel,
+        string? status, int page = 1)
+    {
+        var filter = new ClassFilter
+        {
+            Search = search, TeacherId = teacherId, SubjectId = subjectId, GradeLevel = gradeLevel, Status = status, Page = page
+        };
+        return View(await classes.ListAsync(filter, CurrentUserName));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Class(int id)
+    {
+        var model = await classes.GetAsync(id, CurrentUserId, CurrentUserName);
+        return model is null ? NotFound() : View(model);
     }
 
     // ---------- teachers ----------

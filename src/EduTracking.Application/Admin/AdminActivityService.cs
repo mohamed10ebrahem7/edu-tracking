@@ -71,7 +71,7 @@ public class AdminActivityService(IApplicationDbContext db)
 
             entries.AddRange(asked.Select(r => new ActivityEntry(r.RequestedAtUtc, ActivityKind.Requests,
                 $"{r.Student} asked to join {r.Class}{(r.ByParent ? " (sent by a parent)" : "")}", "bi-hourglass-split", "orange",
-                null)));
+                ClassLink(r.ClassGroupId))));
 
             var answered = await db.BookingRequests
                 .AsNoTracking()
@@ -99,7 +99,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 },
                 r.Status == BookingRequestStatus.Approved ? "bi-check2-circle" : "bi-x-circle",
                 r.Status == BookingRequestStatus.Approved ? "green" : "gray",
-                null)));
+                ClassLink(r.ClassGroupId))));
         }
 
         if (kind is null or ActivityKind.Classes)
@@ -113,7 +113,7 @@ public class AdminActivityService(IApplicationDbContext db)
 
             entries.AddRange(classes.Select(g => new ActivityEntry(g.CreatedAtUtc, ActivityKind.Classes,
                 $"{g.Teacher} created the class {g.Name} ({Ui.GradeLabel(g.GradeLevel)})", "bi-collection", "purple",
-                null)));
+                ClassLink(g.Id))));
         }
 
         if (kind is null or ActivityKind.Meetings)
@@ -127,7 +127,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .ToListAsync();
 
             entries.AddRange(cancelled.Select(s => new ActivityEntry(s.At, ActivityKind.Meetings,
-                $"{s.Teacher} cancelled {s.Name} on {s.StartUtc:MMM d}", "bi-calendar-x", "red", null)));
+                $"{s.Teacher} cancelled {s.Name} on {s.StartUtc:MMM d}", "bi-calendar-x", "red", ClassLink(s.ClassGroupId))));
 
             var marked = await db.SessionParticipants
                 .AsNoTracking()
@@ -144,7 +144,7 @@ public class AdminActivityService(IApplicationDbContext db)
 
             entries.AddRange(marked.Select(m => new ActivityEntry(m.At, ActivityKind.Meetings,
                 $"{m.Teacher} took attendance for {m.Name} on {m.StartUtc:MMM d} ({m.Count} student{(m.Count == 1 ? "" : "s")})",
-                "bi-clipboard-check", "green", null)));
+                "bi-clipboard-check", "green", ClassLink(m.ClassGroupId))));
         }
 
         if (kind is null or ActivityKind.Exams)
@@ -184,6 +184,8 @@ public class AdminActivityService(IApplicationDbContext db)
             : span.TotalDays < 30 ? $"{(int)span.TotalDays} day{((int)span.TotalDays == 1 ? "" : "s")} ago"
             : utc.ToString("MMM d, yyyy");
     }
+
+    private static string ClassLink(int groupId) => $"/Admin/Class/{groupId}";
 
     private static string? EditLink(string? role, Guid id) => role switch
     {

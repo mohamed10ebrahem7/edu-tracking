@@ -1,0 +1,38 @@
+@model (IReadOnlyList<AdminMeetingRow> Meetings, bool ShowClass)
+
+<div class="table-responsive">
+    <table class="panel-table">
+        <thead>
+            <tr>
+                <th>Date</th><th>Time</th>
+                @if (Model.ShowClass)
+                {
+                    <th>Class</th><th>Teacher</th>
+                }
+                <th>Attendance</th><th>Report</th><th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Meetings.Count == 0)
+            {
+                <tr><td colspan="@(Model.ShowClass ? 7 : 5)" class="text-center text-secondary py-4">No meetings.</td></tr>
+            }
+            @foreach (var m in Model.Meetings)
+            {
+                var (tone, label) = m.Badge;
+                <tr class="@(m.IsCancelled ? "text-secondary" : "")">
+                    <td class="text-nowrap">@m.Date.ToString("ddd, MMM d")</td>
+                    <td class="text-secondary text-nowrap">@m.TimeLabel</td>
+                    @if (Model.ShowClass)
+                    {
+                        <td><a class="text-decoration-none" asp-action="Class" asp-route-id="@m.GroupId">@m.ClassName</a></td>
+                        <td>@m.Teacher</td>
+                    }
+                    <td>@(m.HasEnded && !m.IsCancelled ? $"{m.Marked}/{m.Expected}" : "—")</td>
+                    <td>@(m.HasReport ? "Yes" : m.HasEnded && !m.IsCancelled ? "No" : "—")</td>
+                    <td><span class="badge-soft tone-@tone">@label</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
