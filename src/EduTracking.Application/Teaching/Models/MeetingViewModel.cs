@@ -37,12 +37,39 @@ public class MeetingViewModel
 
     public bool CanEditLink => !IsCancelled && !HasEnded;
 
+    /// <summary>Attendance opens once the meeting has started, and stays editable afterwards.</summary>
+    public bool CanTakeAttendance => HasStarted && !IsCancelled;
+
+    public int DurationMinutes => (int)(End - Start).TotalMinutes is var m && m > 0 ? m : 0;
+    public int MarkedCount => Roster.Count(r => r.IsMarked);
+
     public (string Tone, string Label) Badge =>
         IsCancelled ? ("red", "Cancelled")
         : Status == SessionStatus.Completed ? ("blue", "Completed")
+        : HasEnded && MarkedCount > 0 ? ("orange", "Partly marked")
         : HasEnded ? ("orange", "Attendance not taken")
         : HasStarted ? ("green", "In progress")
         : ("purple", "Upcoming");
 }
 
-public record MeetingStudentRow(Guid StudentId, string Name, GradeLevel Grade, MemberStatus? Membership);
+public record MeetingStudentRow(Guid StudentId, string Name, GradeLevel Grade, MemberStatus? Membership)
+{
+    public AttendanceStatus Attendance { get; init; } = AttendanceStatus.NotMarked;
+    public int? MinutesAttended { get; init; }
+    public byte? Rating { get; init; }
+    public string? Comment { get; init; }
+    public bool VisibleToParent { get; init; } = true;
+
+    public bool IsMarked => Attendance != AttendanceStatus.NotMarked;
+}
+
+/// <summary>One student's line of the attendance form.</summary>
+public class AttendanceInput
+{
+    public Guid StudentId { get; set; }
+    public AttendanceStatus Attendance { get; set; } = AttendanceStatus.NotMarked;
+    public int? MinutesAttended { get; set; }
+    public byte? Rating { get; set; }
+    public string? Comment { get; set; }
+    public bool VisibleToParent { get; set; } = true;
+}

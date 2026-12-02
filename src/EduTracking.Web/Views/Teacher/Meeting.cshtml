@@ -36,13 +36,79 @@
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card-soft">
-            <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Students (@Model.Roster.Count)</h2>
+            <div class="card-soft-header pb-3 d-flex align-items-center">
+                <h2 class="card-soft-title">
+                    @(Model.CanTakeAttendance ? "Attendance" : "Students") (@Model.Roster.Count)
+                </h2>
+                @if (Model.CanTakeAttendance && Model.Roster.Count > 0)
+                {
+                    <span class="text-secondary small ms-auto">@Model.MarkedCount of @Model.Roster.Count marked</span>
+                }
             </div>
 
             @if (Model.Roster.Count == 0)
             {
                 <p class="text-secondary small px-3 pb-3 mb-0">Nobody is in the class for this meeting.</p>
+            }
+            else if (Model.CanTakeAttendance)
+            {
+                <form asp-action="SaveAttendance" asp-route-id="@Model.SessionId" method="post">
+                    <ul class="tidy-list">
+                        @for (var i = 0; i < Model.Roster.Count; i++)
+                        {
+                            var student = Model.Roster[i];
+                            // Unmarked students start as Present: the common case, saved only on submit.
+                            var shown = student.IsMarked ? student.Attendance : AttendanceStatus.Present;
+                            <li class="d-block">
+                                <input type="hidden" name="rows[@i].StudentId" value="@student.StudentId" />
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <span class="avatar-initials tone-green">@Ui.Initials(student.Name)</span>
+                                    <div class="me-auto">
+                                        <div class="fw-semibold">@student.Name</div>
+                                        <div class="text-secondary small">
+                                            @(student.IsMarked ? "Marked" : "Not marked yet")
+                                            @if (student.Membership is MemberStatus.Left or MemberStatus.Removed)
+                                            {
+                                                <text>· has since @(student.Membership == MemberStatus.Left ? "left" : "been removed")</text>
+                                            }
+                                        </div>
+                                    </div>
+                                    <select class="form-select form-select-sm w-auto" name="rows[@i].Attendance" aria-label="Attendance for @student.Name">
+                                        @foreach (var option in new[] { AttendanceStatus.Present, AttendanceStatus.Late, AttendanceStatus.Absent, AttendanceStatus.Excused, AttendanceStatus.NotMarked })
+                                        {
+                                            <option value="@option" selected="@(option == shown)">@(option == AttendanceStatus.NotMarked ? "Not marked" : option.ToString())</option>
+                                        }
+                                    </select>
+                                    <input class="form-control form-control-sm" style="width: 5.5rem" type="number" min="0" max="@Model.DurationMinutes"
+                                           name="rows[@i].MinutesAttended" value="@student.MinutesAttended" placeholder="min"
+                                           aria-label="Minutes attended by @student.Name" />
+                                    <select class="form-select form-select-sm w-auto" name="rows[@i].Rating" aria-label="Rating for @student.Name">
+                                        <option value="">Rating</option>
+                                        @for (byte r = 1; r <= 5; r++)
+                                        {
+                                            <option value="@r" selected="@(student.Rating == r)">@r / 5</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <input class="form-control form-control-sm flex-grow-1" style="min-width: 12rem" name="rows[@i].Comment"
+                                           value="@student.Comment" maxlength="@TeacherMeetingService.MaxCommentLength"
+                                           placeholder="Comment for @student.Name (optional)" aria-label="Comment for @student.Name" />
+                                    <div class="form-check small mb-0">
+                                        <input class="form-check-input" type="checkbox" id="visible-@i" name="rows[@i].VisibleToParent" value="true"
+                                               checked="@student.VisibleToParent" />
+                                        <input type="hidden" name="rows[@i].VisibleToParent" value="false" />
+                                        <label class="form-check-label" for="visible-@i">Parents can see</label>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    <div class="d-flex align-items-center gap-2 p-3 border-top">
+                        <span class="text-secondary small">Minutes and ratings are kept only for present or late students.</span>
+                        <button class="btn btn-panel ms-auto" type="submit">Save attendance</button>
+                    </div>
+                </form>
             }
             else
             {
@@ -64,6 +130,10 @@
                         </li>
                     }
                 </ul>
+                @if (!Model.IsCancelled)
+                {
+                    <p class="text-secondary small px-3 pb-3 mb-0">Attendance opens when the meeting starts.</p>
+                }
             }
         </div>
     </div>

@@ -164,6 +164,14 @@ public class TeacherController(
         return RedirectToAction(nameof(Meeting), new { id });
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveAttendance(long id, List<AttendanceInput> rows)
+    {
+        Report(await meetings.SaveAttendanceAsync(TeacherId, id, rows));
+        return RedirectToAction(nameof(Meeting), new { id });
+    }
+
     // ---------- working hours and time off ----------
 
     [HttpGet]

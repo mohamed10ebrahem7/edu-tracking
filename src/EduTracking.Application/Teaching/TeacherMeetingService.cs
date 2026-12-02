@@ -11,6 +11,7 @@ public class TeacherMeetingService(IApplicationDbContext db)
 {
     public const int MaxUrlLength = 500;
     public const int MaxReasonLength = 500;
+    public const int MaxCommentLength = 2000;
 
     public async Task<MeetingViewModel?> GetAsync(Guid teacherId, long sessionId, string currentUserName)
     {
@@ -160,6 +161,116 @@ public class TeacherMeetingService(IApplicationDbContext db)
         return GroupResult.Ok(session.ClassGroupId, "Meeting cancelled. Your students will see it on their schedule.");
     }
 
+    // ---------- attendance and feedback ----------
+
+    /// <summary>
+    /// Records attendance, minutes, a 1-5 rating and a comment for the students of a meeting.
+    /// Can be edited later. Once everyone on the list is marked, the meeting is Completed.
+    /// </summary>
+    public async Task<GroupResult> SaveAttendanceAsync(Guid teacherId, long sessionId, IReadOnlyList<AttendanceInput> rows)
+    {
+        var session = await db.Sessions
+            .FirstOrDefaultAsync(s => s.Id == sessionId && s.TeacherId == teacherId);
+
+        if (session is null)
+        {
+            return GroupResult.Fail("That meeting no longer exists.");
+        }
+
+        if (session.Status is SessionStatus.Cancelled or SessionStatus.CancelledByTeacher)
+        {
+            return GroupResult.Fail("This meeting was cancelled.");
+        }
+
+        var now = DateTime.UtcNow;
+        if (session.StartUtc > now)
+        {
+            return GroupResult.Fail("Attendance can be taken once the meeting has started.");
+        }
+
+        var roster = await RosterAsync(session.Id, session.ClassGroupId, session.StartUtc, session.EndUtc);
+        var onRoster = roster.Select(r => r.StudentId).ToHashSet();
+        var duration = (int)Math.Ceiling((session.EndUtc - session.StartUtc).TotalMinutes);
+
+        foreach (var row in rows)
+        {
+            if (!onRoster.Contains(row.StudentId))
+            {
+                return GroupResult.Fail("One of the students is not in this meeting.");
+            }
+
+            if (!Enum.IsDefined(row.Attendance))
+            {
+                return GroupResult.Fail("Choose present, late, absent or excused.");
+            }
+
+            if (row.Rating is < 1 or > 5)
+            {
+                return GroupResult.Fail("Ratings go from 1 to 5.");
+            }
+
+            if (row.MinutesAttended is < 0 || row.MinutesAttended > duration)
+            {
+                return GroupResult.Fail($"Minutes attended must be between 0 and {duration}.");
+            }
+
+            if (row.Comment?.Trim().Length > MaxCommentLength)
+            {
+                return GroupResult.Fail($"Keep comments to {MaxCommentLength} characters.");
+            }
+        }
+
+        var existing = await db.SessionParticipants
+            .Where(p => p.SessionId == sessionId)
+            .ToDictionaryAsync(p => p.StudentId);
+
+        foreach (var row in rows.DistinctBy(r => r.StudentId))
+        {
+            var attended = row.Attendance is AttendanceStatus.Present or AttendanceStatus.Late;
+            var comment = string.IsNullOrWhiteSpace(row.Comment) ? null : row.Comment.Trim();
+
+            if (!existing.TryGetValue(row.StudentId, out var participant))
+            {
+                if (row.Attendance == AttendanceStatus.NotMarked)
+                {
+                    continue;
+                }
+
+                participant = new SessionParticipant
+                {
+                    SessionId = sessionId,
+                    StudentId = row.StudentId,
+                    Status = ParticipantStatus.Confirmed,
+                    BookedByUserId = teacherId,
+                    BookedAtUtc = now,
+                    Price = session.DefaultPrice
+                };
+                db.SessionParticipants.Add(participant);
+                existing[row.StudentId] = participant;
+            }
+
+            participant.Attendance = row.Attendance;
+            participant.MinutesAttended = attended ? row.MinutesAttended : null;
+            participant.PerformanceRating = attended ? row.Rating : null;
+            participant.TeacherComment = comment;
+            participant.IsVisibleToParent = row.VisibleToParent;
+            participant.MarkedByUserId = teacherId;
+            participant.MarkedAtUtc = now;
+        }
+
+        session.SeatsTaken = existing.Count;
+
+        var everyoneMarked = roster.Count > 0
+            && roster.All(r => existing.TryGetValue(r.StudentId, out var p) && p.Attendance != AttendanceStatus.NotMarked);
+        session.Status = everyoneMarked ? SessionStatus.Completed : SessionStatus.Scheduled;
+
+        await db.SaveChangesAsync();
+
+        return GroupResult.Ok(session.ClassGroupId, everyoneMarked
+            ? "Attendance saved. The meeting is complete."
+            : "Attendance saved. Some students are not marked yet.");
+    }
+
     /// <summary>
     /// Members of the class at the time of the meeting (joined before it ended, and still in
     /// the class or left only after it started), plus anyone already marked for it. This is
@@ -177,12 +288,32 @@ public class TeacherMeetingService(IApplicationDbContext db)
 
         var marked = await db.SessionParticipants
             .AsNoTracking()
-            .Where(p => p.SessionId == sessionId)
-            .Select(p => new MeetingStudentRow(p.StudentId, p.Student.User.FullName, p.Student.GradeLevel, null))
+            .Where(p => p.SessionId == sessionId && p.Status == ParticipantStatus.Confirmed)
+            .Select(p => new
+            {
+                Row = new MeetingStudentRow(p.StudentId, p.Student.User.FullName, p.Student.GradeLevel, null),
+                p.Attendance,
+                p.MinutesAttended,
+                p.PerformanceRating,
+                p.TeacherComment,
+                p.IsVisibleToParent
+            })
             .ToListAsync();
 
+        var byStudent = marked.ToDictionary(m => m.Row.StudentId);
+
         return [.. members
-            .Concat(marked.Where(p => members.All(m => m.StudentId != p.StudentId)))
+            .Concat(marked.Select(m => m.Row).Where(p => members.All(m => m.StudentId != p.StudentId)))
+            .Select(r => byStudent.TryGetValue(r.StudentId, out var m)
+                ? r with
+                {
+                    Attendance = m.Attendance,
+                    MinutesAttended = m.MinutesAttended,
+                    Rating = m.PerformanceRating,
+                    Comment = m.TeacherComment,
+                    VisibleToParent = m.IsVisibleToParent
+                }
+                : r)
             .OrderBy(r => r.Name)];
     }
 }

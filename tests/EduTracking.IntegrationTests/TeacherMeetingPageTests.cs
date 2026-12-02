@@ -55,3 +55,46 @@ public sealed class TeacherMeetingPageTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/Teacher/Meeting/{first}")).StatusCode);
     }
 }
+
+public sealed class TeacherAttendancePageTests : IDisposable
+{
+    private readonly WebApp web = new();
+
+    public void Dispose() => web.Dispose();
+
+    [Fact]
+    public async Task Teacher_takes_attendance_through_the_form_and_the_student_sees_it()
+    {
+        var math = await Seed.SubjectAsync(web.Data);
+        var teacher = await Seed.TeacherAsync(web.Data, math, "Omar Hassan");
+        var algebra = await Seed.ClassAsync(web.Data, teacher, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, title: "Algebra");
+        var student = await Seed.StudentAsync(web.Data, "Sara Ali");
+        await Classroom.JoinAsync(web.Data, student, algebra);
+        await Classroom.ShiftIntoPastAsync(web.Data, algebra, 1);
+        var first = (await Classroom.SessionIdsAsync(web.Data, algebra))[0];
+
+        var teacherBrowser = await web.SignInAsync("omar.hassan");
+        Assert.Contains("Save attendance", await teacherBrowser.GetStringAsync($"/Teacher/Meeting/{first}"));
+
+        var saved = await teacherBrowser.PostFormAsync($"/Teacher/Meeting/{first}", $"/Teacher/SaveAttendance/{first}", new()
+        {
+            ["rows[0].StudentId"] = student.ToString(),
+            ["rows[0].Attendance"] = "Late",
+            ["rows[0].MinutesAttended"] = "45",
+            ["rows[0].Rating"] = "4",
+            ["rows[0].Comment"] = "Good effort after a late start",
+            ["rows[0].VisibleToParent"] = "true"
+        });
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, saved.StatusCode);
+
+        var page = await teacherBrowser.GetStringAsync($"/Teacher/Meeting/{first}");
+        Assert.Contains("1 of 1 marked", page);
+        Assert.Contains("Completed", page);
+        await PageSnapshot.SaveAsync(teacherBrowser, $"/Teacher/Meeting/{first}", "teacher-attendance");
+
+        var studentBrowser = await web.SignInAsync("sara.ali");
+        var history = await studentBrowser.GetStringAsync("/Student/History");
+        Assert.Contains("Good effort after a late start", history);
+        Assert.Contains("Late", history);
+    }
+}
