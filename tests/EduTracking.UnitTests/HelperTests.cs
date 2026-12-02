@@ -42,3 +42,18 @@ public class HelperTests
         }
     }
 }
+
+public class TimeAgoTests
+{
+    private static readonly DateTime Now = new(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc);
+
+    [Theory]
+    [InlineData(0, "just now")]
+    [InlineData(5, "5 min ago")]
+    [InlineData(60, "1 hour ago")]
+    [InlineData(180, "3 hours ago")]
+    [InlineData(60 * 24 * 2, "2 days ago")]
+    [InlineData(60 * 24 * 40, "Oct 23, 2026")]
+    public void Formats_relative_times(int minutesAgo, string expected) =>
+        Assert.Equal(expected, EduTracking.Application.Admin.AdminActivityService.TimeAgo(Now.AddMinutes(-minutesAgo), Now));
+}

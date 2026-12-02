@@ -15,12 +15,13 @@ public class AdminController(
     StudentAdminService students,
     ParentAdminService parents,
     AdminUserService admins,
-    AccountAdminService accounts) : Controller
+    AccountAdminService accounts,
+    AdminDashboardService dashboard) : Controller
 {
-    // The dashboard still shows placeholder content from AdminDashboardData.
-    public IActionResult Index()
+    /// <summary>The dashboard; <paramref name="role"/> filters the "Recent Users" table.</summary>
+    public async Task<IActionResult> Index(string? role)
     {
-        return View(AdminDashboardData.Build(CurrentUserName));
+        return View(await dashboard.GetAsync(CurrentUserId, CurrentUserName, role));
     }
 
     // ---------- teachers ----------

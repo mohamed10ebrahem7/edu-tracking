@@ -5,14 +5,30 @@
         <h2 class="card-soft-title">Recent Activities</h2>
     </div>
 
-    <ul class="tidy-list mt-2">
-        @foreach (var activity in Model)
-        {
-            <li>
-                <span class="icon-bubble icon-bubble-sm tone-@activity.Tone"><i class="bi @activity.Icon"></i></span>
-                <span class="flex-grow-1">@activity.Title</span>
-                <span class="text-secondary small text-nowrap">@activity.TimeAgo</span>
-            </li>
-        }
-    </ul>
+    @if (Model.Count == 0)
+    {
+        <p class="text-secondary small px-3 py-3 mb-0">Nothing has happened yet.</p>
+    }
+    else
+    {
+        <ul class="tidy-list mt-2">
+            @foreach (var activity in Model)
+            {
+                <li>
+                    <span class="icon-bubble icon-bubble-sm tone-@activity.Tone"><i class="bi @activity.Icon"></i></span>
+                    <span class="flex-grow-1">
+                        @if (activity.Link is { } link)
+                        {
+                            <a class="text-reset text-decoration-none" href="@link">@activity.Title</a>
+                        }
+                        else
+                        {
+                            @activity.Title
+                        }
+                    </span>
+                    <span class="text-secondary small text-nowrap">@activity.TimeAgo</span>
+                </li>
+            }
+        </ul>
+    }
 </section>
