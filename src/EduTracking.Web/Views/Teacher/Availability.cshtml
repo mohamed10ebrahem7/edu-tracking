@@ -61,7 +61,7 @@
                                 </td>
                                 <td class="text-end">
                                     <form asp-action="RemoveWorkingHours" method="post"
-                                          onsubmit="return confirm('Remove these working hours?');">
+                                          data-confirm="@T("Remove these working hours?")">
                                         <input type="hidden" name="id" value="@window.Id" />
                                         <button class="btn btn-sm btn-panel-outline" type="submit">Remove</button>
                                     </form>

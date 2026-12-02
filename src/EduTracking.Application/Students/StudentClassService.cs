@@ -157,19 +157,19 @@ public class StudentClassService(
     {
         if (await portal.GetHeaderAsync(studentId) is not { } student)
         {
-            return GroupResult.Fail("Your student profile could not be found.");
+            return GroupResult.Fail(T("Your student profile could not be found."));
         }
 
         var text = string.IsNullOrWhiteSpace(message) ? null : message.Trim();
         if (text?.Length > MaxMessageLength)
         {
-            return GroupResult.Fail($"Keep the message to {MaxMessageLength} characters.");
+            return GroupResult.Fail(T("Keep the message to {0} characters.", MaxMessageLength));
         }
 
         var check = await CheckAsync(studentId, student.GradeLevel, groupId);
         if (check is null)
         {
-            return GroupResult.Fail("That class is not available.");
+            return GroupResult.Fail(T("That class is not available."));
         }
 
         if (check.BlockedReason is { } reason)
@@ -193,13 +193,13 @@ public class StudentClassService(
 
         if (!check.Class.AutoApproveBookings)
         {
-            return GroupResult.Ok(groupId, "Request sent. You will see the teacher's answer under My Classes.");
+            return GroupResult.Ok(groupId, T("Request sent. You will see the teacher's answer under My Classes."));
         }
 
         var approved = await groups.ApproveRequestAsync(check.Class.TeacherId, request.Id, check.Class.TeacherId);
         return approved.Succeeded
-            ? GroupResult.Ok(groupId, "You have joined the class.")
-            : GroupResult.Ok(groupId, "Request sent. The class filled up just now, so the teacher will decide.");
+            ? GroupResult.Ok(groupId, T("You have joined the class."))
+            : GroupResult.Ok(groupId, T("Request sent. The class filled up just now, so the teacher will decide."));
     }
 
     // ---------- my classes and requests ----------
@@ -310,12 +310,12 @@ public class StudentClassService(
         var request = await db.BookingRequests.FirstOrDefaultAsync(r => r.Id == requestId && r.StudentId == studentId);
         if (request is null)
         {
-            return GroupResult.Fail("That request no longer exists.");
+            return GroupResult.Fail(T("That request no longer exists."));
         }
 
         if (request.Status != BookingRequestStatus.Pending)
         {
-            return GroupResult.Fail("The teacher has already answered that request.");
+            return GroupResult.Fail(T("The teacher has already answered that request."));
         }
 
         request.Status = BookingRequestStatus.WithdrawnByStudent;
@@ -324,7 +324,7 @@ public class StudentClassService(
         await db.SaveChangesAsync();
         await db.ReleaseIfEmptyAsync(request.ClassGroupId);
 
-        return GroupResult.Ok(request.ClassGroupId, "Request withdrawn.");
+        return GroupResult.Ok(request.ClassGroupId, T("Request withdrawn."));
     }
 
     /// <summary>
@@ -339,7 +339,7 @@ public class StudentClassService(
 
             if (member is null || member.Status != MemberStatus.Active)
             {
-                return GroupResult.Fail("You are not in that class.");
+                return GroupResult.Fail(T("You are not in that class."));
             }
 
             member.Status = MemberStatus.Left;
@@ -350,7 +350,7 @@ public class StudentClassService(
             await db.ReleasePlaceAsync(groupId);
             await db.ReleaseIfEmptyAsync(groupId);
 
-            return GroupResult.Ok(groupId, "You have left the class.");
+            return GroupResult.Ok(groupId, T("You have left the class."));
         }, r => r.Succeeded);
 
     // ---------- rules ----------
@@ -445,16 +445,16 @@ public class StudentClassService(
 
         string? reason = state switch
         {
-            JoinState.Member => "You are already in this class.",
-            _ when row.IsPrivate => row.IsPending ? "Your booking is waiting for the teacher to confirm it."
-                : row.IsInvited ? "You have been invited to this session. Accept or decline it under My Classes."
-                : "This is a private session; it cannot be joined.",
-            JoinState.Pending => "You have already asked to join. The teacher has not answered yet.",
-            JoinState.Closed => "This class is not taking new students right now.",
-            JoinState.Full => "This class is full.",
+            JoinState.Member => T("You are already in this class."),
+            _ when row.IsPrivate => row.IsPending ? T("Your booking is waiting for the teacher to confirm it.")
+                : row.IsInvited ? T("You have been invited to this session. Accept or decline it under My Classes.")
+                : T("This is a private session; it cannot be joined."),
+            JoinState.Pending => T("You have already asked to join. The teacher has not answered yet."),
+            JoinState.Closed => T("This class is not taking new students right now."),
+            JoinState.Full => T("This class is full."),
             _ when !row.Meetings.Any(m => m.StartUtc >= cutoff) => row.Meetings.Count == 0
-                ? "This class has no meetings left."
-                : $"It is too late to join: the teacher needs {row.MinBookingNoticeHours} hours' notice before a meeting.",
+                ? T("This class has no meetings left.")
+                : T("It is too late to join: the teacher needs {0} hours' notice before a meeting.", row.MinBookingNoticeHours),
             _ => null
         };
 
@@ -484,7 +484,7 @@ public class StudentClassService(
             })
             .Distinct()
             .OrderBy(p => ((int)p.DayOfWeek + 6) % 7).ThenBy(p => p.start)
-            .Select(p => $"{p.DayOfWeek} {p.start:HH\\:mm} - {p.end:HH\\:mm}")];
+            .Select(p => $"{Ui.DayName(p.DayOfWeek)} {p.start:HH\\:mm} - {p.end:HH\\:mm}")];
 
     private static DateTime Local(WallClock clock, DateTime utc)
     {

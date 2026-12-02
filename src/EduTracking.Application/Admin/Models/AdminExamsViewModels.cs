@@ -48,10 +48,10 @@ public record AdminExamRow(
     ExamStatistics Statistics)
 {
     public (string Tone, string Label) Badge =>
-        !IsPublished ? ("gray", "Draft")
-        : Released ? ("blue", "Results out")
-        : Statistics.Marked > 0 ? ("orange", "Marks not released")
-        : ("green", "Published");
+        !IsPublished ? ("gray", T("Draft"))
+        : Released ? ("blue", T("Results out"))
+        : Statistics.Marked > 0 ? ("orange", T("Marks not released"))
+        : ("green", T("Published"));
 }
 
 /// <summary>Figures over the marked attempts of one exam.</summary>

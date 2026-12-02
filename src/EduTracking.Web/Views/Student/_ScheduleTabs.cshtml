@@ -1,5 +1,5 @@
 @model string
 <div class="filter-tabs mb-3">
-    <a class="@(Model == "week" ? "active" : "")" asp-action="Schedule">This week</a>
-    <a class="@(Model == "history" ? "active" : "")" asp-action="History">Past sessions</a>
+    <a class="@(Model == "week" ? "active" : "")" asp-action="Schedule">@T("This week")</a>
+    <a class="@(Model == "history" ? "active" : "")" asp-action="History">@T("Past sessions")</a>
 </div>

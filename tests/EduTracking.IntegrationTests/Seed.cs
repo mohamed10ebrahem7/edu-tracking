@@ -52,9 +52,13 @@ public static class Seed
     }
 
     /// <summary>A parent linked to <paramref name="children"/>, as an admin would link them.</summary>
-    public static async Task<Guid> ParentAsync(TestApp app, string name, params Guid[] children)
+    public static Task<Guid> ParentAsync(TestApp app, string name, params Guid[] children) =>
+        ParentAsync(app, name, null, children);
+
+    /// <param name="userName">Needed when <paramref name="name"/> is not Latin (usernames are).</param>
+    public static async Task<Guid> ParentAsync(TestApp app, string name, string? userName, params Guid[] children)
     {
-        var id = await UserAsync(app, name, AppRoles.Parent);
+        var id = await UserAsync(app, name, AppRoles.Parent, userName is null ? null : u => u.UserName = userName);
         await app.Db(db =>
         {
             db.Parents.Add(new Parent { UserId = id });
@@ -81,9 +85,9 @@ public static class Seed
 
     /// <summary>A teacher of <paramref name="subjectId"/> who works 08:00-20:00 every day.</summary>
     public static async Task<Guid> TeacherAsync(TestApp app, int subjectId, string name = "Omar Hassan",
-        Action<Teacher>? configure = null)
+        Action<Teacher>? configure = null, string? userName = null)
     {
-        var id = await UserAsync(app, name, AppRoles.Teacher);
+        var id = await UserAsync(app, name, AppRoles.Teacher, userName is null ? null : u => u.UserName = userName);
         await app.Db(async db =>
         {
             var teacher = new Teacher { UserId = id, HourlyRate = 100, MinBookingNoticeHours = 0 };

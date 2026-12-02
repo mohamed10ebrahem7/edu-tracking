@@ -57,7 +57,7 @@
             {
                 <div class="alert alert-success small">@child.FirstName is in this class.</div>
                 <form asp-action="LeaveClass" asp-route-child="@child.StudentId" asp-route-id="@c.Id" method="post"
-                      onsubmit="return confirm('Take @child.FirstName out of @c.Name? The place goes to someone else.');">
+                      data-confirm="@T("Take {0} out of {1}? The place goes to someone else.", child.FirstName, c.Name)">
                     <button class="btn btn-panel-outline w-100" type="submit">Leave class</button>
                 </form>
             }

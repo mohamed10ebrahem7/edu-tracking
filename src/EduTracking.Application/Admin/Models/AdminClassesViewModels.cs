@@ -96,9 +96,9 @@ public record AdminMeetingRow(long SessionId, int GroupId, string ClassName, str
     public bool NeedsAttention => HasEnded && !IsCancelled && Expected > 0 && (Status != SessionStatus.Completed || !HasReport);
 
     public (string Tone, string Label) Badge =>
-        IsCancelled ? ("red", "Cancelled")
+        IsCancelled ? ("red", T("Cancelled"))
         : NeedsAttention ? ("orange", Status == SessionStatus.Completed ? "No report" : "No attendance")
-        : Status == SessionStatus.Completed ? ("blue", "Completed")
-        : HasEnded ? ("gray", "No students")
-        : ("purple", "Upcoming");
+        : Status == SessionStatus.Completed ? ("blue", T("Completed"))
+        : HasEnded ? ("gray", T("No students"))
+        : ("purple", T("Upcoming"));
 }

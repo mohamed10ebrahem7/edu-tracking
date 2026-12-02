@@ -3,7 +3,7 @@
 
 @if (Model.Teachers.Count == 0)
 {
-    <div class="card-soft p-4 text-center text-secondary">No teacher is taking private bookings for this subject right now.</div>
+    <div class="card-soft p-4 text-center text-secondary">@T("No teacher is taking private bookings for this subject right now.")</div>
 }
 else
 {
@@ -20,7 +20,7 @@ else
                         </div>
                         <div class="text-end">
                             <div class="fw-bold">@t.HourlyRate.ToString("0.##")</div>
-                            <div class="text-secondary small">per student / hour</div>
+                            <div class="text-secondary small">@T("per student / hour")</div>
                         </div>
                     </div>
                     @if (!string.IsNullOrWhiteSpace(t.Bio))
@@ -28,11 +28,11 @@ else
                         <p class="small text-secondary mb-2">@(t.Bio.Length > 160 ? t.Bio[..160] + "…" : t.Bio)</p>
                     }
                     <div class="small text-secondary mt-auto">
-                        @(t.NextFreeLocal is { } next ? $"Next free: {next:ddd, MMM d · HH:mm}" : "No free time in the next weeks")
-                        · @(t.AutoApprove ? "confirms instantly" : "teacher confirms each booking")
+                        @(t.NextFreeLocal is { } next ? T("Next free: {0:ddd, MMM d · HH:mm}", next) : T("No free time in the next weeks"))
+                        · @(t.AutoApprove ? T("confirms instantly") : T("teacher confirms each booking"))
                     </div>
                     <a class="btn btn-sm btn-panel-outline mt-2 align-self-start" asp-action="@Model.Action" asp-route-id="@t.TeacherId"
-                       asp-route-child="@Model.ChildId">See free times</a>
+                       asp-route-child="@Model.ChildId">@T("See free times")</a>
                 </div>
             </div>
         }

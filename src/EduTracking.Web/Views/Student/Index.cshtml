@@ -1,6 +1,6 @@
 @model StudentDashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = T("Dashboard");
     ViewData["ActiveNav"] = "dashboard";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.PanelSubtitle;
@@ -8,18 +8,18 @@
 
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
-        <h1 class="h5 fw-bold mb-1">Welcome back, @Model.FirstName</h1>
-        <span class="text-secondary small">Here is what is coming up. Times shown in @Model.ZoneName.</span>
+        <h1 class="h5 fw-bold mb-1">@T("Welcome back, {0}", Model.FirstName)</h1>
+        <span class="text-secondary small">@T("Here is what is coming up. Times shown in {0}.", Ui.ZoneLabel(Model.ZoneName))</span>
     </div>
-    <a class="btn btn-panel ms-auto" asp-action="Classes"><i class="bi bi-search"></i> Find a class</a>
+    <a class="btn btn-panel ms-auto" asp-action="Classes"><i class="bi bi-search"></i> @T("Find a Class")</a>
 </div>
 
 @if (Model.Invitations > 0)
 {
     <div class="alert alert-info d-flex align-items-center gap-2">
         <i class="bi bi-envelope-open"></i>
-        <span>You have @Model.Invitations invitation@(Model.Invitations == 1 ? "" : "s") to a private session.</span>
-        <a class="ms-auto" asp-action="MyClasses">Answer</a>
+        <span>@(Model.Invitations == 1 ? T("You have 1 invitation to a private session.") : T("You have {0} invitations to a private session.", Model.Invitations))</span>
+        <a class="ms-auto" asp-action="MyClasses">@T("Answer")</a>
     </div>
 }
 
@@ -29,8 +29,8 @@
     <div class="col-xl-7">
         <div class="card-soft mb-3">
             <div class="card-soft-header pb-3 d-flex align-items-center">
-                <h2 class="card-soft-title">Coming up</h2>
-                <a class="link-muted small ms-auto" asp-action="Schedule">Full schedule</a>
+                <h2 class="card-soft-title">@T("Coming up")</h2>
+                <a class="link-muted small ms-auto" asp-action="Schedule">@T("Full schedule")</a>
             </div>
 
             @if (Model.Next is null)
@@ -38,11 +38,11 @@
                 <p class="text-secondary small px-3 pb-3 mb-0">
                     @if (Model.CurrentClasses == 0)
                     {
-                        <text>You are not in a class yet. <a asp-action="Classes">Find one</a> and ask to join.</text>
+                        <text>@T("You are not in a class yet.") <a asp-action="Classes">@T("Find one")</a> @T("and ask to join.")</text>
                     }
                     else
                     {
-                        <text>No meetings scheduled ahead.</text>
+                        <text>@T("No meetings scheduled ahead.")</text>
                     }
                 </p>
             }
@@ -66,12 +66,12 @@
                                 @if (isNext && !string.IsNullOrWhiteSpace(m.MeetingUrl))
                                 {
                                     <a class="btn btn-sm btn-panel" href="@m.MeetingUrl" target="_blank" rel="noopener">
-                                        <i class="bi bi-camera-video"></i> Join online
+                                        <i class="bi bi-camera-video"></i> @T("Join online")
                                     </a>
                                 }
                                 @if (isNext)
                                 {
-                                    <span class="badge-soft tone-purple">Next</span>
+                                    <span class="badge-soft tone-purple">@T("Next")</span>
                                 }
                             </span>
                         </li>
@@ -82,12 +82,12 @@
 
         <div class="card-soft">
             <div class="card-soft-header pb-3 d-flex align-items-center">
-                <h2 class="card-soft-title">Latest results</h2>
-                <a class="link-muted small ms-auto" asp-action="Reports">All reports</a>
+                <h2 class="card-soft-title">@T("Latest results")</h2>
+                <a class="link-muted small ms-auto" asp-action="Reports">@T("All reports")</a>
             </div>
             @if (Model.RecentResults.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">No marked exams yet.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("No marked exams yet.")</p>
             }
             else
             {
@@ -112,12 +112,12 @@
     <div class="col-xl-5">
         <div class="card-soft mb-3">
             <div class="card-soft-header pb-3 d-flex align-items-center">
-                <h2 class="card-soft-title">Waiting for an answer</h2>
-                <a class="link-muted small ms-auto" asp-action="MyClasses">My classes</a>
+                <h2 class="card-soft-title">@T("Waiting for an answer")</h2>
+                <a class="link-muted small ms-auto" asp-action="MyClasses">@T("My Classes")</a>
             </div>
             @if (Model.PendingRequests.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">No open join requests.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("No open join requests.")</p>
             }
             else
             {
@@ -128,7 +128,7 @@
                             <span class="icon-bubble tone-orange"><i class="bi bi-hourglass-split"></i></span>
                             <div>
                                 <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-id="@r.GroupId">@r.ClassName</a>
-                                <div class="text-secondary small">@r.Teacher · asked @r.RequestedAtUtc.ToString("MMM d")</div>
+                                <div class="text-secondary small">@r.Teacher · @T("asked {0:MMM d}", r.RequestedAtUtc)</div>
                             </div>
                         </li>
                     }
@@ -138,11 +138,11 @@
 
         <div class="card-soft">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Upcoming exams</h2>
+                <h2 class="card-soft-title">@T("Upcoming exams")</h2>
             </div>
             @if (Model.UpcomingExams.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">No exams scheduled for your classes.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("No exams scheduled for your classes.")</p>
             }
             else
             {

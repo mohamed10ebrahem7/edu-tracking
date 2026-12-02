@@ -8,12 +8,12 @@
     <div class="toolbar">
         <div class="btn-group">
             <a class="btn btn-panel-outline @(v.WeekStart <= v.ThisWeekStart ? "disabled" : "")" asp-action="@Model.Action" asp-route-id="@v.Teacher.TeacherId"
-               asp-route-child="@Model.ChildId" asp-route-week="@v.WeekStart.AddDays(-7).ToString("yyyy-MM-dd")" aria-label="Previous week"><i class="bi bi-chevron-left"></i></a>
+               asp-route-child="@Model.ChildId" asp-route-week="@v.WeekStart.AddDays(-7).ToString("yyyy-MM-dd")" aria-label="@T("Previous week")"><i class="bi bi-chevron-left"></i></a>
             <a class="btn btn-panel-outline @(v.WeekStart >= v.ThisWeekStart.AddDays(7 * (PrivateBookingService.WeeksAhead - 1)) ? "disabled" : "")" asp-action="@Model.Action" asp-route-id="@v.Teacher.TeacherId"
-               asp-route-child="@Model.ChildId" asp-route-week="@v.WeekStart.AddDays(7).ToString("yyyy-MM-dd")" aria-label="Next week"><i class="bi bi-chevron-right"></i></a>
+               asp-route-child="@Model.ChildId" asp-route-week="@v.WeekStart.AddDays(7).ToString("yyyy-MM-dd")" aria-label="@T("Next week")"><i class="bi bi-chevron-right"></i></a>
         </div>
         <span class="fw-semibold">@v.WeekStart.ToString("MMM d") – @v.WeekStart.AddDays(6).ToString("MMM d, yyyy")</span>
-        <span class="text-secondary small">· @v.SlotCount free · times in @v.ZoneName</span>
+        <span class="text-secondary small">· @T("{0} free", v.SlotCount) · @T("times in {0}", Ui.ZoneLabel(v.ZoneName))</span>
     </div>
 
     <ul class="tidy-list">
@@ -27,7 +27,7 @@
                 <div class="d-flex flex-wrap gap-2">
                     @if (day.Slots.Count == 0)
                     {
-                        <span class="text-secondary small">No free time</span>
+                        <span class="text-secondary small">@T("No free time")</span>
                     }
                     @foreach (var slot in day.Slots)
                     {
@@ -48,10 +48,10 @@
         }
     </ul>
     <p class="text-secondary small px-3 py-2 mb-0">
-        Prices are per student for the whole slot (@v.Teacher.HourlyRate.ToString("0.##") per student per hour).
+        @T("Prices are per student for the whole slot ({0:0.##} per student per hour).", v.Teacher.HourlyRate)
         @if (v.Teacher.MinNoticeHours > 0)
         {
-            <text>Times closer than @v.Teacher.MinNoticeHours hours away are not offered.</text>
+            @T("Times closer than {0} hours away are not offered.", v.Teacher.MinNoticeHours)
         }
     </p>
 </div>

@@ -135,7 +135,7 @@ public class StudentController(
         var form = SlotKey.Parse(start) is { } startUtc ? await booking.GetBookingFormAsync(teacher, startUtc, clock) : null;
         if (form is null)
         {
-            TempData["Error"] = error ?? "That time is no longer free. Pick another one.";
+            TempData["Error"] = error ?? T("That time is no longer free. Pick another one.");
             return RedirectToAction(nameof(Teacher), new { id = teacher });
         }
 
@@ -227,7 +227,7 @@ public class StudentController(
     {
         if (!parentLinks.Enabled)
         {
-            TempData["Error"] = "The school links parents. Ask an administrator.";
+            TempData["Error"] = T("The school links parents. Ask an administrator.");
         }
         else if (await parentLinks.CreateCodeAsync(StudentId) is null)
         {
@@ -242,7 +242,7 @@ public class StudentController(
     public async Task<IActionResult> CancelParentCode()
     {
         await parentLinks.CancelCodeAsync(StudentId);
-        TempData["Success"] = "The code no longer works.";
+        TempData["Success"] = T("The code no longer works.");
         return RedirectToAction(nameof(Account));
     }
 

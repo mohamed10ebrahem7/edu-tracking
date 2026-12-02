@@ -69,7 +69,7 @@
                                     @if (e.Marked == 0)
                                     {
                                         <form class="d-inline" asp-action="DeleteExam" asp-route-id="@e.Id" method="post"
-                                              onsubmit="return confirm('Delete @e.Title?');">
+                                              data-confirm="@T("Delete {0}?", e.Title)">
                                             <button class="btn btn-sm btn-link link-muted" type="submit">Delete</button>
                                         </form>
                                     }

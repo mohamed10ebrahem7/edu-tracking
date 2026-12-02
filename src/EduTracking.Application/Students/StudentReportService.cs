@@ -26,7 +26,7 @@ public class StudentReportService(IApplicationDbContext db, StudentPortalService
         var attendance = await LoadAttendanceAsync(studentId, forParent);
         var upcoming = await LoadUpcomingExamsAsync(studentId, student.GradeLevel, clock);
 
-        var overall = new SubjectAttendanceRow("All subjects",
+        var overall = new SubjectAttendanceRow(N("All subjects"),
             attendance.Sum(a => a.Present), attendance.Sum(a => a.Late), attendance.Sum(a => a.Absent),
             attendance.Sum(a => a.Excused), await AverageRatingAsync(studentId, forParent));
 
@@ -46,7 +46,7 @@ public class StudentReportService(IApplicationDbContext db, StudentPortalService
         Guid studentId, string? timeZoneId, bool forParent = false)
     {
         var attendance = await LoadAttendanceAsync(studentId, forParent);
-        var overall = new SubjectAttendanceRow("All subjects",
+        var overall = new SubjectAttendanceRow(N("All subjects"),
             attendance.Sum(a => a.Present), attendance.Sum(a => a.Late), attendance.Sum(a => a.Absent),
             attendance.Sum(a => a.Excused), await AverageRatingAsync(studentId, forParent));
         return (overall, await LoadResultsAsync(studentId, new WallClock(timeZoneId)));
@@ -58,13 +58,13 @@ public class StudentReportService(IApplicationDbContext db, StudentPortalService
 
         return
         [
-            new("Attendance", overall.Rate is { } rate ? $"{rate}%" : "—",
-                overall.Marked == 0 ? "No meetings marked yet" : $"{overall.Marked} meetings marked", "bi-calendar-check", "green"),
-            new("Average exam score", average is { } avg ? $"{avg:0.0}%" : "—",
-                results.Count == 0 ? "No results yet" : $"{results.Count} exam{(results.Count == 1 ? "" : "s")}", "bi-award", "purple"),
-            new("Exams passed", results.Count == 0 ? "—" : $"{results.Count(r => r.Passed)}/{results.Count}", null, "bi-check2-circle", "blue"),
-            new("Teacher rating", overall.AverageRating is { } rating ? $"{rating:0.0} / 5" : "—",
-                overall.AverageRating is null ? "No ratings yet" : "Average across sessions", "bi-star", "orange")
+            new(N("Attendance"), overall.Rate is { } rate ? $"{rate}%" : "—",
+                overall.Marked == 0 ? T("No meetings marked yet") : T("{0} meetings marked", overall.Marked), "bi-calendar-check", "green"),
+            new(N("Average exam score"), average is { } avg ? $"{avg:0.0}%" : "—",
+                results.Count == 0 ? T("No results yet") : results.Count == 1 ? T("1 exam") : T("{0} exams", results.Count), "bi-award", "purple"),
+            new(N("Exams passed"), results.Count == 0 ? "—" : $"{results.Count(r => r.Passed)}/{results.Count}", null, "bi-check2-circle", "blue"),
+            new(N("Teacher rating"), overall.AverageRating is { } rating ? $"{rating:0.0} / 5" : "—",
+                overall.AverageRating is null ? T("No ratings yet") : T("Average across sessions"), "bi-star", "orange")
         ];
     }
 

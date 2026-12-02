@@ -10,7 +10,7 @@ public class StudentReportViewModel : StudentPageModel
     public IReadOnlyList<ExamResultRow> Results { get; init; } = [];
     public IReadOnlyList<UpcomingExamRow> UpcomingExams { get; init; } = [];
     public IReadOnlyList<SubjectAttendanceRow> AttendanceBySubject { get; init; } = [];
-    public SubjectAttendanceRow Overall { get; init; } = new("All subjects", 0, 0, 0, 0, null);
+    public SubjectAttendanceRow Overall { get; init; } = new(N("All subjects"), 0, 0, 0, 0, null);
 }
 
 public record ExamResultRow(

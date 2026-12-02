@@ -1,6 +1,6 @@
 @model StudentAccountViewModel
 @{
-    ViewData["Title"] = "My Account";
+    ViewData["Title"] = T("My Account");
     ViewData["ActiveNav"] = "account";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.PanelSubtitle;
@@ -10,11 +10,11 @@
 
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
-        <h1 class="h5 fw-bold mb-1">My Account</h1>
-        <span class="text-secondary small">Your details are kept by the school. Ask an administrator if anything is wrong.</span>
+        <h1 class="h5 fw-bold mb-1">@T("My Account")</h1>
+        <span class="text-secondary small">@T("Your details are kept by the school. Ask an administrator if anything is wrong.")</span>
     </div>
     <a class="btn btn-panel ms-auto" asp-controller="Account" asp-action="ChangePassword">
-        <i class="bi bi-key"></i> Change password
+        <i class="bi bi-key"></i> @T("Change password")
     </a>
 </div>
 
@@ -25,30 +25,30 @@
                 <span class="avatar-initials tone-purple">@Ui.Initials(Model.FullName)</span>
                 <div>
                     <div class="fw-semibold">@Model.FullName</div>
-                    <div class="text-secondary small">@Model.UserName</div>
+                    <div class="text-secondary small ltr-text">@Model.UserName</div>
                 </div>
             </div>
 
             <dl class="row small mb-0">
-                <dt class="col-sm-4 text-secondary fw-normal">Grade</dt>
+                <dt class="col-sm-4 text-secondary fw-normal">@T("Grade")</dt>
                 <dd class="col-sm-8"><span class="badge-soft tone-blue">@Ui.GradeLabel(Model.GradeLevel)</span></dd>
 
-                <dt class="col-sm-4 text-secondary fw-normal">School</dt>
+                <dt class="col-sm-4 text-secondary fw-normal">@T("School")</dt>
                 <dd class="col-sm-8">@OrDash(Model.School)</dd>
 
-                <dt class="col-sm-4 text-secondary fw-normal">Date of birth</dt>
+                <dt class="col-sm-4 text-secondary fw-normal">@T("Date of birth")</dt>
                 <dd class="col-sm-8">@(Model.DateOfBirth?.ToString("MMM d, yyyy") ?? "—")</dd>
 
-                <dt class="col-sm-4 text-secondary fw-normal">Email</dt>
+                <dt class="col-sm-4 text-secondary fw-normal">@T("Email")</dt>
                 <dd class="col-sm-8">@OrDash(Model.Email)</dd>
 
-                <dt class="col-sm-4 text-secondary fw-normal">Phone</dt>
+                <dt class="col-sm-4 text-secondary fw-normal">@T("Phone")</dt>
                 <dd class="col-sm-8">@OrDash(Model.Phone)</dd>
 
-                <dt class="col-sm-4 text-secondary fw-normal">Time zone</dt>
-                <dd class="col-sm-8">@Model.TimeZone <span class="text-secondary">(class times are shown in this zone)</span></dd>
+                <dt class="col-sm-4 text-secondary fw-normal">@T("Time zone")</dt>
+                <dd class="col-sm-8">@Ui.ZoneLabel(Model.TimeZone) <span class="text-secondary">@T("(class times are shown in this zone)")</span></dd>
 
-                <dt class="col-sm-4 text-secondary fw-normal">Member since</dt>
+                <dt class="col-sm-4 text-secondary fw-normal">@T("Member since")</dt>
                 <dd class="col-sm-8 mb-0">@Model.MemberSinceUtc.ToString("MMM d, yyyy")</dd>
             </dl>
         </div>
@@ -58,38 +58,37 @@
         @if (Model.ParentLinkingOpen)
         {
             <div class="card-soft p-3 mb-3">
-                <h2 class="card-soft-title mb-2">Link a parent</h2>
+                <h2 class="card-soft-title mb-2">@T("Link a parent")</h2>
                 @if (Model.ParentLinkCode is { } code)
                 {
-                    <p class="small mb-2">Give your parent this code and your username, <strong>@Model.UserName</strong>:</p>
-                    <div class="fs-3 fw-bold font-monospace mb-1" aria-label="Parent link code">@code[..4]-@code[4..]</div>
+                    <p class="small mb-2">@T("Give your parent this code and your username,") <strong class="ltr-text">@Model.UserName</strong>:</p>
+                    <div class="fs-3 fw-bold font-monospace mb-1" aria-label="@T("Parent link code")">@code[..4]-@code[4..]</div>
                     <p class="text-secondary small mb-3">
-                        It works once, until @Model.ParentLinkCodeExpiresLocal?.ToString("ddd, MMM d · HH:mm").
-                        Only share it with your parent or guardian.
+                        @T("It works once, until {0:ddd, MMM d · HH:mm}.", Model.ParentLinkCodeExpiresLocal)
+                        @T("Only share it with your parent or guardian.")
                     </p>
                     <div class="d-flex gap-2">
-                        <form asp-action="CreateParentCode" method="post"><button class="btn btn-sm btn-panel-outline" type="submit">New code</button></form>
-                        <form asp-action="CancelParentCode" method="post"><button class="btn btn-sm btn-link link-muted" type="submit">Cancel code</button></form>
+                        <form asp-action="CreateParentCode" method="post"><button class="btn btn-sm btn-panel-outline" type="submit">@T("New code")</button></form>
+                        <form asp-action="CancelParentCode" method="post"><button class="btn btn-sm btn-link link-muted" type="submit">@T("Cancel code")</button></form>
                     </div>
                 }
                 else
                 {
                     <p class="text-secondary small mb-3">
-                        If your parent has an account, create a code for them. They enter it with your username to see your
-                        classes and results.
+                        @T("If your parent has an account, create a code for them. They enter it with your username to see your classes and results.")
                     </p>
                     <form asp-action="CreateParentCode" method="post">
-                        <button class="btn btn-panel" type="submit"><i class="bi bi-link-45deg"></i> Create a code</button>
+                        <button class="btn btn-panel" type="submit"><i class="bi bi-link-45deg"></i> @T("Create a code")</button>
                     </form>
                 }
             </div>
         }
 
         <div class="card-soft p-3">
-            <h2 class="card-soft-title mb-2">Parents &amp; guardians</h2>
+            <h2 class="card-soft-title mb-2">@T("Parents & guardians")</h2>
             @if (Model.Guardians.Count == 0)
             {
-                <p class="text-secondary small mb-0">No parent account is linked to you yet.</p>
+                <p class="text-secondary small mb-0">@T("No parent account is linked to you yet.")</p>
             }
             else
             {

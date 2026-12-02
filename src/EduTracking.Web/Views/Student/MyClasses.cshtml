@@ -1,6 +1,6 @@
 @model MyClassesViewModel
 @{
-    ViewData["Title"] = "My Classes";
+    ViewData["Title"] = T("My Classes");
     ViewData["ActiveNav"] = "myclasses";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.PanelSubtitle;
@@ -8,25 +8,25 @@
 
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
-        <h1 class="h5 fw-bold mb-1">My Classes</h1>
-        <span class="text-secondary small">Times shown in @Model.ZoneName.</span>
+        <h1 class="h5 fw-bold mb-1">@T("My Classes")</h1>
+        <span class="text-secondary small">@T("Times shown in {0}.", Ui.ZoneLabel(Model.ZoneName))</span>
     </div>
-    <a class="btn btn-panel ms-auto" asp-action="Classes"><i class="bi bi-search"></i> Find a class</a>
+    <a class="btn btn-panel ms-auto" asp-action="Classes"><i class="bi bi-search"></i> @T("Find a Class")</a>
 </div>
 
 @if (Model.Invitations.Count > 0)
 {
     <div class="card-soft mb-3 border-primary">
-        <div class="card-soft-header pb-3"><h2 class="card-soft-title">Invitations (@Model.Invitations.Count)</h2></div>
+        <div class="card-soft-header pb-3"><h2 class="card-soft-title">@T("Invitations ({0})", Model.Invitations.Count)</h2></div>
         <ul class="tidy-list">
             @foreach (var i in Model.Invitations)
             {
                 <li>
                     <span class="icon-bubble tone-purple"><i class="bi bi-envelope-open"></i></span>
                     <div>
-                        <div class="fw-semibold">@i.InvitedBy invited you to @i.ClassName with @i.Teacher</div>
+                        <div class="fw-semibold">@T("{0} invited you to {1} with {2}", i.InvitedBy, i.ClassName, i.Teacher)</div>
                         <div class="text-secondary small">
-                            @(i.StartLocal?.ToString("dddd, MMM d · HH:mm")) · @i.Minutes min · @i.PricePerStudent.ToString("0.##") for you
+                            @(i.StartLocal?.ToString("dddd, MMM d · HH:mm")) · @T("{0} min", i.Minutes) · @T("{0:0.##} for you", i.PricePerStudent)
                             @if (!string.IsNullOrWhiteSpace(i.Message))
                             {
                                 <text>· “@i.Message”</text>
@@ -35,10 +35,10 @@
                     </div>
                     <div class="ms-auto d-flex gap-2">
                         <form asp-action="AcceptInvitation" asp-route-id="@i.RequestId" method="post">
-                            <button class="btn btn-sm btn-panel" type="submit">Accept</button>
+                            <button class="btn btn-sm btn-panel" type="submit">@T("Accept")</button>
                         </form>
                         <form asp-action="DeclineInvitation" asp-route-id="@i.RequestId" method="post">
-                            <button class="btn btn-sm btn-panel-outline" type="submit">Decline</button>
+                            <button class="btn btn-sm btn-panel-outline" type="submit">@T("Decline")</button>
                         </form>
                     </div>
                 </li>
@@ -51,13 +51,13 @@
     <div class="col-xl-7">
         <div class="card-soft mb-3">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">Current classes (@Model.Current.Count)</h2>
+                <h2 class="card-soft-title">@T("Current classes ({0})", Model.Current.Count)</h2>
             </div>
 
             @if (Model.Current.Count == 0)
             {
                 <p class="text-secondary small px-3 pb-3 mb-0">
-                    You are not in a class yet. <a asp-action="Classes">Find one</a> and ask to join.
+                    @T("You are not in a class yet.") <a asp-action="Classes">@T("Find one")</a> @T("and ask to join.")
                 </p>
             }
             else
@@ -70,7 +70,7 @@
                             <div>
                                 <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-id="@c.GroupId">@c.Name</a>
                                 <div class="text-secondary small">
-                                    @c.Subject · @c.Kind · @c.Teacher
+                                    @c.Subject · @Ui.KindLabel(c.Kind) · @c.Teacher
                                     @if (c.WeeklyPattern.Count > 0)
                                     {
                                         <text>· @string.Join(", ", c.WeeklyPattern)</text>
@@ -79,18 +79,18 @@
                                 <div class="text-secondary small">
                                     @if (c.NextMeetingLocal is { } next)
                                     {
-                                        <text>Next: @next.ToString("ddd, MMM d · HH:mm") · @c.MeetingsLeft left</text>
+                                        <text>@T("Next: {0:ddd, MMM d · HH:mm}", next) · @T("{0} left", c.MeetingsLeft)</text>
                                     }
                                     else
                                     {
-                                        <text>No meetings left</text>
+                                        <text>@T("No meetings left")</text>
                                     }
                                 </div>
                             </div>
 
                             <form class="ms-auto" asp-action="LeaveClass" asp-route-id="@c.GroupId" method="post"
-                                  onsubmit="return confirm('Leave @c.Name? Your place goes to someone else.');">
-                                <button class="btn btn-sm btn-panel-outline" type="submit">Leave</button>
+                                  data-confirm="@T("Leave {0}? Your place goes to someone else.", c.Name)">
+                                <button class="btn btn-sm btn-panel-outline" type="submit">@T("Leave")</button>
                             </form>
                         </li>
                     }
@@ -102,7 +102,7 @@
         {
             <div class="card-soft">
                 <div class="card-soft-header pb-3">
-                    <h2 class="card-soft-title">Past classes</h2>
+                    <h2 class="card-soft-title">@T("Past classes")</h2>
                 </div>
                 <ul class="tidy-list">
                     @foreach (var c in Model.Past)
@@ -111,7 +111,7 @@
                             <span class="icon-bubble tone-gray"><i class="bi bi-journal"></i></span>
                             <div>
                                 <div class="fw-semibold">@c.Name</div>
-                                <div class="text-secondary small">@c.Subject · @c.Teacher · joined @c.JoinedAtUtc.ToString("MMM d, yyyy")</div>
+                                <div class="text-secondary small">@c.Subject · @c.Teacher · @T("joined {0:MMM d, yyyy}", c.JoinedAtUtc)</div>
                             </div>
                             <span class="badge-soft tone-gray ms-auto">@c.PastLabel</span>
                         </li>
@@ -124,12 +124,12 @@
     <div class="col-xl-5">
         <div class="card-soft">
             <div class="card-soft-header pb-3">
-                <h2 class="card-soft-title">My requests</h2>
+                <h2 class="card-soft-title">@T("My requests")</h2>
             </div>
 
             @if (Model.Requests.Count == 0)
             {
-                <p class="text-secondary small px-3 pb-3 mb-0">You have not asked to join a class yet.</p>
+                <p class="text-secondary small px-3 pb-3 mb-0">@T("You have not asked to join a class yet.")</p>
             }
             else
             {
@@ -141,10 +141,10 @@
                             <div>
                                 <a class="fw-semibold text-decoration-none" asp-action="Class" asp-route-id="@r.GroupId">@r.ClassName</a>
                                 <div class="text-secondary small">
-                                    @r.Teacher · asked @r.RequestedAtUtc.ToString("MMM d")
+                                    @r.Teacher · @T("asked {0:MMM d}", r.RequestedAtUtc)
                                     @if (r.DecidedAtUtc is { } decided && r.Status != BookingRequestStatus.Pending)
                                     {
-                                        <text>· answered @decided.ToString("MMM d")</text>
+                                        <text>· @T("answered {0:MMM d}", decided)</text>
                                     }
                                 </div>
                                 @if (!string.IsNullOrWhiteSpace(r.TeacherMessage))
@@ -154,11 +154,11 @@
                             </div>
 
                             <div class="ms-auto d-flex flex-column align-items-end gap-1">
-                                <span class="badge-soft tone-@tone">@label</span>
+                                <span class="badge-soft tone-@tone">@T(label)</span>
                                 @if (r.CanWithdraw)
                                 {
                                     <form asp-action="WithdrawRequest" asp-route-id="@r.Id" method="post">
-                                        <button class="btn btn-sm btn-link link-muted p-0" type="submit">Withdraw</button>
+                                        <button class="btn btn-sm btn-link link-muted p-0" type="submit">@T("Withdraw")</button>
                                     </form>
                                 }
                             </div>

@@ -33,9 +33,9 @@ public record MyClassRow(
     /// <summary>Why a past class is past: the student left, was removed, or it finished.</summary>
     public string PastLabel => Status switch
     {
-        MemberStatus.Left => "You left",
-        MemberStatus.Removed => "Removed by the teacher",
-        _ => "Finished"
+        MemberStatus.Left => T("You left"),
+        MemberStatus.Removed => T("Removed by the teacher"),
+        _ => T("Finished")
     };
 }
 
@@ -57,11 +57,11 @@ public record MyRequestRow(
 
     public (string Tone, string Label) Badge => Status switch
     {
-        BookingRequestStatus.Pending => ("orange", "Waiting for the teacher"),
-        BookingRequestStatus.Approved => ("green", "Approved"),
-        BookingRequestStatus.Declined => ("red", "Declined"),
-        BookingRequestStatus.WithdrawnByStudent => ("gray", "Withdrawn"),
-        _ => ("gray", "Expired")
+        BookingRequestStatus.Pending => ("orange", T("Waiting for the teacher")),
+        BookingRequestStatus.Approved => ("green", T("Approved")),
+        BookingRequestStatus.Declined => ("red", T("Declined")),
+        BookingRequestStatus.WithdrawnByStudent => ("gray", T("Withdrawn")),
+        _ => ("gray", T("Expired"))
     };
 }
 

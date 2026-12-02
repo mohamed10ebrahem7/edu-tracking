@@ -51,12 +51,12 @@ public class MeetingViewModel
     public int MarkedCount => Roster.Count(r => r.IsMarked);
 
     public (string Tone, string Label) Badge =>
-        IsCancelled ? ("red", "Cancelled")
-        : Status == SessionStatus.Completed ? ("blue", "Completed")
-        : HasEnded && MarkedCount > 0 ? ("orange", "Partly marked")
-        : HasEnded ? ("orange", "Attendance not taken")
-        : HasStarted ? ("green", "In progress")
-        : ("purple", "Upcoming");
+        IsCancelled ? ("red", T("Cancelled"))
+        : Status == SessionStatus.Completed ? ("blue", T("Completed"))
+        : HasEnded && MarkedCount > 0 ? ("orange", T("Partly marked"))
+        : HasEnded ? ("orange", T("Attendance not taken"))
+        : HasStarted ? ("green", T("In progress"))
+        : ("purple", T("Upcoming"));
 }
 
 public record MeetingStudentRow(Guid StudentId, string Name, GradeLevel Grade, MemberStatus? Membership)

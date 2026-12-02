@@ -60,7 +60,7 @@
                                     <button class="btn btn-sm btn-panel" type="submit">Approve</button>
                                 </form>
                                 <form class="d-inline" asp-action="Decline" asp-route-id="@a.Id" method="post"
-                                      onsubmit="return confirm('Decline @a.Name? The account stays deactivated.');">
+                                      data-confirm="@T("Decline {0}? The account stays deactivated.", a.Name)">
                                     <button class="btn btn-sm btn-panel-outline" type="submit">Decline</button>
                                 </form>
                             </td>

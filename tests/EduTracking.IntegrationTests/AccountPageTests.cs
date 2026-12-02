@@ -99,7 +99,7 @@ public sealed class AccountPageTests : IDisposable
         Assert.Contains("Grade 10", html);
         Assert.Contains("Cairo School", html);
         Assert.Contains("Mona Ali", html);
-        Assert.Contains(Seed.Zone, html);
+        Assert.Contains(EduTracking.Application.Common.Ui.ZoneLabel(Seed.Zone), html);
         await PageSnapshot.SaveAsync(browser, "/Student/Account", "student-account");
         await PageSnapshot.SaveAsync(browser, "/Account/ChangePassword", "change-password");
     }

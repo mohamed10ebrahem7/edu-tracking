@@ -135,7 +135,7 @@
                             </div>
 
                             <form class="ms-auto" asp-action="RemoveMember" method="post"
-                                  onsubmit="return confirm('Remove @member.Name from this class?');">
+                                  data-confirm="@T("Remove {0} from this class?", member.Name)">
                                 <input type="hidden" name="id" value="@Model.Id" />
                                 <input type="hidden" name="studentId" value="@member.StudentId" />
                                 <button class="btn btn-sm btn-panel-outline" type="submit">Remove</button>
@@ -205,7 +205,7 @@
                                 @if (occurrence.CanCancel && Model.Members == 0)
                                 {
                                     <form asp-action="CloseOccurrence" method="post" class="ms-auto"
-                                          onsubmit="return confirm('Close this meeting?');">
+                                          data-confirm="@T("Close this meeting?")">
                                         <input type="hidden" name="id" value="@occurrence.SlotId" />
                                         <input type="hidden" name="groupId" value="@Model.Id" />
                                         <button class="btn btn-sm btn-panel-outline" type="submit">Close</button>

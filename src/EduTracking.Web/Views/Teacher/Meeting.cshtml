@@ -193,7 +193,7 @@
             <div class="card-soft p-3">
                 <h2 class="card-soft-title mb-2">Cancel this meeting</h2>
                 <form asp-action="CancelMeeting" asp-route-id="@Model.SessionId" method="post"
-                      onsubmit="return confirm('Cancel this meeting for every student in the class?');">
+                      data-confirm="@T("Cancel this meeting for every student in the class?")">
                     <label for="reason" class="form-label small">Reason (students see it)</label>
                     <textarea id="reason" name="reason" class="form-control mb-2" rows="2" required
                               maxlength="@TeacherMeetingService.MaxReasonLength"

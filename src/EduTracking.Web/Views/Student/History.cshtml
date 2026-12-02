@@ -1,16 +1,16 @@
 @model StudentHistoryViewModel
 @{
-    ViewData["Title"] = "Past sessions";
+    ViewData["Title"] = T("Past sessions");
     ViewData["ActiveNav"] = "schedule";
     ViewData["CurrentUserName"] = Model.CurrentUserName;
     ViewData["PanelSubtitle"] = Model.PanelSubtitle;
 }
 
 <div class="mb-3">
-    <h1 class="h5 fw-bold mb-1">My Schedule</h1>
+    <h1 class="h5 fw-bold mb-1">@T("My Schedule")</h1>
     <span class="text-secondary small">
-        What happened in each meeting: your attendance, the teacher's feedback, and what was covered.
-        Times shown in @Model.ZoneName.
+        @T("What happened in each meeting: your attendance, the teacher's feedback, and what was covered.")
+        @T("Times shown in {0}.", Ui.ZoneLabel(Model.ZoneName))
     </span>
 </div>
 
@@ -20,7 +20,7 @@
 {
     <div class="card-soft p-4 text-center text-secondary">
         <i class="bi bi-clock-history fs-3 d-block mb-2"></i>
-        No past sessions yet.
+        @T("No past sessions yet.")
     </div>
 }
 
@@ -40,14 +40,14 @@
             <span class="ms-auto d-flex align-items-center gap-2">
                 @if (entry.Rating is { } rating)
                 {
-                    <span class="text-warning" title="Teacher's rating: @rating of 5" aria-label="Rating @rating of 5">
+                    <span class="text-warning" title="@T("Teacher's rating: {0} of 5", rating)" aria-label="@T("Rating {0} of 5", rating)">
                         @for (var i = 1; i <= 5; i++)
                         {
                             <i class="bi @(i <= rating ? "bi-star-fill" : "bi-star")"></i>
                         }
                     </span>
                 }
-                <span class="badge-soft tone-@tone">@label</span>
+                <span class="badge-soft tone-@tone">@T(label)</span>
             </span>
         </div>
 
@@ -56,24 +56,24 @@
             <dl class="row small mt-2 mb-0">
                 @if (entry.TopicsCovered is not null)
                 {
-                    <dt class="col-sm-3 text-secondary fw-normal">Covered</dt>
+                    <dt class="col-sm-3 text-secondary fw-normal">@T("Covered")</dt>
                     <dd class="col-sm-9" style="white-space: pre-line">@entry.TopicsCovered</dd>
                 }
                 @if (entry.Homework is not null)
                 {
-                    <dt class="col-sm-3 text-secondary fw-normal">Homework</dt>
+                    <dt class="col-sm-3 text-secondary fw-normal">@T("Homework")</dt>
                     <dd class="col-sm-9" style="white-space: pre-line">@entry.Homework</dd>
                 }
                 @if (entry.TeacherComment is not null)
                 {
-                    <dt class="col-sm-3 text-secondary fw-normal">Teacher's note</dt>
+                    <dt class="col-sm-3 text-secondary fw-normal">@T("Teacher's note")</dt>
                     <dd class="col-sm-9 mb-0">“@entry.TeacherComment”</dd>
                 }
             </dl>
         }
         else if (!m.IsCancelled)
         {
-            <p class="text-secondary small mt-2 mb-0">The teacher has not added notes for this meeting yet.</p>
+            <p class="text-secondary small mt-2 mb-0">@T("The teacher has not added notes for this meeting yet.")</p>
         }
     </div>
 }
@@ -83,11 +83,11 @@
     <div class="d-flex gap-2">
         @if (Model.Page > 1)
         {
-            <a class="btn btn-panel-outline" asp-action="History" asp-route-page="@(Model.Page - 1)">Newer</a>
+            <a class="btn btn-panel-outline" asp-action="History" asp-route-page="@(Model.Page - 1)">@T("Newer")</a>
         }
         @if (Model.HasMore)
         {
-            <a class="btn btn-panel-outline ms-auto" asp-action="History" asp-route-page="@(Model.Page + 1)">Older</a>
+            <a class="btn btn-panel-outline ms-auto" asp-action="History" asp-route-page="@(Model.Page + 1)">@T("Older")</a>
         }
     </div>
 }

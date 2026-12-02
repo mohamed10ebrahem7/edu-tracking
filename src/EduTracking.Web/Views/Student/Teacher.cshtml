@@ -9,13 +9,13 @@
 
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
-        <div class="crumbs mb-1"><a asp-action="Teachers">Book a Teacher</a> / @t.Name</div>
+        <div class="crumbs mb-1"><a asp-action="Teachers">@T("Book a Teacher")</a> / @t.Name</div>
         <h1 class="h5 fw-bold mb-1">@t.Name</h1>
         <span class="text-secondary small">@string.Join(", ", t.Subjects)</span>
     </div>
     <div class="ms-auto text-end">
         <div class="fs-5 fw-bold">@t.HourlyRate.ToString("0.##")</div>
-        <div class="text-secondary small">per student per hour</div>
+        <div class="text-secondary small">@T("per student per hour")</div>
     </div>
 </div>
 

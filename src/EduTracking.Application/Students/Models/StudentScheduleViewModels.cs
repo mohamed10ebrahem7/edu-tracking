@@ -23,21 +23,21 @@ public record StudentMeeting(
     public bool IsCancelled => Status is SessionStatus.Cancelled or SessionStatus.CancelledByTeacher;
 
     public (string Tone, string Label) Badge =>
-        IsCancelled ? ("red", "Cancelled")
-        : !IsPast ? ("purple", "Upcoming")
+        IsCancelled ? ("red", T("Cancelled"))
+        : !IsPast ? ("purple", T("Upcoming"))
         : Attendance is { } a ? Labels.Attendance(a)
-        : ("gray", "Not marked yet");
+        : ("gray", T("Not marked yet"));
 }
 
 public static class Labels
 {
     public static (string Tone, string Label) Attendance(AttendanceStatus status) => status switch
     {
-        AttendanceStatus.Present => ("green", "Present"),
-        AttendanceStatus.Late => ("orange", "Late"),
-        AttendanceStatus.Absent => ("red", "Absent"),
-        AttendanceStatus.Excused => ("blue", "Excused"),
-        _ => ("gray", "Not marked yet")
+        AttendanceStatus.Present => ("green", T("Present")),
+        AttendanceStatus.Late => ("orange", T("Late")),
+        AttendanceStatus.Absent => ("red", T("Absent")),
+        AttendanceStatus.Excused => ("blue", T("Excused")),
+        _ => ("gray", T("Not marked yet"))
     };
 }
 

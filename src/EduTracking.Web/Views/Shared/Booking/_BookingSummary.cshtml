@@ -6,17 +6,17 @@
         <div class="me-auto">
             <div class="fw-semibold">@Model.Teacher.Name</div>
             <div class="text-secondary small">
-                @Model.Slot.Date.ToString("dddd, MMM d, yyyy") · @Model.Slot.TimeLabel (@Model.ZoneName) · @Model.Slot.Minutes min
+                @Model.Slot.Date.ToString("dddd, MMM d, yyyy") · <span class="ltr-text">@Model.Slot.TimeLabel</span> (@Ui.ZoneLabel(Model.ZoneName)) · @T("{0} min", Model.Slot.Minutes)
             </div>
         </div>
         <div class="text-end">
             <div class="fs-5 fw-bold">@Model.Slot.PricePerStudent.ToString("0.##")</div>
-            <div class="text-secondary small">per student</div>
+            <div class="text-secondary small">@T("per student")</div>
         </div>
     </div>
     <p class="text-secondary small mt-2 mb-0">
         @(Model.Teacher.AutoApprove
-            ? "This teacher confirms bookings straight away."
-            : "The teacher confirms each booking; until then the time is held for you.")
+            ? T("This teacher confirms bookings straight away.")
+            : T("The teacher confirms each booking; until then the time is held for you."))
     </p>
 </div>

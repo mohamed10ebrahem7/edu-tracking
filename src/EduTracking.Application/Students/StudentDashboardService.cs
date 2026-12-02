@@ -41,10 +41,10 @@ public class StudentDashboardService(
             UpcomingExams = [.. report.UpcomingExams.Take(3)],
             Stats =
             [
-                new("My classes", mine.Current.Count.ToString(), null, "bi-collection", "purple"),
-                new("Meetings this week", week.MeetingCount.ToString(), null, "bi-calendar-week", "blue"),
-                new("Waiting for an answer", pending.Count.ToString(),
-                    pending.Count == 0 ? null : "Join requests", "bi-hourglass-split", "orange"),
+                new(N("My Classes"), mine.Current.Count.ToString(), null, "bi-collection", "purple"),
+                new(N("Meetings this week"), week.MeetingCount.ToString(), null, "bi-calendar-week", "blue"),
+                new(N("Waiting for an answer"), pending.Count.ToString(),
+                    pending.Count == 0 ? null : T("Join requests"), "bi-hourglass-split", "orange"),
                 attendance with { Tone = "green" },
                 average
             ]

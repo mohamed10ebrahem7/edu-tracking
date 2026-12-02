@@ -34,6 +34,13 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Forms with data-confirm ask first; the question is already in the page's language.
+        document.addEventListener('submit', function (event) {
+            var question = event.target.getAttribute && event.target.getAttribute('data-confirm');
+            if (question && !window.confirm(question)) {
+                event.preventDefault();
+            }
+        });
         document.querySelectorAll('[data-toggle-sidebar]').forEach(function (button) {
             button.addEventListener('click', function () {
                 document.body.classList.toggle('sidebar-hidden');

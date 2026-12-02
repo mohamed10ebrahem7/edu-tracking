@@ -49,7 +49,7 @@
                                 </div>
                             </div>
                             <form class="ms-auto" asp-action="LeaveClass" asp-route-child="@child.StudentId" asp-route-id="@c.GroupId" method="post"
-                                  onsubmit="return confirm('Take @child.FirstName out of @c.Name? The place goes to someone else.');">
+                                  data-confirm="@T("Take {0} out of {1}? The place goes to someone else.", child.FirstName, c.Name)">
                                 <button class="btn btn-sm btn-panel-outline" type="submit">Leave</button>
                             </form>
                         </li>

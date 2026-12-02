@@ -9,11 +9,11 @@
 <div class="d-flex flex-wrap align-items-start gap-2 mb-3">
     <div>
         <div class="crumbs mb-1">
-            <a asp-action="Classes">Find a Class</a> / @Model.Subject
+            <a asp-action="Classes">@T("Find a Class")</a> / @Model.Subject
         </div>
         <h1 class="h5 fw-bold mb-1">@Model.Name</h1>
         <span class="text-secondary small">
-            @Model.Subject · @Ui.GradeLabel(Model.GradeLevel) - @Model.Kind · with @Model.Teacher ·
+            @Model.Subject · @Ui.GradeLabel(Model.GradeLevel) - @Ui.KindLabel(Model.Kind) · @T("with {0}", Model.Teacher) ·
             @Model.StartDate.ToString("MMM d") - @Model.EndDate.ToString("MMM d, yyyy")
         </span>
     </div>
@@ -25,8 +25,8 @@
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card-soft p-3 mb-3">
-            <h2 class="card-soft-title mb-2">When it meets</h2>
-            <p class="text-secondary small mb-2">Times in @Model.ZoneName.</p>
+            <h2 class="card-soft-title mb-2">@T("When it meets")</h2>
+            <p class="text-secondary small mb-2">@T("Times in {0}.", Ui.ZoneLabel(Model.ZoneName))</p>
             <ul class="list-unstyled small mb-3">
                 @foreach (var line in Model.WeeklyPattern)
                 {
@@ -37,7 +37,7 @@
             @if (Model.UpcomingMeetings.Count > 0)
             {
                 <table class="panel-table">
-                    <thead><tr><th>Upcoming meeting</th><th>Time</th></tr></thead>
+                    <thead><tr><th>@T("Upcoming meeting")</th><th>@T("Time")</th></tr></thead>
                     <tbody>
                         @foreach (var meeting in Model.UpcomingMeetings)
                         {
@@ -54,7 +54,7 @@
         @if (!string.IsNullOrWhiteSpace(Model.TeacherBio))
         {
             <div class="card-soft p-3">
-                <h2 class="card-soft-title mb-2">About @Model.Teacher</h2>
+                <h2 class="card-soft-title mb-2">@T("About {0}", Model.Teacher)</h2>
                 <p class="small mb-0" style="white-space: pre-line">@Model.TeacherBio</p>
             </div>
         }
@@ -62,21 +62,21 @@
 
     <div class="col-lg-5">
         <div class="card-soft p-3">
-            <h2 class="card-soft-title mb-2">Join this class</h2>
+            <h2 class="card-soft-title mb-2">@T("Join this class")</h2>
             <p class="small text-secondary mb-3">
-                @Model.Members of @Model.MaxStudents places taken
+                @T("{0} of {1} places taken", Model.Members, Model.MaxStudents)
                 @if (Model.PlacesLeft > 0)
                 {
-                    <text>· @Model.PlacesLeft left</text>
+                    <text>· @T("{0} left", Model.PlacesLeft)</text>
                 }
             </p>
 
             @if (Model.State == JoinState.Member)
             {
-                <div class="alert alert-success small">You are in this class and in every meeting it has.</div>
+                <div class="alert alert-success small">@T("You are in this class and in every meeting it has.")</div>
                 <form asp-action="LeaveClass" asp-route-id="@Model.Id" method="post"
-                      onsubmit="return confirm('Leave @Model.Name? Your place goes to someone else.');">
-                    <button class="btn btn-panel-outline w-100" type="submit">Leave class</button>
+                      data-confirm="@T("Leave {0}? Your place goes to someone else.", Model.Name)">
+                    <button class="btn btn-panel-outline w-100" type="submit">@T("Leave class")</button>
                 </form>
             }
             else if (Model.BlockedReason is { } reason)
@@ -85,24 +85,24 @@
                     @reason
                     @if (Model.State == JoinState.Pending)
                     {
-                        <a asp-action="MyClasses">See my requests</a>
+                        <a asp-action="MyClasses">@T("See my requests")</a>
                     }
                 </div>
             }
             else
             {
                 <form asp-action="RequestToJoin" asp-route-id="@Model.Id" method="post">
-                    <label for="message" class="form-label small">Message to the teacher (optional)</label>
+                    <label for="message" class="form-label small">@T("Message to the teacher (optional)")</label>
                     <textarea id="message" name="message" class="form-control mb-2" rows="3"
                               maxlength="@StudentClassService.MaxMessageLength"
-                              placeholder="Anything the teacher should know?"></textarea>
+                              placeholder="@T("Anything the teacher should know?")"></textarea>
                     <button class="btn btn-panel w-100" type="submit">
-                        @(Model.AutoApprove ? "Join class" : "Ask to join")
+                        @(Model.AutoApprove ? T("Join class") : T("Ask to join"))
                     </button>
                     <p class="text-secondary small mt-2 mb-0">
                         @(Model.AutoApprove
-                            ? "This teacher accepts students straight away."
-                            : "The teacher reviews each request. Asking does not hold a place.")
+                            ? T("This teacher accepts students straight away.")
+                            : T("The teacher reviews each request. Asking does not hold a place."))
                     </p>
                 </form>
             }

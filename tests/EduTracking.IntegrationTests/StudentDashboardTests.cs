@@ -21,7 +21,7 @@ public sealed class StudentDashboardTests : IDisposable
 
         Assert.Equal("Sara", model!.FirstName);
         Assert.Null(model.Next);
-        Assert.Equal("0", Stat(model, "My classes"));
+        Assert.Equal("0", Stat(model, "My Classes"));
         Assert.Equal("—", Stat(model, "Attendance"));
 
         var browser = await web.SignInAsync("sara.ali");
@@ -52,7 +52,7 @@ public sealed class StudentDashboardTests : IDisposable
 
         var model = await web.Data.Service<StudentDashboardService, StudentDashboardViewModel?>(s => s.GetAsync(student));
 
-        Assert.Equal("1", Stat(model!, "My classes"));
+        Assert.Equal("1", Stat(model!, "My Classes"));
         Assert.Equal("1", Stat(model!, "Waiting for an answer"));
         Assert.Equal("100%", Stat(model!, "Attendance"));
         Assert.Equal("90.0%", Stat(model!, "Average exam score"));

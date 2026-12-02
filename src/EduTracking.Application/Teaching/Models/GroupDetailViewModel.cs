@@ -63,8 +63,8 @@ public record OccurrenceRow(long SlotId, DateOnly Date, TimeOnly Start, TimeOnly
     public bool IsCancelled => SessionStatus is SessionStatus.CancelledByTeacher or SessionStatus.Cancelled;
 
     public (string Tone, string Label) Badge =>
-        IsCancelled ? ("red", "Cancelled")
-        : SessionStatus == SessionStatus.Completed ? ("blue", "Completed")
-        : Status == SlotStatus.Unavailable ? ("gray", "Closed")
-        : ("green", "Scheduled");
+        IsCancelled ? ("red", T("Cancelled"))
+        : SessionStatus == SessionStatus.Completed ? ("blue", T("Completed"))
+        : Status == SlotStatus.Unavailable ? ("gray", T("Closed"))
+        : ("green", T("Scheduled"));
 }

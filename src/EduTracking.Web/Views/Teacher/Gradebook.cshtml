@@ -24,7 +24,7 @@
         {
             <span class="badge-soft tone-blue">Results out since @Model.ResultsReleasedLocal!.Value.ToString("MMM d")</span>
             <form asp-action="ReleaseResults" asp-route-id="@Model.ExamId" method="post"
-                  onsubmit="return confirm('Hide the results from students again?');">
+                  data-confirm="@T("Hide the results from students again?")">
                 <input type="hidden" name="release" value="false" />
                 <button class="btn btn-panel-outline" type="submit">Hide results</button>
             </form>
@@ -32,7 +32,7 @@
         else if (Model.CanRelease)
         {
             <form asp-action="ReleaseResults" asp-route-id="@Model.ExamId" method="post"
-                  onsubmit="return confirm('Release the results? Every marked student will see their mark.');">
+                  data-confirm="@T("Release the results? Every marked student will see their mark.")">
                 <button class="btn btn-panel" type="submit"><i class="bi bi-send"></i> Release results</button>
             </form>
         }

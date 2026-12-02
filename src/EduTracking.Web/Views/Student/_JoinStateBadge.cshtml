@@ -2,11 +2,11 @@
 @{
     var (tone, label) = Model switch
     {
-        JoinState.Member => ("green", "You're in"),
-        JoinState.Pending => ("orange", "Request sent"),
-        JoinState.Full => ("gray", "Full"),
-        JoinState.Closed => ("gray", "Not taking students"),
-        _ => ("purple", "Open to join")
+        JoinState.Member => ("green", T("You're in")),
+        JoinState.Pending => ("orange", T("Request sent")),
+        JoinState.Full => ("gray", T("Full")),
+        JoinState.Closed => ("gray", T("Not taking students")),
+        _ => ("purple", T("Open to join"))
     };
 }
 <span class="badge-soft tone-@tone">@label</span>
