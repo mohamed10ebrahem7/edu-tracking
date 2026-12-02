@@ -301,6 +301,7 @@ public class StudentClassService(
         request.DecidedByUserId = actingUserId;
         request.DecidedAtUtc = DateTime.UtcNow;
         await db.SaveChangesAsync();
+        await db.ReleaseIfEmptyAsync(request.ClassGroupId);
 
         return GroupResult.Ok(request.ClassGroupId, "Request withdrawn.");
     }
@@ -326,6 +327,7 @@ public class StudentClassService(
 
             await db.SaveChangesAsync();
             await db.ReleasePlaceAsync(groupId);
+            await db.ReleaseIfEmptyAsync(groupId);
 
             return GroupResult.Ok(groupId, "You have left the class.");
         }, r => r.Succeeded);
@@ -335,6 +337,7 @@ public class StudentClassService(
     /// <summary>Open classes for a grade that have not ended and whose teacher is active.</summary>
     private IQueryable<ClassGroup> JoinableClasses(GradeLevel grade, DateOnly today) =>
         db.ClassGroups.Where(g => g.GradeLevel == grade
+            && !g.IsPrivate
             && g.EndDate >= today
             && g.Teacher.User.IsActive);
 
@@ -370,7 +373,9 @@ public class StudentClassService(
 
         var row = await db.ClassGroups
             .AsNoTracking()
-            .Where(g => g.Id == groupId && g.GradeLevel == grade)
+            .Where(g => g.Id == groupId && (g.IsPrivate
+                ? g.Members.Any(m => m.StudentId == studentId) || g.JoinRequests.Any(r => r.StudentId == studentId)
+                : g.GradeLevel == grade))
             .Select(g => new
             {
                 g.Id,
@@ -386,6 +391,7 @@ public class StudentClassService(
                 g.MembersCount,
                 g.MaxStudents,
                 g.IsOpenForEnrollment,
+                g.IsPrivate,
                 g.Teacher.IsAcceptingBookings,
                 g.Teacher.AutoApproveBookings,
                 g.Teacher.MinBookingNoticeHours,
@@ -418,6 +424,9 @@ public class StudentClassService(
         string? reason = state switch
         {
             JoinState.Member => "You are already in this class.",
+            _ when row.IsPrivate => row.IsPending
+                ? "Your booking is waiting for the teacher to confirm it."
+                : "This is a private session; it cannot be joined.",
             JoinState.Pending => "You have already asked to join. The teacher has not answered yet.",
             JoinState.Closed => "This class is not taking new students right now.",
             JoinState.Full => "This class is full.",

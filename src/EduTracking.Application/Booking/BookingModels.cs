@@ -39,3 +39,26 @@ public class TeacherSlotsView
 }
 
 public record SubjectOption(int Id, string Name);
+
+/// <summary>The confirmation step before booking one free slot.</summary>
+public class BookingFormView
+{
+    public BookableTeacher Teacher { get; init; } = null!;
+    public FreeSlot Slot { get; init; } = null!;
+    public IReadOnlyList<SubjectOption> Subjects { get; init; } = [];
+    public string ZoneName { get; init; } = "";
+}
+
+/// <summary>What to book: a slot, a subject, and the students it is for.</summary>
+public record BookingCommand(
+    Guid TeacherId,
+    DateTime StartUtc,
+    int SubjectId,
+    IReadOnlyList<Guid> StudentIds,
+    Guid ActingUserId,
+    string? Message);
+
+public record BookingResult(bool Succeeded, string? Error, int GroupId = 0, string? Notice = null, decimal Total = 0)
+{
+    public static BookingResult Fail(string error) => new(false, error);
+}

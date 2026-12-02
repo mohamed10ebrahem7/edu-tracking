@@ -10,8 +10,10 @@ namespace EduTracking.Application.Booking;
 /// slots. Free slots are taken from the teacher's own week grid, so the student sees exactly the
 /// availability the teacher sees. The price is the teacher's hourly rate per student.
 /// </summary>
-public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleService schedule)
+public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleService schedule, ClassGroupService groups)
 {
+    public const int MaxMessageLength = 1000;
+
     /// <summary>How far ahead free slots are offered.</summary>
     public const int WeeksAhead = 4;
 
@@ -104,6 +106,148 @@ public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleServ
                 .Select(i => weekStart.AddDays(i))
                 .Select(d => new FreeDay(d, [.. slots.Where(s => s.Date == d).OrderBy(s => s.Start)]))]
         };
+    }
+
+    // ---------- booking ----------
+
+    /// <summary>The confirmation step; null when the slot is not (or no longer) free.</summary>
+    public async Task<BookingFormView?> GetBookingFormAsync(Guid teacherId, DateTime startUtc, WallClock viewer)
+    {
+        var view = await GetSlotsAsync(teacherId, viewer, viewer.ToLocal(startUtc).Date);
+        var slot = view?.Days.SelectMany(d => d.Slots).FirstOrDefault(s => s.StartUtc == startUtc);
+        return view is null || slot is null
+            ? null
+            : new BookingFormView { Teacher = view.Teacher, Slot = slot, Subjects = view.SubjectChoices, ZoneName = view.ZoneName };
+    }
+
+    /// <summary>
+    /// Books a free slot as a private session for the given students. The session is created
+    /// through the teacher's own <see cref="ClassGroupService.CreateAsync"/>, which checks working
+    /// hours, overlaps and time off again, and the slot's unique index stops two people taking the
+    /// same time. Each student gets a join request; teachers who auto-approve confirm at once.
+    /// </summary>
+    public async Task<BookingResult> BookAsync(BookingCommand command)
+    {
+        var teacher = await db.Teachers
+            .Where(t => t.UserId == command.TeacherId && t.User.IsActive && t.IsAcceptingBookings)
+            .Select(t => new
+            {
+                t.HourlyRate, t.MinBookingNoticeHours, t.AutoApproveBookings,
+                Subjects = t.Subjects.Select(s => new { s.SubjectId, s.Subject.Name }).ToList()
+            })
+            .FirstOrDefaultAsync();
+
+        if (teacher is null)
+        {
+            return BookingResult.Fail("This teacher is not taking bookings right now.");
+        }
+
+        var subject = teacher.Subjects.FirstOrDefault(s => s.SubjectId == command.SubjectId);
+        if (subject is null)
+        {
+            return BookingResult.Fail("Pick one of the teacher's subjects.");
+        }
+
+        var studentIds = command.StudentIds.Distinct().ToList();
+        if (studentIds.Count == 0)
+        {
+            return BookingResult.Fail("Choose who the session is for.");
+        }
+
+        if (studentIds.Count > ClassGroup.MaxAllowedStudents)
+        {
+            return BookingResult.Fail($"A private session can have at most {ClassGroup.MaxAllowedStudents} students.");
+        }
+
+        var message = string.IsNullOrWhiteSpace(command.Message) ? null : command.Message.Trim();
+        if (message?.Length > MaxMessageLength)
+        {
+            return BookingResult.Fail($"Keep the message to {MaxMessageLength} characters.");
+        }
+
+        var students = await db.Students
+            .Where(s => studentIds.Contains(s.UserId) && s.User.IsActive)
+            .Select(s => new { s.UserId, s.GradeLevel })
+            .ToListAsync();
+        if (students.Count != studentIds.Count)
+        {
+            return BookingResult.Fail("One of the students could not be found.");
+        }
+
+        var slot = (await FreeSlotsAsync(command.TeacherId, command.StartUtc, command.StartUtc.AddMinutes(1),
+                teacher.MinBookingNoticeHours, teacher.HourlyRate))
+            .FirstOrDefault(s => s.StartUtc == command.StartUtc);
+        if (slot is null)
+        {
+            return BookingResult.Fail("That time is no longer free. Pick another one.");
+        }
+
+        var teacherClock = await db.TeacherClockAsync(command.TeacherId);
+        var (date, start) = teacherClock.ToLocal(slot.StartUtc);
+        var (_, end) = teacherClock.ToLocal(slot.EndUtc);
+
+        var form = new ClassGroupFormViewModel
+        {
+            SubjectId = subject.SubjectId,
+            GradeLevel = students.First(s => s.UserId == studentIds[0]).GradeLevel,
+            Kind = ClassKind.Lecture,
+            Title = $"Private {subject.Name}",
+            MaxStudents = studentIds.Count,
+            StartDate = date,
+            EndDate = date,
+            RepeatsWeekly = false,
+            IsOpenForEnrollment = false,
+            Days = ClassGroupFormViewModel.EmptyWeek()
+        };
+        var row = form.Days.Single(d => d.DayOfWeek == date.DayOfWeek);
+        row.Selected = true;
+        row.StartTime = start;
+        row.EndTime = end;
+
+        GroupResult created;
+        try
+        {
+            created = await groups.CreateAsync(command.TeacherId, form);
+        }
+        catch (DbUpdateException)
+        {
+            return BookingResult.Fail("Someone booked that time a moment ago. Pick another one.");
+        }
+
+        if (!created.Succeeded)
+        {
+            return BookingResult.Fail(created.Error!);
+        }
+
+        var group = await db.ClassGroups.FirstAsync(g => g.Id == created.GroupId);
+        group.IsPrivate = true;
+        var now = DateTime.UtcNow;
+        var requests = studentIds.Select(id => new BookingRequest
+        {
+            ClassGroupId = group.Id,
+            TeacherId = command.TeacherId,
+            StudentId = id,
+            RequestedByUserId = command.ActingUserId,
+            RequestedAtUtc = now,
+            StudentMessage = message,
+            Status = BookingRequestStatus.Pending
+        }).ToList();
+        db.BookingRequests.AddRange(requests);
+        await db.SaveChangesAsync();
+
+        var total = slot.PricePerStudent * studentIds.Count;
+        if (!teacher.AutoApproveBookings)
+        {
+            return new BookingResult(true, null, group.Id,
+                "Booked. The teacher confirms it soon; you will see the answer under My Classes.", total);
+        }
+
+        foreach (var request in requests)
+        {
+            await groups.ApproveRequestAsync(command.TeacherId, request.Id, command.TeacherId);
+        }
+
+        return new BookingResult(true, null, group.Id, "Booked and confirmed. It is on the schedule.", total);
     }
 
     // ---------- free slots ----------

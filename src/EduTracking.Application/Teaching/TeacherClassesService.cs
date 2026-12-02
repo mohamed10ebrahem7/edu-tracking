@@ -16,7 +16,7 @@ public class TeacherClassesService(IApplicationDbContext db)
 
         var classes = await db.ClassGroups
             .AsNoTracking()
-            .Where(g => g.TeacherId == teacherId)
+            .Where(g => g.TeacherId == teacherId && (!g.IsPrivate || g.Sessions.Any()))
             .Select(g => new
             {
                 g.Id,

@@ -62,3 +62,12 @@ public class StudentTeacherSlotsViewModel : StudentPageModel
 {
     public Booking.TeacherSlotsView Slots { get; init; } = new();
 }
+
+/// <summary>Booking a private session: the slot, the subject, the price.</summary>
+public class StudentBookingViewModel : StudentPageModel
+{
+    public Booking.BookingFormView Booking { get; init; } = new();
+    public int? SubjectId { get; init; }
+    public string? Message { get; init; }
+    public string? Error { get; init; }
+}

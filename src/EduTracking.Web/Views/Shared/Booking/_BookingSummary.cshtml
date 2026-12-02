@@ -1,0 +1,22 @@
+@model BookingFormView
+@* The slot being booked, and what it costs per student. *@
+<div class="card-soft p-3 mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <span class="avatar-initials tone-green">@Ui.Initials(Model.Teacher.Name)</span>
+        <div class="me-auto">
+            <div class="fw-semibold">@Model.Teacher.Name</div>
+            <div class="text-secondary small">
+                @Model.Slot.Date.ToString("dddd, MMM d, yyyy") · @Model.Slot.TimeLabel (@Model.ZoneName) · @Model.Slot.Minutes min
+            </div>
+        </div>
+        <div class="text-end">
+            <div class="fs-5 fw-bold">@Model.Slot.PricePerStudent.ToString("0.##")</div>
+            <div class="text-secondary small">per student</div>
+        </div>
+    </div>
+    <p class="text-secondary small mt-2 mb-0">
+        @(Model.Teacher.AutoApprove
+            ? "This teacher confirms bookings straight away."
+            : "The teacher confirms each booking; until then the time is held for you.")
+    </p>
+</div>

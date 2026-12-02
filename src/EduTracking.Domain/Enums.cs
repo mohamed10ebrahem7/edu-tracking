@@ -85,7 +85,13 @@ public enum BookingRequestStatus
     Approved = 2,
     Declined = 3,
     WithdrawnByStudent = 4,
-    Expired = 5
+    Expired = 5,
+
+    /// <summary>
+    /// A student invited into a private session by another student. Not yet in the teacher's
+    /// inbox: it becomes Pending when the invited student accepts.
+    /// </summary>
+    Invited = 6
 }
 
 public enum ExamMode

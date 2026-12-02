@@ -2,6 +2,7 @@ using System.Security.Claims;
 using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
 using EduTracking.Domain.Identity;
+using EduTracking.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -87,6 +88,57 @@ public class StudentController(
 
         var slots = await booking.GetSlotsAsync(id, new EduTracking.Domain.Common.WallClock(header.TimeZoneId), week);
         return slots is null ? NotFound() : View(header.Apply(new StudentTeacherSlotsViewModel { Slots = slots }));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Book(Guid teacher, string? start)
+    {
+        if (await portal.GetHeaderAsync(StudentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        return await BookingPageAsync(header, teacher, start, null, null, null);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Book(Guid teacher, string? start, int subjectId, string? message)
+    {
+        if (await portal.GetHeaderAsync(StudentId) is not { } header)
+        {
+            return MissingProfile();
+        }
+
+        if (SlotKey.Parse(start) is not { } startUtc)
+        {
+            return NotFound();
+        }
+
+        var result = await booking.BookAsync(new EduTracking.Application.Booking.BookingCommand(
+            teacher, startUtc, subjectId, [StudentId], StudentId, message));
+
+        if (!result.Succeeded)
+        {
+            return await BookingPageAsync(header, teacher, start, subjectId, message, result.Error);
+        }
+
+        TempData["Success"] = result.Notice;
+        return RedirectToAction(nameof(MyClasses));
+    }
+
+    private async Task<IActionResult> BookingPageAsync(StudentProfileHeader header, Guid teacher, string? start,
+        int? subjectId, string? message, string? error)
+    {
+        var clock = new EduTracking.Domain.Common.WallClock(header.TimeZoneId);
+        var form = SlotKey.Parse(start) is { } startUtc ? await booking.GetBookingFormAsync(teacher, startUtc, clock) : null;
+        if (form is null)
+        {
+            TempData["Error"] = error ?? "That time is no longer free. Pick another one.";
+            return RedirectToAction(nameof(Teacher), new { id = teacher });
+        }
+
+        return View("Book", header.Apply(new StudentBookingViewModel { Booking = form, SubjectId = subjectId, Message = message, Error = error }));
     }
 
     // ---------- my classes and requests ----------

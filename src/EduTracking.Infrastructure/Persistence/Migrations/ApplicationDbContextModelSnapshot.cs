@@ -95,6 +95,9 @@ namespace EduTracking.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsOpenForEnrollment")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsPrivate")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Kind")
                         .HasColumnType("int");
 

@@ -1,0 +1,49 @@
+@model StudentBookingViewModel
+@{
+    var b = Model.Booking;
+    ViewData["Title"] = "Book a private session";
+    ViewData["ActiveNav"] = "teachers";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.PanelSubtitle;
+}
+
+<div class="crumbs mb-2">
+    <a asp-action="Teachers">Book a Teacher</a> /
+    <a asp-action="Teacher" asp-route-id="@b.Teacher.TeacherId" asp-route-week="@b.Slot.Date.ToString("yyyy-MM-dd")">@b.Teacher.Name</a> /
+    Book
+</div>
+<h1 class="h5 fw-bold mb-3">Book a private session</h1>
+
+<form asp-action="Book" method="post" class="col-xl-7">
+    <input type="hidden" name="teacher" value="@b.Teacher.TeacherId" />
+    <input type="hidden" name="start" value="@b.Slot.Key" />
+
+    @if (Model.Error is { } error)
+    {
+        <div class="alert alert-danger py-2 small">@error</div>
+    }
+
+    <partial name="Booking/_BookingSummary" model="b" />
+
+    <div class="card-soft p-3 mb-3">
+        <div class="mb-3">
+            <label class="form-label" for="subjectId">Subject</label>
+            <select class="form-select" id="subjectId" name="subjectId">
+                @foreach (var s in b.Subjects)
+                {
+                    <option value="@s.Id" selected="@(Model.SubjectId == s.Id)">@s.Name</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="message">Message to the teacher (optional)</label>
+            <textarea class="form-control" id="message" name="message" rows="3" maxlength="@PrivateBookingService.MaxMessageLength"
+                      placeholder="What would you like to work on?">@Model.Message</textarea>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-panel" type="submit">Book for @b.Slot.PricePerStudent.ToString("0.##")</button>
+        <a asp-action="Teacher" asp-route-id="@b.Teacher.TeacherId" asp-route-week="@b.Slot.Date.ToString("yyyy-MM-dd")" class="btn btn-panel-outline">Back</a>
+    </div>
+</form>

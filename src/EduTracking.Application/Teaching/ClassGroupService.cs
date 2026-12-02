@@ -463,6 +463,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
         request.DecidedAtUtc = DateTime.UtcNow;
 
         await db.SaveChangesAsync();
+        await db.ReleaseIfEmptyAsync(request.ClassGroupId);
 
         return GroupResult.Ok(request.ClassGroupId, "Request declined.");
     }
@@ -491,6 +492,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
             await db.SaveChangesAsync();
             await db.ReleasePlaceAsync(groupId);
+            await db.ReleaseIfEmptyAsync(groupId);
 
             return GroupResult.Ok(groupId, "Student removed from the class.");
         }, r => r.Succeeded);

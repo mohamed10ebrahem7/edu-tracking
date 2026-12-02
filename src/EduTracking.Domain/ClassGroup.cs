@@ -40,6 +40,12 @@ public class ClassGroup : IAuditable
 
     public bool IsOpenForEnrollment { get; set; } = true;
 
+    /// <summary>
+    /// A private session a student or parent booked in the teacher's free time: one meeting,
+    /// only for the students it was booked for, never listed in "Find a Class".
+    /// </summary>
+    public bool IsPrivate { get; set; }
+
     public byte[] RowVersion { get; set; } = [];
 
     public DateTime CreatedAtUtc { get; set; }
