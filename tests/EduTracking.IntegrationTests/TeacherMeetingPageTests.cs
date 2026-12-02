@@ -131,3 +131,31 @@ public sealed class TeacherReportPageTests : IDisposable
         Assert.Contains("Worksheet 3", history);
     }
 }
+
+public sealed class TeacherClassesPageTests : IDisposable
+{
+    private readonly WebApp web = new();
+
+    public void Dispose() => web.Dispose();
+
+    [Fact]
+    public async Task My_classes_page_links_unfinished_meetings_to_their_page()
+    {
+        var math = await Seed.SubjectAsync(web.Data);
+        var teacher = await Seed.TeacherAsync(web.Data, math, "Omar Hassan");
+        var algebra = await Seed.ClassAsync(web.Data, teacher, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, title: "Algebra", weeks: 6);
+        var student = await Seed.StudentAsync(web.Data, "Sara Ali");
+        await Classroom.JoinAsync(web.Data, student, algebra);
+        await Classroom.ShiftIntoPastAsync(web.Data, algebra, 2);
+        var first = (await Classroom.SessionIdsAsync(web.Data, algebra))[0];
+
+        var browser = await web.SignInAsync("omar.hassan");
+        var html = await browser.GetStringAsync("/Teacher/Classes");
+
+        Assert.Contains("Running classes (1)", html);
+        Assert.Contains("Needs attention (2)", html);
+        Assert.Contains($"/Teacher/Meeting/{first}", html);
+        Assert.Contains("href=\"/Teacher/Classes\"", html);
+        await PageSnapshot.SaveAsync(browser, "/Teacher/Classes", "teacher-classes");
+    }
+}

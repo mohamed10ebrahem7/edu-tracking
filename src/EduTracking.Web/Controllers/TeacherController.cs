@@ -17,7 +17,8 @@ public class TeacherController(
     TeacherScheduleService schedule,
     ClassGroupService groups,
     TeacherAvailabilityService availability,
-    TeacherMeetingService meetings) : Controller
+    TeacherMeetingService meetings,
+    TeacherClassesService classes) : Controller
 {
     public IActionResult Index() => RedirectToAction(nameof(Schedule));
 
@@ -30,6 +31,12 @@ public class TeacherController(
     }
 
     // ---------- classes ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Classes()
+    {
+        return View(await classes.GetAsync(TeacherId, CurrentUserName));
+    }
 
     [HttpGet]
     public async Task<IActionResult> CreateGroup(DateOnly? date, TimeOnly? start, TimeOnly? end)

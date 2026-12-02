@@ -1,0 +1,123 @@
+@model TeacherClassesViewModel
+@{
+    ViewData["Title"] = "My Classes";
+    ViewData["ActiveNav"] = "classes";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.Subjects;
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h5 fw-bold mb-1">My Classes</h1>
+        <span class="text-secondary small">Times shown in @Model.ZoneName.</span>
+    </div>
+    <a class="btn btn-panel ms-auto" asp-action="CreateGroup"><i class="bi bi-plus-lg"></i> New class</a>
+</div>
+
+<partial name="Panel/_StatCards" model="Model.Stats" />
+
+<div class="row g-3 mt-0">
+    <div class="col-xl-7">
+        <div class="card-soft mb-3">
+            <div class="card-soft-header pb-3">
+                <h2 class="card-soft-title">Running classes (@Model.Current.Count)</h2>
+            </div>
+            @if (Model.Current.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">No running classes. <a asp-action="CreateGroup">Create one</a>.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="panel-table">
+                        <thead><tr><th>Class</th><th>Students</th><th>Next meeting</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var c in Model.Current)
+                            {
+                                <tr>
+                                    <td>
+                                        <a class="fw-semibold text-decoration-none" asp-action="Group" asp-route-id="@c.Id">@c.Name</a>
+                                        <div class="text-secondary small">@c.Subject · @c.Detail · until @c.EndDate.ToString("MMM d")</div>
+                                    </td>
+                                    <td>
+                                        <span class="@(c.IsFull ? "text-danger" : "")">@c.Members/@c.MaxStudents</span>
+                                        @if (!c.IsOpenForEnrollment)
+                                        {
+                                            <div class="text-secondary small">closed to new students</div>
+                                        }
+                                    </td>
+                                    <td class="text-secondary small">
+                                        @(c.NextMeetingLocal?.ToString("ddd, MMM d · HH:mm") ?? "None left")
+                                        @if (c.MeetingsLeft > 0)
+                                        {
+                                            <div>@c.MeetingsLeft left</div>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        @if (c.PendingRequests > 0)
+                                        {
+                                            <a class="badge-soft tone-orange text-decoration-none" asp-action="Group" asp-route-id="@c.Id">@c.PendingRequests waiting</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        @if (Model.Finished.Count > 0)
+        {
+            <div class="card-soft">
+                <div class="card-soft-header pb-3">
+                    <h2 class="card-soft-title">Finished classes</h2>
+                </div>
+                <ul class="tidy-list">
+                    @foreach (var c in Model.Finished)
+                    {
+                        <li>
+                            <span class="icon-bubble tone-gray"><i class="bi bi-journal"></i></span>
+                            <div>
+                                <a class="fw-semibold text-decoration-none" asp-action="Group" asp-route-id="@c.Id">@c.Name</a>
+                                <div class="text-secondary small">@c.Subject · @c.Detail · ended @c.EndDate.ToString("MMM d, yyyy") · @c.Members students</div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    <div class="col-xl-5">
+        <div class="card-soft">
+            <div class="card-soft-header pb-3">
+                <h2 class="card-soft-title">Needs attention (@Model.NeedsAttention.Count)</h2>
+            </div>
+            @if (Model.NeedsAttention.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">Every past meeting has attendance and a report. Well done.</p>
+            }
+            else
+            {
+                <ul class="tidy-list">
+                    @foreach (var n in Model.NeedsAttention)
+                    {
+                        <li>
+                            <div class="text-center" style="min-width: 3rem">
+                                <div class="text-secondary small">@n.Date.ToString("MMM")</div>
+                                <div class="fw-bold">@n.Date.Day</div>
+                            </div>
+                            <div>
+                                <div class="fw-semibold">@n.ClassName</div>
+                                <div class="text-secondary small">@n.Date.ToString("dddd") · @n.Start.ToString("HH:mm") · missing @n.Missing.ToLowerInvariant()</div>
+                            </div>
+                            <a class="btn btn-sm btn-panel-outline ms-auto" asp-action="Meeting" asp-route-id="@n.SessionId">Finish</a>
+                        </li>
+                    }
+                </ul>
+                <p class="text-secondary small px-3 pb-3 mb-0">Students see attendance and the report under their past sessions.</p>
+            }
+        </div>
+    </div>
+</div>
