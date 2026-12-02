@@ -1,0 +1,57 @@
+using System.Net;
+
+namespace EduTracking.IntegrationTests;
+
+public sealed class TeacherMeetingPageTests : IDisposable
+{
+    private readonly WebApp web = new();
+
+    public void Dispose() => web.Dispose();
+
+    [Fact]
+    public async Task Teacher_cancels_a_meeting_from_its_page_and_the_student_sees_it()
+    {
+        var math = await Seed.SubjectAsync(web.Data);
+        var teacher = await Seed.TeacherAsync(web.Data, math, "Omar Hassan");
+        var day = Seed.Tomorrow();
+        var algebra = await Seed.ClassAsync(web.Data, teacher, math, day, day.DayOfWeek, title: "Algebra");
+        var student = await Seed.StudentAsync(web.Data, "Sara Ali");
+        await Classroom.JoinAsync(web.Data, student, algebra);
+        var first = (await Classroom.SessionIdsAsync(web.Data, algebra))[0];
+
+        var teacherBrowser = await web.SignInAsync("omar.hassan");
+        var grid = await teacherBrowser.GetStringAsync($"/Teacher/Schedule?week={day:yyyy-MM-dd}");
+        Assert.Contains($"/Teacher/Meeting/{first}", grid);
+
+        var page = await teacherBrowser.GetStringAsync($"/Teacher/Meeting/{first}");
+        Assert.Contains("Sara Ali", page);
+        await PageSnapshot.SaveAsync(teacherBrowser, $"/Teacher/Meeting/{first}", "teacher-meeting");
+
+        await teacherBrowser.PostFormAsync($"/Teacher/Meeting/{first}", $"/Teacher/SetMeetingLink/{first}",
+            new() { ["meetingUrl"] = "https://meet.example.com/algebra" });
+        var cancel = await teacherBrowser.PostFormAsync($"/Teacher/Meeting/{first}", $"/Teacher/CancelMeeting/{first}",
+            new() { ["reason"] = "School trip" });
+        Assert.Equal(HttpStatusCode.Redirect, cancel.StatusCode);
+        Assert.Contains("Cancelled.", await teacherBrowser.GetStringAsync($"/Teacher/Meeting/{first}"));
+        Assert.Contains("Cancelled", await teacherBrowser.GetStringAsync($"/Teacher/Group/{algebra}"));
+        await PageSnapshot.SaveAsync(teacherBrowser, $"/Teacher/Meeting/{first}", "teacher-meeting-cancelled");
+
+        var studentBrowser = await web.SignInAsync("sara.ali");
+        var schedule = await studentBrowser.GetStringAsync($"/Student/Schedule?week={day:yyyy-MM-dd}");
+        Assert.Contains("School trip", schedule);
+    }
+
+    [Fact]
+    public async Task Another_teachers_meeting_is_not_found()
+    {
+        var math = await Seed.SubjectAsync(web.Data);
+        var owner = await Seed.TeacherAsync(web.Data, math, "Omar Hassan");
+        await Seed.TeacherAsync(web.Data, math, "Nour Adel");
+        var algebra = await Seed.ClassAsync(web.Data, owner, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek);
+        var first = (await Classroom.SessionIdsAsync(web.Data, algebra))[0];
+
+        var other = await web.SignInAsync("nour.adel");
+
+        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/Teacher/Meeting/{first}")).StatusCode);
+    }
+}

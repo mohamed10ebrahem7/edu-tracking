@@ -159,12 +159,19 @@
                     @foreach (var occurrence in Model.Occurrences)
                     {
                         <tr>
-                            <td class="text-nowrap">@occurrence.Date.ToString("ddd, MMM d")</td>
+                            <td class="text-nowrap">
+                                @if (occurrence.SessionId > 0)
+                                {
+                                    <a asp-action="Meeting" asp-route-id="@occurrence.SessionId">@occurrence.Date.ToString("ddd, MMM d")</a>
+                                }
+                                else
+                                {
+                                    @occurrence.Date.ToString("ddd, MMM d")
+                                }
+                            </td>
                             <td class="text-secondary text-nowrap">@occurrence.TimeLabel</td>
                             <td>
-                                <span class="badge-soft tone-@(occurrence.Status == SlotStatus.Unavailable ? "gray" : "green")">
-                                    @(occurrence.Status == SlotStatus.Unavailable ? "Closed" : "Scheduled")
-                                </span>
+                                <span class="badge-soft tone-@occurrence.Badge.Tone">@occurrence.Badge.Label</span>
                             </td>
                             <td class="text-end">
                                 @if (occurrence.CanCancel && Model.Members == 0)

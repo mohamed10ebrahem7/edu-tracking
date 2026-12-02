@@ -41,6 +41,17 @@ public record JoinRequestRow(long Id, string StudentName, GradeLevel Grade, Date
 
 public record OccurrenceRow(long SlotId, DateOnly Date, TimeOnly Start, TimeOnly End, SlotStatus Status, bool HasAttendance)
 {
+    /// <summary>The meeting behind the slot, for the link to its page.</summary>
+    public long SessionId { get; init; }
+    public SessionStatus SessionStatus { get; init; } = SessionStatus.Scheduled;
+
     public string TimeLabel => $"{Start:HH\\:mm} - {End:HH\\:mm}";
     public bool CanCancel => Status != SlotStatus.Unavailable && !HasAttendance;
+    public bool IsCancelled => SessionStatus is SessionStatus.CancelledByTeacher or SessionStatus.Cancelled;
+
+    public (string Tone, string Label) Badge =>
+        IsCancelled ? ("red", "Cancelled")
+        : SessionStatus == SessionStatus.Completed ? ("blue", "Completed")
+        : Status == SlotStatus.Unavailable ? ("gray", "Closed")
+        : ("green", "Scheduled");
 }

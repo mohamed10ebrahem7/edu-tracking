@@ -16,7 +16,8 @@ namespace EduTracking.Web.Controllers;
 public class TeacherController(
     TeacherScheduleService schedule,
     ClassGroupService groups,
-    TeacherAvailabilityService availability) : Controller
+    TeacherAvailabilityService availability,
+    TeacherMeetingService meetings) : Controller
 {
     public IActionResult Index() => RedirectToAction(nameof(Schedule));
 
@@ -136,6 +137,31 @@ public class TeacherController(
         return groupId is { } group and > 0
             ? RedirectToAction(nameof(Group), new { id = group })
             : RedirectToAction(nameof(Schedule), new { week });
+    }
+
+    // ---------- one meeting ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Meeting(long id)
+    {
+        var meeting = await meetings.GetAsync(TeacherId, id, CurrentUserName);
+        return meeting is null ? NotFound() : View(meeting);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetMeetingLink(long id, string? meetingUrl)
+    {
+        Report(await meetings.SetLinkAsync(TeacherId, id, meetingUrl));
+        return RedirectToAction(nameof(Meeting), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CancelMeeting(long id, string? reason)
+    {
+        Report(await meetings.CancelAsync(TeacherId, id, reason));
+        return RedirectToAction(nameof(Meeting), new { id });
     }
 
     // ---------- working hours and time off ----------

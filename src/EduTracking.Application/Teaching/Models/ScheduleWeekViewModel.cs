@@ -50,6 +50,9 @@ public record ScheduleCell
 
     public int? GroupId { get; init; }
     public long? SlotId { get; init; }
+
+    /// <summary>The meeting in this cell, also when it was cancelled.</summary>
+    public long? SessionId { get; init; }
     public string? Subject { get; init; }
     public GradeLevel? Grade { get; init; }
     public ClassKind? Kind { get; init; }

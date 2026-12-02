@@ -338,10 +338,12 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             .OrderBy(s => s.StartUtc)
             .Select(s => new
             {
+                s.Id,
                 s.SlotId,
                 s.StartUtc,
                 s.EndUtc,
                 s.Slot.Status,
+                SessionStatus = s.Status,
                 HasAttendance = s.Participants.Any()
             })
             .ToListAsync();
@@ -368,7 +370,11 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             {
                 var (date, start) = clock.ToLocal(o.StartUtc);
                 var (_, end) = clock.ToLocal(o.EndUtc);
-                return new OccurrenceRow(o.SlotId, date, start, end, o.Status, o.HasAttendance);
+                return new OccurrenceRow(o.SlotId, date, start, end, o.Status, o.HasAttendance)
+                {
+                    SessionId = o.Id,
+                    SessionStatus = o.SessionStatus
+                };
             })]
         };
     }
@@ -844,19 +850,9 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             row.Assignment.Count > 0);
     }
 
-    private async Task<WallClock> ClockAsync(Guid teacherId) =>
-        new(await db.Teachers.Where(t => t.UserId == teacherId).Select(t => t.User.TimeZoneId).FirstOrDefaultAsync());
+    private Task<WallClock> ClockAsync(Guid teacherId) => db.TeacherClockAsync(teacherId);
 
-    private async Task<string?> SubjectLineAsync(Guid teacherId)
-    {
-        var names = await db.TeacherSubjects
-            .Where(ts => ts.TeacherId == teacherId)
-            .OrderBy(ts => ts.Subject.Name)
-            .Select(ts => ts.Subject.Name)
-            .ToListAsync();
-
-        return names.Count == 0 ? null : string.Join(", ", names);
-    }
+    private Task<string?> SubjectLineAsync(Guid teacherId) => db.TeacherSubjectLineAsync(teacherId);
 
     private async Task<bool> ScheduleChangedAsync(ClassGroup group, ClassGroupFormViewModel form, List<DayInput> days)
     {

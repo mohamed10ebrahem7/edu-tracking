@@ -79,7 +79,8 @@ public class TeacherScheduleService(IApplicationDbContext db)
         ClassKind? Kind,
         int Members,
         int Capacity,
-        int Pending);
+        int Pending,
+        long? SessionId);
 
     private Task<List<OccurrenceRow>> LoadOccurrencesAsync(Guid teacherId, DateTime fromUtc, DateTime toUtc) =>
         db.TeacherSlots
@@ -99,7 +100,8 @@ public class TeacherScheduleService(IApplicationDbContext db)
                 s.Session == null ? 0 : s.Session.ClassGroup.MaxStudents,
                 s.Session == null
                     ? 0
-                    : s.Session.ClassGroup.JoinRequests.Count(r => r.Status == BookingRequestStatus.Pending)))
+                    : s.Session.ClassGroup.JoinRequests.Count(r => r.Status == BookingRequestStatus.Pending),
+                s.Session == null ? null : s.Session.Id))
             .ToListAsync();
 
     private record WorkingWindow(DayOfWeek DayOfWeek, TimeOnly Start, TimeOnly End, int SlotMinutes);
@@ -165,6 +167,7 @@ public class TeacherScheduleService(IApplicationDbContext db)
                 Start = start,
                 End = end,
                 SlotId = occurrence.SlotId,
+                SessionId = occurrence.SessionId,
                 GroupId = occurrence.GroupId,
                 Subject = occurrence.Subject,
                 Grade = occurrence.Grade,

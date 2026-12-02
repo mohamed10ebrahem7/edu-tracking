@@ -105,7 +105,7 @@
                                         {
                                             case CellKind.Booked:
                                             case CellKind.Scheduled:
-                                                <a class="cell-class" asp-action="Group" asp-route-id="@cell.GroupId">
+                                                <a class="cell-class" asp-action="Meeting" asp-route-id="@cell.SessionId">
                                                     <span class="cell-title">@cell.Subject</span>
                                                     <span class="cell-detail">@cell.Detail</span>
                                                     <span class="cell-foot">
@@ -130,6 +130,13 @@
 
                                             case CellKind.Break:
                                                 <span class="cell-flat">Break</span>
+                                                break;
+
+                                            case CellKind.Unavailable when cell.SessionId is not null:
+                                                @* A cancelled meeting keeps its slot blocked but stays reachable. *@
+                                                <a class="cell-flat text-decoration-none text-reset" asp-action="Meeting" asp-route-id="@cell.SessionId">
+                                                    @(cell.Note ?? "Unavailable") · @cell.Subject
+                                                </a>
                                                 break;
 
                                             default:

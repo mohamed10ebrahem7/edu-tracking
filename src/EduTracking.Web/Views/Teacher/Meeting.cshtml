@@ -1,0 +1,112 @@
+@model MeetingViewModel
+@{
+    ViewData["Title"] = $"{Model.ClassName} · {Model.Date:MMM d}";
+    ViewData["ActiveNav"] = "schedule";
+    ViewData["CurrentUserName"] = Model.CurrentUserName;
+    ViewData["PanelSubtitle"] = Model.Subjects;
+    var (tone, label) = Model.Badge;
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div>
+        <div class="crumbs mb-1">
+            <a asp-action="Schedule" asp-route-week="@Model.Date.ToString("yyyy-MM-dd")">My Schedule</a> /
+            <a asp-action="Group" asp-route-id="@Model.GroupId">@Model.ClassName</a> /
+            @Model.Date.ToString("MMM d")
+        </div>
+        <h1 class="h5 fw-bold mb-1">@Model.ClassName · @Model.Date.ToString("dddd, MMM d")</h1>
+        <span class="text-secondary small">
+            @Model.TimeLabel (@Model.ZoneName) · @Model.Subject · @Model.Detail · @Model.Roster.Count student@(Model.Roster.Count == 1 ? "" : "s")
+        </span>
+    </div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+        <span class="badge-soft tone-@tone">@label</span>
+        <a class="btn btn-panel-outline" asp-action="Group" asp-route-id="@Model.GroupId">Open class</a>
+    </div>
+</div>
+
+@if (Model.IsCancelled)
+{
+    <div class="alert alert-danger small">
+        <strong>Cancelled.</strong> @Model.CancellationReason
+        <span class="d-block text-secondary">Students see this meeting crossed out on their schedule, with your reason.</span>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card-soft">
+            <div class="card-soft-header pb-3">
+                <h2 class="card-soft-title">Students (@Model.Roster.Count)</h2>
+            </div>
+
+            @if (Model.Roster.Count == 0)
+            {
+                <p class="text-secondary small px-3 pb-3 mb-0">Nobody is in the class for this meeting.</p>
+            }
+            else
+            {
+                <ul class="tidy-list">
+                    @foreach (var student in Model.Roster)
+                    {
+                        <li>
+                            <span class="avatar-initials tone-green">@Ui.Initials(student.Name)</span>
+                            <div>
+                                <div class="fw-semibold">@student.Name</div>
+                                <div class="text-secondary small">
+                                    @Ui.GradeLabel(student.Grade)
+                                    @if (student.Membership is MemberStatus.Left or MemberStatus.Removed)
+                                    {
+                                        <text>· has since @(student.Membership == MemberStatus.Left ? "left" : "been removed")</text>
+                                    }
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card-soft p-3 mb-3">
+            <h2 class="card-soft-title mb-2">Online link</h2>
+            @if (Model.CanEditLink)
+            {
+                <form asp-action="SetMeetingLink" asp-route-id="@Model.SessionId" method="post">
+                    <input type="url" name="meetingUrl" value="@Model.MeetingUrl" class="form-control mb-2"
+                           maxlength="@TeacherMeetingService.MaxUrlLength" placeholder="https://meet.example.com/..."
+                           aria-label="Online meeting link" />
+                    <button class="btn btn-panel w-100" type="submit">Save link</button>
+                    <p class="text-secondary small mt-2 mb-0">
+                        Students get a "Join online" button for this meeting. Leave it empty for a meeting in person.
+                    </p>
+                </form>
+            }
+            else if (!string.IsNullOrWhiteSpace(Model.MeetingUrl))
+            {
+                <a class="small text-break" href="@Model.MeetingUrl" target="_blank" rel="noopener">@Model.MeetingUrl</a>
+            }
+            else
+            {
+                <p class="text-secondary small mb-0">No online link.</p>
+            }
+        </div>
+
+        @if (Model.CanCancel)
+        {
+            <div class="card-soft p-3">
+                <h2 class="card-soft-title mb-2">Cancel this meeting</h2>
+                <form asp-action="CancelMeeting" asp-route-id="@Model.SessionId" method="post"
+                      onsubmit="return confirm('Cancel this meeting for every student in the class?');">
+                    <label for="reason" class="form-label small">Reason (students see it)</label>
+                    <textarea id="reason" name="reason" class="form-control mb-2" rows="2" required
+                              maxlength="@TeacherMeetingService.MaxReasonLength"
+                              placeholder="For example: I am ill today; we will catch up next week."></textarea>
+                    <button class="btn btn-panel-outline w-100" type="submit">Cancel meeting</button>
+                    <p class="text-secondary small mt-2 mb-0">The time stays blocked on your schedule. Other meetings of the class are not affected.</p>
+                </form>
+            </div>
+        }
+    </div>
+</div>
