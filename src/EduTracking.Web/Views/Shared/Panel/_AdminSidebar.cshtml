@@ -12,49 +12,49 @@
     <a class="panel-brand" asp-controller="Admin" asp-action="Index">
         <span class="panel-brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
         <span>
-            <span class="panel-brand-name d-block">EduTrack</span>
-            <span class="panel-brand-sub">Admin Panel</span>
+            <span class="panel-brand-name d-block">@T("EduTrack")</span>
+            <span class="panel-brand-sub">@T("Admin Panel")</span>
         </span>
     </a>
 
     <nav class="panel-nav">
         <a class="panel-nav-link @IsActive("dashboard")" asp-controller="Admin" asp-action="Index">
-            <i class="bi bi-house-door-fill"></i> Dashboard
+            <i class="bi bi-house-door-fill"></i> @T("Dashboard")
         </a>
 
-        <div class="panel-nav-heading">Management</div>
+        <div class="panel-nav-heading">@T("Management")</div>
 
         <a class="panel-nav-link @(usersOpen ? "active" : "")" href="#usersMenu"
            data-bs-toggle="collapse" role="button" aria-expanded="@(usersOpen ? "true" : "false")">
-            <i class="bi bi-people"></i> Users
+            <i class="bi bi-people"></i> @T("Users")
             <i class="bi bi-chevron-down ms-auto"></i>
         </a>
         <div class="collapse show" id="usersMenu">
             <ul class="panel-subnav">
-                <li><a class="@IsActive("admins")" asp-controller="Admin" asp-action="Admins">Admins</a></li>
-                <li><a class="@IsActive("teachers")" asp-controller="Admin" asp-action="Teachers">Teachers</a></li>
-                <li><a class="@IsActive("students")" asp-controller="Admin" asp-action="Students">Students</a></li>
-                <li><a class="@IsActive("parents")" asp-controller="Admin" asp-action="Parents">Parents</a></li>
-                <li><a class="@IsActive("approvals")" asp-controller="Admin" asp-action="Approvals">Approvals</a></li>
+                <li><a class="@IsActive("admins")" asp-controller="Admin" asp-action="Admins">@T("Admins")</a></li>
+                <li><a class="@IsActive("teachers")" asp-controller="Admin" asp-action="Teachers">@T("Teachers")</a></li>
+                <li><a class="@IsActive("students")" asp-controller="Admin" asp-action="Students">@T("Students")</a></li>
+                <li><a class="@IsActive("parents")" asp-controller="Admin" asp-action="Parents">@T("Parents")</a></li>
+                <li><a class="@IsActive("approvals")" asp-controller="Admin" asp-action="Approvals">@T("Approvals")</a></li>
             </ul>
         </div>
 
-        <a class="panel-nav-link @IsActive("classes")" asp-controller="Admin" asp-action="Classes"><i class="bi bi-collection"></i> Classes</a>
-        <a class="panel-nav-link @IsActive("sessions")" asp-controller="Admin" asp-action="Sessions"><i class="bi bi-calendar-event"></i> Sessions</a>
-        <a class="panel-nav-link @IsActive("exams")" asp-controller="Admin" asp-action="Exams"><i class="bi bi-file-earmark-text"></i> Exams</a>
-        <a class="panel-nav-link @IsActive("reports")" asp-controller="Admin" asp-action="Reports"><i class="bi bi-bar-chart"></i> Reports</a>
-        <span class="panel-nav-link disabled"><i class="bi bi-patch-question"></i> MCQ Questions <span class="nav-soon">Soon</span></span>
+        <a class="panel-nav-link @IsActive("classes")" asp-controller="Admin" asp-action="Classes"><i class="bi bi-collection"></i> @T("Classes")</a>
+        <a class="panel-nav-link @IsActive("sessions")" asp-controller="Admin" asp-action="Sessions"><i class="bi bi-calendar-event"></i> @T("Sessions")</a>
+        <a class="panel-nav-link @IsActive("exams")" asp-controller="Admin" asp-action="Exams"><i class="bi bi-file-earmark-text"></i> @T("Exams")</a>
+        <a class="panel-nav-link @IsActive("reports")" asp-controller="Admin" asp-action="Reports"><i class="bi bi-bar-chart"></i> @T("Reports")</a>
+        <span class="panel-nav-link disabled"><i class="bi bi-patch-question"></i> @T("MCQ Questions") <span class="nav-soon">@T("Soon")</span></span>
 
-        <div class="panel-nav-heading">Settings</div>
+        <div class="panel-nav-heading">@T("Settings")</div>
 
-        <a class="panel-nav-link @IsActive("roles")" asp-controller="Admin" asp-action="Roles"><i class="bi bi-shield-lock"></i> Roles &amp; Permissions</a>
-        <a class="panel-nav-link @IsActive("activity")" asp-controller="Admin" asp-action="Activity"><i class="bi bi-journal-text"></i> Activity Log</a>
-        <span class="panel-nav-link disabled"><i class="bi bi-gear"></i> System Settings <span class="nav-soon">Soon</span></span>
+        <a class="panel-nav-link @IsActive("roles")" asp-controller="Admin" asp-action="Roles"><i class="bi bi-shield-lock"></i> @T("Roles & Permissions")</a>
+        <a class="panel-nav-link @IsActive("activity")" asp-controller="Admin" asp-action="Activity"><i class="bi bi-journal-text"></i> @T("Activity Log")</a>
+        <span class="panel-nav-link disabled"><i class="bi bi-gear"></i> @T("System Settings") <span class="nav-soon">@T("Soon")</span></span>
     </nav>
 
     <div class="panel-sidebar-footer">
         <button class="panel-nav-link border-0 bg-transparent w-100" type="button" data-toggle-sidebar>
-            <i class="bi bi-chevron-double-left"></i> Collapse
+            <i class="bi bi-chevron-double-left"></i> @T("Collapse")
         </button>
     </div>
 </aside>

@@ -39,8 +39,19 @@ builder.Services.AddRateLimiter(limiter =>
     });
 });
 
+// Arabic by default, English second: see AppCultures. Labels and validation messages are
+// translated through the same Text.T lookup as the rest of the UI.
+builder.Services.AddLocalization();
+// Write Arabic as text, not as &#x...; escapes, so pages stay readable and small.
+builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(options =>
+    options.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
 builder.Services.AddControllersWithViews(options =>
-    options.Filters.Add<RequirePasswordChangeFilter>());
+    {
+        options.Filters.Add<RequirePasswordChangeFilter>();
+        LocalizedMetadata.Configure(options);
+    })
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (_, _) => new TextLocalizer());
 
 var app = builder.Build();
 
@@ -57,6 +68,7 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization(AppCultures.Options(app.Configuration));
 app.UseRouting();
 app.UseRateLimiter();
 

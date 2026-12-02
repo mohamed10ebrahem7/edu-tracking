@@ -1,0 +1,11 @@
+@* Switches between Arabic and English and comes back to the same page. *@
+@{
+    var current = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var target = current == "ar" ? AppCultures.English : AppCultures.Arabic;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var css = ViewData["LanguageSwitchClass"] as string ?? "btn btn-sm btn-panel-outline";
+}
+<a class="@css" asp-controller="Language" asp-action="Set" asp-route-culture="@target" asp-route-returnUrl="@returnUrl"
+   lang="@(current == "ar" ? "en" : "ar")" data-language-switch>
+    <i class="bi bi-translate"></i> @(current == "ar" ? "English" : "العربية")
+</a>

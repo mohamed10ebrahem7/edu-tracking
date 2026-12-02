@@ -11,44 +11,44 @@
     <a class="panel-brand" asp-controller="Student" asp-action="Index">
         <span class="panel-brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
         <span>
-            <span class="panel-brand-name d-block">EduTrack</span>
-            <span class="panel-brand-sub">Student Portal</span>
+            <span class="panel-brand-name d-block">@T("EduTrack")</span>
+            <span class="panel-brand-sub">@T("Student Portal")</span>
         </span>
     </a>
 
     <nav class="panel-nav">
         <a class="panel-nav-link @IsActive("dashboard")" asp-controller="Student" asp-action="Index">
-            <i class="bi bi-grid-1x2"></i> Dashboard
+            <i class="bi bi-grid-1x2"></i> @T("Dashboard")
         </a>
 
-        <div class="panel-nav-heading">Learning</div>
+        <div class="panel-nav-heading">@T("Learning")</div>
 
         <a class="panel-nav-link @IsActive("classes")" asp-controller="Student" asp-action="Classes">
-            <i class="bi bi-search"></i> Find a Class
+            <i class="bi bi-search"></i> @T("Find a Class")
         </a>
         <a class="panel-nav-link @IsActive("teachers")" asp-controller="Student" asp-action="Teachers">
-            <i class="bi bi-person-video3"></i> Book a Teacher
+            <i class="bi bi-person-video3"></i> @T("Book a Teacher")
         </a>
         <a class="panel-nav-link @IsActive("myclasses")" asp-controller="Student" asp-action="MyClasses">
-            <i class="bi bi-collection"></i> My Classes
+            <i class="bi bi-collection"></i> @T("My Classes")
         </a>
         <a class="panel-nav-link @IsActive("schedule")" asp-controller="Student" asp-action="Schedule">
-            <i class="bi bi-calendar-week"></i> My Schedule
+            <i class="bi bi-calendar-week"></i> @T("My Schedule")
         </a>
         <a class="panel-nav-link @IsActive("reports")" asp-controller="Student" asp-action="Reports">
-            <i class="bi bi-bar-chart"></i> Reports &amp; Marks
+            <i class="bi bi-bar-chart"></i> @T("Reports & Marks")
         </a>
 
-        <div class="panel-nav-heading">Account</div>
+        <div class="panel-nav-heading">@T("Account")</div>
 
         <a class="panel-nav-link @IsActive("account")" asp-controller="Student" asp-action="Account">
-            <i class="bi bi-person-circle"></i> My Account
+            <i class="bi bi-person-circle"></i> @T("My Account")
         </a>
     </nav>
 
     <div class="panel-sidebar-footer">
         <button class="panel-nav-link border-0 bg-transparent w-100" type="button" data-toggle-sidebar>
-            <i class="bi bi-chevron-double-left"></i> Collapse
+            <i class="bi bi-chevron-double-left"></i> @T("Collapse")
         </button>
     </div>
 </aside>

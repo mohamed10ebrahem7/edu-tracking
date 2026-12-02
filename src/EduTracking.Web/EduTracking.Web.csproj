@@ -17,4 +17,9 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- T("English text") translates anything a user reads; see Application/Localization/Text.cs. -->
+    <Using Include="EduTracking.Application.Localization.Text" Static="true" />
+  </ItemGroup>
+
 </Project>

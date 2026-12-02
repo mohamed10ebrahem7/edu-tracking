@@ -28,7 +28,7 @@ public class RegistrationService(
 
             if (form.DateOfBirth is { } born && (born > DateOnly.FromDateTime(DateTime.UtcNow) || born.Year < 1900))
             {
-                return RegistrationResult.Fail("Enter a real date of birth, or leave it empty.");
+                return RegistrationResult.Fail(T("Enter a real date of birth, or leave it empty."));
             }
 
             var (user, error) = await CreateAsync(form, AppRoles.Student);
@@ -83,17 +83,17 @@ public class RegistrationService(
 
             if (!await db.Parents.AnyAsync(p => p.UserId == parentId && p.User.IsActive))
             {
-                return RegistrationResult.Fail("Your parent profile could not be found.");
+                return RegistrationResult.Fail(T("Your parent profile could not be found."));
             }
 
             if (!Admin.ParentRelationship.All.Contains(form.Relationship))
             {
-                return RegistrationResult.Fail("Pick how you are related to the child.");
+                return RegistrationResult.Fail(T("Pick how you are related to the child."));
             }
 
             if (form.DateOfBirth is { } born && (born > DateOnly.FromDateTime(DateTime.UtcNow) || born.Year < 1900))
             {
-                return RegistrationResult.Fail("Enter a real date of birth, or leave it empty.");
+                return RegistrationResult.Fail(T("Enter a real date of birth, or leave it empty."));
             }
 
             var (child, error) = await CreateAsync(form, AppRoles.Student);
@@ -128,18 +128,18 @@ public class RegistrationService(
     {
         if (!Options.Enabled)
         {
-            return "Sign-up is closed. Ask the school to create your account.";
+            return T("Sign-up is closed. Ask the school to create your account.");
         }
 
         if (!TimeZoneChoices.IsKnown(form.TimeZoneId))
         {
-            return "Pick a time zone from the list.";
+            return T("Pick a time zone from the list.");
         }
 
         return form switch
         {
-            StudentRegistrationForm student when !Enum.IsDefined(student.GradeLevel) => "Pick a grade.",
-            ChildAccountForm child when !Enum.IsDefined(child.GradeLevel) => "Pick a grade.",
+            StudentRegistrationForm student when !Enum.IsDefined(student.GradeLevel) => T("Pick a grade."),
+            ChildAccountForm child when !Enum.IsDefined(child.GradeLevel) => T("Pick a grade."),
             _ => null
         };
     }
@@ -152,7 +152,7 @@ public class RegistrationService(
 
         if (user is null)
         {
-            return (null, Friendly(error));
+            return (null, error);
         }
 
         user.MustChangePassword = false;
@@ -164,12 +164,6 @@ public class RegistrationService(
 
         return (user, null);
     }
-
-    /// <summary>Identity's duplicate-username message names the username; keep it but make it plain.</summary>
-    private static string? Friendly(string? error) =>
-        error is not null && error.Contains("is already taken", StringComparison.OrdinalIgnoreCase)
-            ? "That username is already taken. Try another one."
-            : error;
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

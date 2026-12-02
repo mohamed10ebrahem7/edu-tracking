@@ -1,17 +1,18 @@
 @model PanelUser
 
 <header class="panel-topbar">
-    <button class="icon-button" type="button" data-toggle-sidebar aria-label="Toggle navigation">
+    <button class="icon-button" type="button" data-toggle-sidebar aria-label="@T("Toggle navigation")">
         <i class="bi bi-list"></i>
     </button>
 
     <div class="panel-search ms-lg-4">
         <i class="bi bi-search"></i>
-        <input type="search" placeholder="Search anything..." aria-label="Search" />
+        <input type="search" placeholder="@T("Search anything...")" aria-label="@T("Search")" />
     </div>
 
     <div class="ms-auto d-flex align-items-center gap-2">
-        <button class="icon-button" type="button" aria-label="Notifications">
+        <partial name="_LanguageSwitch" />
+        <button class="icon-button" type="button" aria-label="@T("Notifications")">
             <i class="bi bi-bell"></i>
             <span class="badge-dot">3</span>
         </button>
@@ -31,13 +32,13 @@
             <ul class="dropdown-menu dropdown-menu-end">
                 @if (ViewData["ProfileUrl"] is string profileUrl)
                 {
-                    <li><a class="dropdown-item" href="@profileUrl">My profile</a></li>
+                    <li><a class="dropdown-item" href="@profileUrl">@T("My profile")</a></li>
                 }
-                <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Change password</a></li>
+                <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">@T("Change password")</a></li>
                 <li><hr class="dropdown-divider" /></li>
                 <li>
                     <form asp-controller="Account" asp-action="Logout" method="post">
-                        <button class="dropdown-item" type="submit">Sign out</button>
+                        <button class="dropdown-item" type="submit">@T("Sign out")</button>
                     </form>
                 </li>
             </ul>

@@ -1,0 +1,30 @@
+/* Language-specific touches shared by every layout. Direction itself comes from <html dir>. */
+
+[lang="ar"] body {
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+
+/* Uppercase and letter spacing break joined Arabic letters. */
+[lang="ar"] .panel-nav-heading,
+[lang="ar"] .panel-table th,
+[lang="ar"] .nav-soon,
+[lang="ar"] .schedule-grid .day-name {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Arrows point the way the page reads: "previous" is to the right in Arabic. */
+[dir="rtl"] .bi-chevron-left,
+[dir="rtl"] .bi-chevron-right,
+[dir="rtl"] .bi-chevron-double-left,
+[dir="rtl"] .bi-chevron-double-right,
+[dir="rtl"] .bi-arrow-left,
+[dir="rtl"] .bi-arrow-right,
+[dir="rtl"] .bi-box-arrow-right,
+[dir="rtl"] .bi-box-arrow-in-right {
+    display: inline-block;
+    transform: scaleX(-1);
+}
+
+/* Usernames, emails, links and codes stay left to right inside Arabic text. */
+.ltr-text { direction: ltr; unicode-bidi: isolate; }

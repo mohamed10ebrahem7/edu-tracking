@@ -26,7 +26,8 @@ public class RequirePasswordChangeFilter : IAuthorizationFilter
         var action = values["action"] as string;
 
         var allowed = string.Equals(controller, "Account", StringComparison.OrdinalIgnoreCase) && AllowedAccountActions.Contains(action ?? "")
-            || string.Equals(controller, "Home", StringComparison.OrdinalIgnoreCase) && string.Equals(action, "Error", StringComparison.OrdinalIgnoreCase);
+            || string.Equals(controller, "Home", StringComparison.OrdinalIgnoreCase) && string.Equals(action, "Error", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(controller, "Language", StringComparison.OrdinalIgnoreCase);
 
         if (!allowed)
         {

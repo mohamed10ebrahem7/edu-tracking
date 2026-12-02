@@ -85,6 +85,7 @@ public record SubjectChoice(int Id, string Name);
 
 public record GradeChoice(int Value, string Label)
 {
-    public static readonly IReadOnlyList<GradeChoice> All =
+    /// <summary>Built on each call so the labels follow the current language.</summary>
+    public static IReadOnlyList<GradeChoice> All =>
         [.. Enum.GetValues<GradeLevel>().Select(g => new GradeChoice((int)g, Ui.GradeLabel(g)))];
 }

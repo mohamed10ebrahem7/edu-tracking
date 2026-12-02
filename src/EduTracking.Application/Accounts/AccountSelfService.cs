@@ -16,19 +16,19 @@ public class AccountSelfService(IApplicationDbContext db, UserManager<Applicatio
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId && u.IsActive);
         if (user is null)
         {
-            return AccountResult.Fail("Your account could not be found.");
+            return AccountResult.Fail(T("Your account could not be found."));
         }
 
         if (currentPassword == newPassword)
         {
-            return AccountResult.Fail("Choose a new password that is different from the current one.");
+            return AccountResult.Fail(T("Choose a new password that is different from the current one."));
         }
 
         var changed = await userManager.ChangePasswordAsync(user, currentPassword, newPassword);
         if (!changed.Succeeded)
         {
             return AccountResult.Fail(changed.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch))
-                ? "The current password is not correct."
+                ? T("The current password is not correct.")
                 : string.Join(" ", changed.Errors.Select(e => e.Description)));
         }
 

@@ -1,4 +1,6 @@
+using System.Globalization;
 using EduTracking.Domain;
+using static EduTracking.Application.Localization.Text;
 
 namespace EduTracking.Application.Common;
 
@@ -34,10 +36,38 @@ public static class Ui
     /// <summary>Grade1..Grade12 are numbered 11..22 in the enum, hence the offset.</summary>
     public static string GradeLabel(GradeLevel grade) => grade switch
     {
-        GradeLevel.Kg1 => "KG 1",
-        GradeLevel.Kg2 => "KG 2",
-        _ => $"Grade {(int)grade - 10}"
+        GradeLevel.Kg1 => T("KG {0}", 1),
+        GradeLevel.Kg2 => T("KG {0}", 2),
+        _ => T("Grade {0}", (int)grade - 10)
     };
+
+    /// <summary>Lecture, Review, Exam in the current language.</summary>
+    public static string KindLabel(ClassKind kind) => kind switch
+    {
+        ClassKind.Lecture => T("Lecture"),
+        ClassKind.Review => T("Review"),
+        ClassKind.Exam => T("Exam"),
+        _ => kind.ToString()
+    };
+
+    public static string KindLabel(ClassKind? kind) => kind is { } k ? KindLabel(k) : "";
+
+    /// <summary>The weekday's full name in the current language ("Sunday" / "الأحد").</summary>
+    public static string DayName(DayOfWeek day) => CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(day);
+
+    /// <summary>A role name for display; role keys stay English in the database.</summary>
+    public static string RoleLabel(string role) => role switch
+    {
+        "Student" => T("Student"),
+        "Teacher" => T("Teacher"),
+        "Parent" => T("Parent"),
+        "Admin" => T("Admin"),
+        _ => role
+    };
+
+    /// <summary>Time zone by its city name, for the zones offered at sign-up; others as their id.</summary>
+    public static string ZoneLabel(string? zoneId) =>
+        Accounts.TimeZoneChoices.All.FirstOrDefault(z => z.Id == zoneId) is { Label: { } label } ? T(label) : zoneId ?? "UTC";
 
     public static string StatusTone(string status) => status switch
     {

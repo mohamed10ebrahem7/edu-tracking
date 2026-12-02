@@ -35,6 +35,7 @@ public static class DependencyInjection
             })
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders()
+            .AddErrorDescriber<EduTracking.Application.Localization.LocalizedIdentityErrors>()
             .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
 
         return services;

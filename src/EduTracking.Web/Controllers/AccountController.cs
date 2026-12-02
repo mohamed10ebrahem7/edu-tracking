@@ -46,7 +46,7 @@ public class AccountController(
         // so the form still cannot be used to discover which usernames exist.
         if (user is { IsActive: false, AwaitingApproval: true } && await userManager.CheckPasswordAsync(user, model.Password))
         {
-            ModelState.AddModelError(string.Empty, "Your account is waiting for the school to approve it.");
+            ModelState.AddModelError(string.Empty, T("Your account is waiting for the school to approve it."));
             return View(model);
         }
 
@@ -54,7 +54,7 @@ public class AccountController(
         // password is wrong, so the form cannot be used to discover valid usernames.
         if (user is null || !user.IsActive)
         {
-            ModelState.AddModelError(string.Empty, "Invalid username or password.");
+            ModelState.AddModelError(string.Empty, T("Invalid username or password."));
             return View(model);
         }
 
@@ -63,13 +63,13 @@ public class AccountController(
 
         if (result.IsLockedOut)
         {
-            ModelState.AddModelError(string.Empty, "This account is locked. Try again later.");
+            ModelState.AddModelError(string.Empty, T("This account is locked. Try again later."));
             return View(model);
         }
 
         if (!result.Succeeded)
         {
-            ModelState.AddModelError(string.Empty, "Invalid username or password.");
+            ModelState.AddModelError(string.Empty, T("Invalid username or password."));
             return View(model);
         }
 
@@ -189,7 +189,7 @@ public class AccountController(
         await signInManager.SignInAsync(user!, isPersistent: false);
 
         var roles = await userManager.GetRolesAsync(user!);
-        TempData["Success"] = "Welcome! Your account is ready.";
+        TempData["Success"] = T("Welcome! Your account is ready.");
         return RedirectToAction("Index", RolePanel.ControllerFor(roles));
     }
 
@@ -225,7 +225,7 @@ public class AccountController(
             await signInManager.RefreshSignInAsync(user);
         }
 
-        TempData["Success"] = "Your password has been changed.";
+        TempData["Success"] = T("Your password has been changed.");
         return RedirectToAction("Index", RolePanel.ControllerFor(User));
     }
 

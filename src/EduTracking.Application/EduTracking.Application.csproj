@@ -16,6 +16,7 @@
   <ItemGroup>
     <Using Include="EduTracking.Application.Common" />
     <Using Include="EduTracking.Application.Accounts" />
+    <Using Include="EduTracking.Application.Localization.Text" Static="true" />
   </ItemGroup>
 
 </Project>

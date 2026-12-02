@@ -41,7 +41,8 @@ public sealed class TestApp : IAsyncDisposable
                 o.User.RequireUniqueEmail = false;
             })
             .AddRoles<ApplicationRole>()
-            .AddEntityFrameworkStores<ApplicationDbContext>();
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddErrorDescriber<EduTracking.Application.Localization.LocalizedIdentityErrors>();
         services.AddApplication();
 
         provider = services.BuildServiceProvider(validateScopes: true);

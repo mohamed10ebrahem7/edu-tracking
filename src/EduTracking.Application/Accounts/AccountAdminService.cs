@@ -93,7 +93,7 @@ public class AccountAdminService(IApplicationDbContext db, UserManager<Applicati
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id);
         if (user is null)
         {
-            return AccountResult.Fail("That user no longer exists.");
+            return AccountResult.Fail(T("That user no longer exists."));
         }
 
         user.IsActive = isActive;
@@ -113,7 +113,7 @@ public class AccountAdminService(IApplicationDbContext db, UserManager<Applicati
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id);
         if (user is null)
         {
-            return AccountResult.Fail("That user no longer exists.");
+            return AccountResult.Fail(T("That user no longer exists."));
         }
 
         var password = GenerateTemporaryPassword();

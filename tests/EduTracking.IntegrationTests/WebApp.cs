@@ -24,7 +24,12 @@ public sealed class WebApp : WebApplicationFactory<Program>
     public WebApp(Dictionary<string, string?>? settings = null)
     {
         // Tests sign up many accounts from one address, so the sign-up limit is lifted unless a test sets it.
-        this.settings = new Dictionary<string, string?> { ["Registration:PermitLimit"] = "1000" };
+        // Most tests read the English text; LocalizationTests cover Arabic, the real default.
+        this.settings = new Dictionary<string, string?>
+        {
+            ["Registration:PermitLimit"] = "1000",
+            ["Localization:DefaultCulture"] = "en"
+        };
         foreach (var (key, value) in settings ?? [])
         {
             this.settings[key] = value;

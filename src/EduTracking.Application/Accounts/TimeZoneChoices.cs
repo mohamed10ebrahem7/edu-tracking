@@ -10,22 +10,22 @@ public static class TimeZoneChoices
 
     public static readonly IReadOnlyList<(string Id, string Label)> All =
     [
-        ("Africa/Cairo", "Cairo"),
-        ("Asia/Riyadh", "Riyadh"),
-        ("Asia/Dubai", "Dubai"),
-        ("Asia/Kuwait", "Kuwait"),
-        ("Asia/Qatar", "Doha"),
-        ("Asia/Amman", "Amman"),
-        ("Asia/Beirut", "Beirut"),
-        ("Africa/Casablanca", "Casablanca"),
-        ("Africa/Tunis", "Tunis"),
-        ("Europe/Istanbul", "Istanbul"),
-        ("Europe/London", "London"),
-        ("Europe/Berlin", "Berlin, Paris, Rome"),
-        ("America/New_York", "New York"),
-        ("America/Chicago", "Chicago"),
-        ("America/Los_Angeles", "Los Angeles"),
-        ("UTC", "UTC")
+        ("Africa/Cairo", N("Cairo")),
+        ("Asia/Riyadh", N("Riyadh")),
+        ("Asia/Dubai", N("Dubai")),
+        ("Asia/Kuwait", N("Kuwait")),
+        ("Asia/Qatar", N("Doha")),
+        ("Asia/Amman", N("Amman")),
+        ("Asia/Beirut", N("Beirut")),
+        ("Africa/Casablanca", N("Casablanca")),
+        ("Africa/Tunis", N("Tunis")),
+        ("Europe/Istanbul", N("Istanbul")),
+        ("Europe/London", N("London")),
+        ("Europe/Berlin", N("Berlin, Paris, Rome")),
+        ("America/New_York", N("New York")),
+        ("America/Chicago", N("Chicago")),
+        ("America/Los_Angeles", N("Los Angeles")),
+        ("UTC", N("UTC"))
     ];
 
     public static bool IsKnown(string? id) => All.Any(z => z.Id == id);
