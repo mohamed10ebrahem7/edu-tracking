@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<AdminActivityService>();
         services.AddScoped<AdminDashboardService>();
         services.AddScoped<AdminClassService>();
+        services.AddScoped<AdminSessionsService>();
 
         services.AddScoped<ClassGroupService>();
         services.AddScoped<TeacherScheduleService>();

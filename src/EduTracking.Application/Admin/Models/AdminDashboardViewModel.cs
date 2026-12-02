@@ -24,8 +24,8 @@ public record DistributionSlice(string Label, int Count, string Tone);
 /// <summary>One line of the activity feed. <paramref name="Link"/> is an app-relative URL, if any.</summary>
 public record ActivityItem(string Title, string TimeAgo, string Icon, string Tone, string? Link = null);
 
-/// <summary>A headline figure in "System Overview"; <paramref name="Action"/> is an Admin action to open.</summary>
-public record OverviewItem(string Title, string Detail, string Badge, string Tone, string Icon, string? Action = null);
+/// <summary>A headline figure in "System Overview"; <paramref name="Link"/> is an app-relative URL to open.</summary>
+public record OverviewItem(string Title, string Detail, string Badge, string Tone, string Icon, string? Link = null);
 
 public record RecentUser(Guid Id, string Name, string Role, string? Email, string Status, string JoinedDate)
 {
