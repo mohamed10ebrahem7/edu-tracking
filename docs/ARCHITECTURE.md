@@ -98,6 +98,11 @@ database provider or the concrete context. `AddApplication()` registers the serv
   There is no audit table, so it is called an activity log, not an audit trail.
 - Classes, sessions and exams are read-only for admins: teachers own them. "Needs attention"
   and attendance figures use the same rules as the teacher and student screens.
+- Subjects (`AdminSubjectService`) are the one catalogue admins edit: an English and an Arabic
+  name and a unique code. A deactivated subject stays on existing classes, exams and teacher
+  assignments but is no longer offered for new classes, exams, private sessions or teacher
+  assignments; a class or exam already on it can still be edited. Only a subject nothing uses
+  can be deleted.
 
 ### Parent portal
 
@@ -189,8 +194,8 @@ the RTL Bootstrap build.
 - **Subject names in both languages:** `Subject.NameAr` holds the Arabic name. Queries pick
   `IsArabic ? s.NameAr ?? s.Name : s.Name`; EF sends `IsArabic` as a parameter, so the choice is
   made in SQL and a subject with no Arabic name falls back to English. Class and exam searches
-  match either name. `DbInitializer` seeds the starter subjects with both names and fills
-  `NameAr` on older databases.
+  match either name. Admins edit both names on Management > Subjects. `DbInitializer` seeds the
+  starter subjects with both names and fills `NameAr` on older databases.
 - **Name search:** `ApplicationUser.SearchName` is `FullName` folded by `Domain/Common/SearchText`
   (hamza forms of alef → ا, ى → ي, ة → ه, diacritics and tatweel removed, lower case). The
   `FullName` setter keeps it in step, and searches compare it with the folded search term, so

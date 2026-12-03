@@ -23,9 +23,13 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
     private const int MaxDateRangeDays = 400;
     private const int MaxOccurrences = 500;
 
-    public async Task<IReadOnlyList<SubjectChoice>> GetSubjectOptionsAsync(Guid teacherId) =>
+    /// <summary>
+    /// The teacher's active subjects, plus <paramref name="keepSubjectId"/> (the subject of the
+    /// class being edited) even when it has since been deactivated.
+    /// </summary>
+    public async Task<IReadOnlyList<SubjectChoice>> GetSubjectOptionsAsync(Guid teacherId, int? keepSubjectId = null) =>
         await db.TeacherSubjects
-            .Where(ts => ts.TeacherId == teacherId)
+            .Where(ts => ts.TeacherId == teacherId && (ts.Subject.IsActive || ts.SubjectId == keepSubjectId))
             .OrderBy(ts => IsArabic ? ts.Subject.NameAr ?? ts.Subject.Name : ts.Subject.Name)
             .Select(ts => new SubjectChoice(ts.SubjectId, IsArabic ? ts.Subject.NameAr ?? ts.Subject.Name : ts.Subject.Name))
             .ToListAsync();
@@ -125,7 +129,9 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
         }
 
         form.CurrentUserName = currentUserName;
-        form.AvailableSubjects = await GetSubjectOptionsAsync(teacherId);
+        form.AvailableSubjects = await GetSubjectOptionsAsync(teacherId, form.Id > 0
+            ? await db.ClassGroups.Where(g => g.Id == form.Id).Select(g => (int?)g.SubjectId).FirstOrDefaultAsync()
+            : null);
 
         // The topbar line and the picker are the same list, so one query answers both.
         form.Subjects = form.AvailableSubjects.Count == 0
@@ -213,7 +219,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             return GroupResult.Fail(T("That class no longer exists."));
         }
 
-        var teacher = await LoadTeacherAsync(teacherId, form.SubjectId);
+        var teacher = await LoadTeacherAsync(teacherId, form.SubjectId, group.SubjectId);
         if (teacher is null)
         {
             return GroupResult.Fail(T("Your teacher profile is missing. Ask an admin to check your account."));
@@ -865,7 +871,11 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
 
     private record TeacherContext(WallClock Clock, decimal HourlyRate, bool TeachesSubject);
 
-    private async Task<TeacherContext?> LoadTeacherAsync(Guid teacherId, int subjectId)
+    /// <remarks>
+    /// A deactivated subject counts as not taught, except <paramref name="currentSubjectId"/>:
+    /// a class already on it can still be edited.
+    /// </remarks>
+    private async Task<TeacherContext?> LoadTeacherAsync(Guid teacherId, int subjectId, int? currentSubjectId = null)
     {
         var row = await db.Teachers
             .Where(t => t.UserId == teacherId)
@@ -877,7 +887,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
                 // One row when the teacher is assigned this subject, holding its rate
                 // override if it has one, so a single query answers both questions.
                 Assignment = t.Subjects
-                    .Where(s => s.SubjectId == subjectId)
+                    .Where(s => s.SubjectId == subjectId && (s.Subject.IsActive || s.SubjectId == currentSubjectId))
                     .Select(s => s.HourlyRateOverride)
                     .ToList()
             })

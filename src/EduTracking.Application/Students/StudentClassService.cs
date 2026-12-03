@@ -72,7 +72,7 @@ public class StudentClassService(
             .ToListAsync();
 
         var subjects = await JoinableClasses(student.GradeLevel, today)
-            .Select(g => new { g.Subject.Id, Name = IsArabic ? g.Subject.NameAr ?? (IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name) : (IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name) })
+            .Select(g => new { g.Subject.Id, Name = IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name })
             .Distinct()
             .OrderBy(s => s.Name)
             .ToListAsync();

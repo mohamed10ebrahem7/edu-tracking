@@ -38,7 +38,7 @@ public sealed class AdminArabicTests : IDisposable
 
         string[] pages =
         [
-            "/Admin", "/Admin/Approvals", "/Admin/Classes", $"/Admin/Class/{world.JoinedClass}", $"/Admin/Class/{world.PrivateGroup}",
+            "/Admin", "/Admin/Approvals", "/Admin/Subjects", "/Admin/CreateSubject", $"/Admin/EditSubject/{world.Math}", "/Admin/Classes", $"/Admin/Class/{world.JoinedClass}", $"/Admin/Class/{world.PrivateGroup}",
             "/Admin/Sessions", $"/Admin/Sessions?week={Seed.Tomorrow().AddDays(-21):yyyy-MM-dd}", "/Admin/Exams",
             $"/Admin/Exam/{world.Exam}", "/Admin/Reports", "/Admin/Activity", "/Admin/Roles",
             "/Admin/Teachers", "/Admin/CreateTeacher", $"/Admin/EditTeacher/{world.Teacher}",

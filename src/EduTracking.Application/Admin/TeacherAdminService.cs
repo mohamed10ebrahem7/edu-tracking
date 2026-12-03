@@ -136,7 +136,7 @@ public class TeacherAdminService(IApplicationDbContext db, AccountAdminService a
     {
         var teacher = await db.Teachers
             .Include(t => t.User)
-            .Include(t => t.Subjects)
+            .Include(t => t.Subjects).ThenInclude(ts => ts.Subject)
             .FirstOrDefaultAsync(t => t.UserId == form.Id);
 
         if (teacher is null)
@@ -220,7 +220,8 @@ public class TeacherAdminService(IApplicationDbContext db, AccountAdminService a
 
     private void SyncSubjects(Teacher teacher, List<int> subjectIds)
     {
-        foreach (var link in teacher.Subjects.Where(ts => !subjectIds.Contains(ts.SubjectId)).ToList())
+        // The form lists active subjects only, so links to deactivated ones are kept as they are.
+        foreach (var link in teacher.Subjects.Where(ts => ts.Subject.IsActive && !subjectIds.Contains(ts.SubjectId)).ToList())
         {
             db.TeacherSubjects.Remove(link);
         }

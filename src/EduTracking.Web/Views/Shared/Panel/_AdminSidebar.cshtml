@@ -39,6 +39,7 @@
             </ul>
         </div>
 
+        <a class="panel-nav-link @IsActive("subjects")" asp-controller="Admin" asp-action="Subjects"><i class="bi bi-book"></i> @T("Subjects")</a>
         <a class="panel-nav-link @IsActive("classes")" asp-controller="Admin" asp-action="Classes"><i class="bi bi-collection"></i> @T("Classes")</a>
         <a class="panel-nav-link @IsActive("sessions")" asp-controller="Admin" asp-action="Sessions"><i class="bi bi-calendar-event"></i> @T("Sessions")</a>
         <a class="panel-nav-link @IsActive("exams")" asp-controller="Admin" asp-action="Exams"><i class="bi bi-file-earmark-text"></i> @T("Exams")</a>

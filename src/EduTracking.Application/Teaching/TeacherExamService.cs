@@ -112,8 +112,9 @@ public class TeacherExamService(IApplicationDbContext db)
         form.CurrentUserName = currentUserName;
         form.Subjects = await db.TeacherSubjectLineAsync(teacherId);
         form.ZoneName = (await db.TeacherClockAsync(teacherId)).ZoneName;
+        var keep = await CurrentSubjectAsync(form.Id);
         form.AvailableSubjects = await db.TeacherSubjects
-            .Where(ts => ts.TeacherId == teacherId)
+            .Where(ts => ts.TeacherId == teacherId && (ts.Subject.IsActive || ts.SubjectId == keep))
             .OrderBy(ts => IsArabic ? ts.Subject.NameAr ?? ts.Subject.Name : ts.Subject.Name)
             .Select(ts => new SubjectChoice(ts.SubjectId, IsArabic ? ts.Subject.NameAr ?? ts.Subject.Name : ts.Subject.Name))
             .ToListAsync();
@@ -457,6 +458,10 @@ public class TeacherExamService(IApplicationDbContext db)
 
     // ---------- form rules ----------
 
+    /// <summary>The saved subject of the exam being edited, which stays allowed if deactivated since.</summary>
+    private async Task<int?> CurrentSubjectAsync(int examId) =>
+        examId > 0 ? await db.Exams.Where(e => e.Id == examId).Select(e => (int?)e.SubjectId).FirstOrDefaultAsync() : null;
+
     private async Task<(DateTime? WhenUtc, string? Error)> ValidateAsync(Guid teacherId, ExamFormViewModel form)
     {
         if (string.IsNullOrWhiteSpace(form.Title))
@@ -464,7 +469,9 @@ public class TeacherExamService(IApplicationDbContext db)
             return (null, T("Give the exam a title."));
         }
 
-        if (!await db.TeacherSubjects.AnyAsync(ts => ts.TeacherId == teacherId && ts.SubjectId == form.SubjectId))
+        var keep = await CurrentSubjectAsync(form.Id);
+        if (!await db.TeacherSubjects.AnyAsync(ts => ts.TeacherId == teacherId && ts.SubjectId == form.SubjectId
+                && (ts.Subject.IsActive || ts.SubjectId == keep)))
         {
             return (null, T("Pick one of the subjects you are assigned to teach."));
         }

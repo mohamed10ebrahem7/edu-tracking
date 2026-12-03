@@ -62,6 +62,8 @@ public sealed class AdminSettingsTests : IDisposable
 
     [Theory]
     [InlineData("/Admin")]
+    [InlineData("/Admin/Subjects")]
+    [InlineData("/Admin/CreateSubject")]
     [InlineData("/Admin/Classes")]
     [InlineData("/Admin/Sessions")]
     [InlineData("/Admin/Exams")]

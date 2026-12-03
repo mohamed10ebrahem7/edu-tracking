@@ -22,7 +22,8 @@ public class AdminController(
     AdminExamService exams,
     AdminReportService reports,
     AdminSettingsService settings,
-    AdminApprovalService approvals) : Controller
+    AdminApprovalService approvals,
+    AdminSubjectService subjects) : Controller
 {
     /// <summary>The dashboard; <paramref name="role"/> filters the "Recent Users" table.</summary>
     public async Task<IActionResult> Index(string? role)
@@ -121,6 +122,89 @@ public class AdminController(
     {
         return View(await settings.GetRolesAsync(CurrentUserName));
     }
+
+    // ---------- subjects ----------
+
+    [HttpGet]
+    public async Task<IActionResult> Subjects(string? search, string? status)
+    {
+        return View(await subjects.GetPageAsync(CurrentUserName, search, status));
+    }
+
+    [HttpGet]
+    public IActionResult CreateSubject()
+    {
+        return View("SubjectForm", new SubjectFormViewModel());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateSubject(SubjectFormViewModel form)
+    {
+        form.Id = null;
+        if (!ModelState.IsValid)
+        {
+            return View("SubjectForm", form);
+        }
+
+        var result = await subjects.CreateAsync(form);
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            return View("SubjectForm", form);
+        }
+
+        TempData["Success"] = T("{0} was created.", SubjectName(form));
+        return RedirectToAction(nameof(Subjects));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditSubject(int id)
+    {
+        var form = await subjects.GetForEditAsync(id);
+        return form is null ? NotFound() : View("SubjectForm", form);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditSubject(SubjectFormViewModel form)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View("SubjectForm", form);
+        }
+
+        var result = await subjects.UpdateAsync(form);
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            return View("SubjectForm", form);
+        }
+
+        TempData["Success"] = T("{0} was updated.", SubjectName(form));
+        return RedirectToAction(nameof(Subjects));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetSubjectActive(int id, bool isActive)
+    {
+        var result = await subjects.SetActiveAsync(id, isActive);
+        Report(result, isActive ? T("The subject was reactivated.") : T("The subject was deactivated."));
+        return RedirectToAction(nameof(Subjects));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteSubject(int id)
+    {
+        var result = await subjects.DeleteAsync(id);
+        Report(result, T("The subject was deleted."));
+        return RedirectToAction(nameof(Subjects));
+    }
+
+    private static string SubjectName(SubjectFormViewModel form) =>
+        IsArabic && !string.IsNullOrWhiteSpace(form.NameAr) ? form.NameAr.Trim() : form.Name.Trim();
 
     // ---------- teachers ----------
 
@@ -539,6 +623,9 @@ public class AdminController(
         form.AvailableStudents = await parents.GetStudentOptionsAsync();
         return View("ParentForm", form);
     }
+
+    private void Report(SubjectResult result, string success) =>
+        Report(new AccountResult(result.Succeeded, result.Error), success);
 
     private void Report(AccountResult result, string success)
     {
