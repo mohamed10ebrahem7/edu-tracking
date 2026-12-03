@@ -9,6 +9,7 @@
     abstractions (not a database provider), plus UserManager for account changes.
   -->
   <ItemGroup>
+    <PackageReference Include="MediatR" Version="12.5.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.17" />
     <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="9.0.17" />
   </ItemGroup>
@@ -26,8 +27,7 @@
   -->
   <ItemGroup>
     <EmbeddedResource Remove="Localization\SharedResource.ar.resx" />
-    <EmbeddedResource Include="Localization\SharedResource.ar.resx" LogicalName="EduTracking.Localization.ar.resx"
-                      Type="Non-Resx" WithCulture="false" />
+    <EmbeddedResource Include="Localization\SharedResource.ar.resx" LogicalName="EduTracking.Localization.ar.resx" Type="Non-Resx" WithCulture="false" />
   </ItemGroup>
 
 </Project>

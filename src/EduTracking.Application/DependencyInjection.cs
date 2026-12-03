@@ -3,6 +3,8 @@ using EduTracking.Application.Booking;
 using EduTracking.Application.Parents;
 using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
+using EduTracking.Application.Common.Messaging;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EduTracking.Application;
@@ -12,6 +14,12 @@ public static class DependencyInjection
     /// <summary>Registers the use-case services the controllers call.</summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddMediatR(config =>
+        {
+            config.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);
+            config.AddOpenBehavior(typeof(LoggingBehavior<,>));
+        });
+
         services.AddScoped<AccountAdminService>();
         services.AddScoped<AccountSelfService>();
         services.AddScoped<RegistrationService>();
