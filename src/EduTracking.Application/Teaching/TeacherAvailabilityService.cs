@@ -23,7 +23,7 @@ public class TeacherAvailabilityService(IApplicationDbContext db)
                 t.IsAcceptingBookings,
                 t.AutoApproveBookings,
                 t.MinBookingNoticeHours,
-                Subjects = t.Subjects.OrderBy(s => s.Subject.Name).Select(s => s.Subject.Name).ToList()
+                Subjects = t.Subjects.OrderBy(s => IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name).Select(s => IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name).ToList()
             })
             .FirstOrDefaultAsync();
 

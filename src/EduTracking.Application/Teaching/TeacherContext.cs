@@ -15,8 +15,8 @@ internal static class TeacherContext
     {
         var names = await db.TeacherSubjects
             .Where(ts => ts.TeacherId == teacherId)
-            .OrderBy(ts => ts.Subject.Name)
-            .Select(ts => ts.Subject.Name)
+            .OrderBy(ts => IsArabic ? ts.Subject.NameAr ?? ts.Subject.Name : ts.Subject.Name)
+            .Select(ts => IsArabic ? ts.Subject.NameAr ?? ts.Subject.Name : ts.Subject.Name)
             .ToListAsync();
 
         return names.Count == 0 ? null : string.Join(", ", names);

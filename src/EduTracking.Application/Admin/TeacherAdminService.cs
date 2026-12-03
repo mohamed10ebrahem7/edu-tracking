@@ -1,3 +1,4 @@
+using EduTracking.Domain.Common;
 using EduTracking.Domain;
 using EduTracking.Domain.Identity;
 using EduTracking.Application.Admin;
@@ -15,8 +16,8 @@ public class TeacherAdminService(IApplicationDbContext db, AccountAdminService a
     public async Task<IReadOnlyList<SubjectOption>> GetSubjectOptionsAsync() =>
         await db.Subjects
             .Where(s => s.IsActive)
-            .OrderBy(s => s.Name)
-            .Select(s => new SubjectOption(s.Id, s.Name))
+            .OrderBy(s => IsArabic ? s.NameAr ?? s.Name : s.Name)
+            .Select(s => new SubjectOption(s.Id, IsArabic ? s.NameAr ?? s.Name : s.Name))
             .ToListAsync();
 
     public async Task<TeachersPageViewModel> GetPageAsync(TeacherFilter filter, string currentUserName)
@@ -37,7 +38,7 @@ public class TeacherAdminService(IApplicationDbContext db, AccountAdminService a
                 Name = t.User.FullName,
                 Email = t.User.Email,
                 Phone = t.User.PhoneNumber,
-                Subjects = t.Subjects.Select(ts => ts.Subject.Name).ToList(),
+                Subjects = t.Subjects.Select(ts => IsArabic ? ts.Subject.NameAr ?? ts.Subject.Name : ts.Subject.Name).ToList(),
                 HourlyRate = t.HourlyRate,
                 Students = db.SessionParticipants
                     .Where(p => p.Session.TeacherId == t.UserId && p.Status == ParticipantStatus.Confirmed)
@@ -173,7 +174,7 @@ public class TeacherAdminService(IApplicationDbContext db, AccountAdminService a
         {
             var search = filter.Search.Trim();
             query = query.Where(t =>
-                t.User.FullName.Contains(search) ||
+                t.User.SearchName.Contains(SearchText.Normalize(search)) ||
                 t.User.Email!.Contains(search) ||
                 t.User.UserName!.Contains(search));
         }

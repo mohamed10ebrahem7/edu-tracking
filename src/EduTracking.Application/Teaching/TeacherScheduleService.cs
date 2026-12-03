@@ -19,7 +19,7 @@ public class TeacherScheduleService(IApplicationDbContext db)
             .Select(t => new
             {
                 t.User.TimeZoneId,
-                Subjects = t.Subjects.OrderBy(s => s.Subject.Name).Select(s => s.Subject.Name).ToList()
+                Subjects = t.Subjects.OrderBy(s => IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name).Select(s => IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name).ToList()
             })
             .FirstOrDefaultAsync();
 
@@ -94,7 +94,7 @@ public class TeacherScheduleService(IApplicationDbContext db)
                 s.Status,
                 s.Note,
                 s.Session == null ? null : s.Session.ClassGroupId,
-                s.Session == null ? null : s.Session.Subject.Name,
+                s.Session == null ? null : (IsArabic ? s.Session.Subject.NameAr ?? s.Session.Subject.Name : s.Session.Subject.Name),
                 s.Session == null ? null : s.Session.ClassGroup.GradeLevel,
                 s.Session == null ? null : s.Session.ClassGroup.Kind,
                 s.Session == null ? 0 : s.Session.ClassGroup.MembersCount,

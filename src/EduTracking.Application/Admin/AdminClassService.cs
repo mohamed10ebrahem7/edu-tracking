@@ -19,8 +19,8 @@ public class AdminClassService(IApplicationDbContext db)
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
             var term = filter.Search.Trim();
-            query = query.Where(g => (g.Title != null && g.Title.Contains(term)) || g.Subject.Name.Contains(term)
-                || g.Teacher.User.FullName.Contains(term));
+            query = query.Where(g => (g.Title != null && g.Title.Contains(term)) || g.Subject.Name.Contains(term) || (g.Subject.NameAr != null && g.Subject.NameAr.Contains(term))
+                || g.Teacher.User.SearchName.Contains(SearchText.Normalize(term)));
         }
 
         if (filter.TeacherId is { } teacher) query = query.Where(g => g.TeacherId == teacher);
@@ -41,13 +41,13 @@ public class AdminClassService(IApplicationDbContext db)
 
         var classes = await query
             .AsNoTracking()
-            .OrderBy(g => g.EndDate < today).ThenBy(g => g.Subject.Name).ThenBy(g => g.Teacher.User.FullName)
+            .OrderBy(g => g.EndDate < today).ThenBy(g => IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name).ThenBy(g => g.Teacher.User.FullName)
             .Skip((page - 1) * filter.PageSize)
             .Take(filter.PageSize)
             .Select(g => new AdminClassRow(
                 g.Id,
-                g.Title ?? g.Subject.Name,
-                g.Subject.Name,
+                g.Title ?? (IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name),
+                IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name,
                 g.TeacherId,
                 g.Teacher.User.FullName,
                 g.GradeLevel,
@@ -73,7 +73,7 @@ public class AdminClassService(IApplicationDbContext db)
             Classes = classes,
             Filter = filter,
             Page = new PageInfo { Current = page, Size = filter.PageSize, TotalItems = total },
-            Subjects = await db.Subjects.OrderBy(s => s.Name).Select(s => new SubjectOption(s.Id, s.Name)).ToListAsync(),
+            Subjects = await db.Subjects.OrderBy(s => IsArabic ? s.NameAr ?? s.Name : s.Name).Select(s => new SubjectOption(s.Id, IsArabic ? s.NameAr ?? s.Name : s.Name)).ToListAsync(),
             Teachers = await db.Teachers.OrderBy(t => t.User.FullName).Select(t => new PersonOption(t.UserId, t.User.FullName)).ToListAsync(),
             Stats =
             [
@@ -92,7 +92,7 @@ public class AdminClassService(IApplicationDbContext db)
             .Where(c => c.Id == id)
             .Select(c => new
             {
-                c.Id, c.Title, Subject = c.Subject.Name, c.TeacherId, Teacher = c.Teacher.User.FullName, c.GradeLevel, c.Kind,
+                c.Id, c.Title, Subject = IsArabic ? c.Subject.NameAr ?? c.Subject.Name : c.Subject.Name, c.TeacherId, Teacher = c.Teacher.User.FullName, c.GradeLevel, c.Kind,
                 c.MembersCount, c.MaxStudents, c.IsOpenForEnrollment, c.StartDate, c.EndDate,
                 Schedule = c.Schedule.OrderBy(s => s.DayOfWeek).Select(s => new { s.DayOfWeek, s.StartTime, s.EndTime }).ToList(),
                 Roster = c.Members.OrderBy(m => m.Status).ThenBy(m => m.Student.User.FullName)
@@ -144,7 +144,7 @@ public class AdminClassService(IApplicationDbContext db)
             .AsNoTracking()
             .Select(s => new
             {
-                s.Id, s.ClassGroupId, Name = s.ClassGroup.Title ?? s.Subject.Name, Teacher = s.Teacher.User.FullName,
+                s.Id, s.ClassGroupId, Name = s.ClassGroup.Title ?? (IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name), Teacher = s.Teacher.User.FullName,
                 s.StartUtc, s.EndUtc, s.Status,
                 Marked = s.Participants.Count(p => p.Attendance != AttendanceStatus.NotMarked),
                 Expected = s.ClassGroup.Members.Count(m => m.JoinedAtUtc <= s.EndUtc

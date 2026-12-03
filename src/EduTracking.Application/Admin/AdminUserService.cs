@@ -1,3 +1,4 @@
+using EduTracking.Domain.Common;
 using EduTracking.Domain.Identity;
 using EduTracking.Application.Admin;
 using Microsoft.EntityFrameworkCore;
@@ -145,7 +146,7 @@ public class AdminUserService(IApplicationDbContext db, AccountAdminService acco
         {
             var search = filter.Search.Trim();
             query = query.Where(u =>
-                u.FullName.Contains(search) ||
+                u.SearchName.Contains(SearchText.Normalize(search)) ||
                 u.Email!.Contains(search) ||
                 u.UserName!.Contains(search));
         }

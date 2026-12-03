@@ -4,6 +4,9 @@ public class Subject : IAuditable
 {
     public int Id { get; set; }
     public string Name { get; set; } = null!;
+    /// <summary>The Arabic name, shown on Arabic pages; <see cref="Name"/> (English) is used when empty.</summary>
+    public string? NameAr { get; set; }
+
     public string Code { get; set; } = null!;
     public string? Description { get; set; }
     public bool IsActive { get; set; } = true;

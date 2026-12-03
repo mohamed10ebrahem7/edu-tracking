@@ -26,8 +26,8 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
     public async Task<IReadOnlyList<SubjectChoice>> GetSubjectOptionsAsync(Guid teacherId) =>
         await db.TeacherSubjects
             .Where(ts => ts.TeacherId == teacherId)
-            .OrderBy(ts => ts.Subject.Name)
-            .Select(ts => new SubjectChoice(ts.SubjectId, ts.Subject.Name))
+            .OrderBy(ts => IsArabic ? ts.Subject.NameAr ?? ts.Subject.Name : ts.Subject.Name)
+            .Select(ts => new SubjectChoice(ts.SubjectId, IsArabic ? ts.Subject.NameAr ?? ts.Subject.Name : ts.Subject.Name))
             .ToListAsync();
 
     /// <summary>Prefilled from the free cell the teacher clicked, when they came that way.</summary>
@@ -296,7 +296,7 @@ public class ClassGroupService(IApplicationDbContext db, AccountAdminService acc
             .Select(g => new
             {
                 g.Id,
-                Subject = g.Subject.Name,
+                Subject = IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name,
                 g.Title,
                 g.GradeLevel,
                 g.Kind,

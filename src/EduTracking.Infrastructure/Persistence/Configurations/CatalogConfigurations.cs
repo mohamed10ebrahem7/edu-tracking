@@ -9,10 +9,12 @@ public class SubjectConfiguration : IEntityTypeConfiguration<Subject>
     public void Configure(EntityTypeBuilder<Subject> builder)
     {
         builder.Property(s => s.Name).IsRequired().HasMaxLength(100);
+        builder.Property(s => s.NameAr).HasMaxLength(100);
         builder.Property(s => s.Code).IsRequired().HasMaxLength(20);
         builder.Property(s => s.Description).HasMaxLength(500);
 
         builder.HasIndex(s => s.Name).IsUnique();
+        builder.HasIndex(s => s.NameAr).IsUnique().HasFilter("[NameAr] IS NOT NULL");
         builder.HasIndex(s => s.Code).IsUnique();
     }
 }

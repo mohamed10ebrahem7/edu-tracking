@@ -21,7 +21,7 @@ public class TeacherClassesService(IApplicationDbContext db)
             {
                 g.Id,
                 g.Title,
-                Subject = g.Subject.Name,
+                Subject = IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name,
                 g.GradeLevel,
                 g.Kind,
                 g.MembersCount,
@@ -75,7 +75,7 @@ public class TeacherClassesService(IApplicationDbContext db)
                 s.Id,
                 s.ClassGroupId,
                 s.ClassGroup.Title,
-                Subject = s.Subject.Name,
+                Subject = IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name,
                 s.StartUtc,
                 Completed = s.Status == SessionStatus.Completed,
                 HasReport = s.Report != null

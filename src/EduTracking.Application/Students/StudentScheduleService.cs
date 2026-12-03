@@ -123,7 +123,7 @@ public class StudentScheduleService(IApplicationDbContext db, StudentPortalServi
                 s.EndUtc,
                 s.Title,
                 GroupTitle = s.ClassGroup.Title,
-                Subject = s.Subject.Name,
+                Subject = IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name,
                 Teacher = s.Teacher.User.FullName,
                 s.Kind,
                 s.Status,

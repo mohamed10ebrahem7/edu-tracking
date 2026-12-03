@@ -19,7 +19,7 @@ public class AdminExamService(IApplicationDbContext db, AdminClassService classe
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
             var term = filter.Search.Trim();
-            query = query.Where(e => e.Title.Contains(term) || e.Subject.Name.Contains(term) || e.CreatedByTeacher.User.FullName.Contains(term));
+            query = query.Where(e => e.Title.Contains(term) || e.Subject.Name.Contains(term) || (e.Subject.NameAr != null && e.Subject.NameAr.Contains(term)) || e.CreatedByTeacher.User.SearchName.Contains(SearchText.Normalize(term)));
         }
 
         if (filter.TeacherId is { } teacher) query = query.Where(e => e.CreatedByTeacherId == teacher);
@@ -55,7 +55,7 @@ public class AdminExamService(IApplicationDbContext db, AdminClassService classe
             Exams = rows,
             Filter = filter,
             Page = new PageInfo { Current = page, Size = filter.PageSize, TotalItems = total },
-            Subjects = await db.Subjects.OrderBy(s => s.Name).Select(s => new SubjectOption(s.Id, s.Name)).ToListAsync(),
+            Subjects = await db.Subjects.OrderBy(s => IsArabic ? s.NameAr ?? s.Name : s.Name).Select(s => new SubjectOption(s.Id, IsArabic ? s.NameAr ?? s.Name : s.Name)).ToListAsync(),
             Teachers = await db.Teachers.OrderBy(t => t.User.FullName).Select(t => new PersonOption(t.UserId, t.User.FullName)).ToListAsync(),
             Stats =
             [
@@ -107,7 +107,7 @@ public class AdminExamService(IApplicationDbContext db, AdminClassService classe
             .AsNoTracking()
             .Select(e => new
             {
-                e.Id, e.Title, Subject = e.Subject.Name, e.GradeLevel, e.CreatedByTeacherId, Teacher = e.CreatedByTeacher.User.FullName,
+                e.Id, e.Title, Subject = IsArabic ? e.Subject.NameAr ?? e.Subject.Name : e.Subject.Name, e.GradeLevel, e.CreatedByTeacherId, Teacher = e.CreatedByTeacher.User.FullName,
                 e.ScheduledAtUtc, e.IsPublished, Released = e.ResultsReleasedAtUtc != null, e.TotalMarks, e.PassMarks,
                 Scores = e.Attempts.Where(a => a.Score != null).Select(a => a.Score!.Value).ToList(),
                 Expected = db.ClassGroupMembers

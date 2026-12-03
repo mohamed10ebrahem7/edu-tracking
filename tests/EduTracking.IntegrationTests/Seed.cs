@@ -74,10 +74,10 @@ public static class Seed
         return id;
     }
 
-    public static Task<int> SubjectAsync(TestApp app, string name = "Mathematics", string code = "MATH") =>
+    public static Task<int> SubjectAsync(TestApp app, string name = "Mathematics", string code = "MATH", string? nameAr = null) =>
         app.Db(async db =>
         {
-            var subject = new Subject { Name = name, Code = code };
+            var subject = new Subject { Name = name, Code = code, NameAr = nameAr };
             db.Subjects.Add(subject);
             await db.SaveChangesAsync();
             return subject.Id;

@@ -42,18 +42,18 @@ public class StudentClassService(
         {
             var term = filter.Search.Trim();
             query = query.Where(g => (g.Title != null && g.Title.Contains(term))
-                || g.Subject.Name.Contains(term)
-                || g.Teacher.User.FullName.Contains(term));
+                || g.Subject.Name.Contains(term) || (g.Subject.NameAr != null && g.Subject.NameAr.Contains(term))
+                || g.Teacher.User.SearchName.Contains(SearchText.Normalize(term)));
         }
 
         var classes = await query
             .AsNoTracking()
-            .OrderBy(g => g.Subject.Name).ThenBy(g => g.StartDate)
+            .OrderBy(g => IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name).ThenBy(g => g.StartDate)
             .Select(g => new
             {
                 g.Id,
                 g.Title,
-                Subject = g.Subject.Name,
+                Subject = IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name,
                 Teacher = g.Teacher.User.FullName,
                 g.Kind,
                 g.MembersCount,
@@ -72,7 +72,7 @@ public class StudentClassService(
             .ToListAsync();
 
         var subjects = await JoinableClasses(student.GradeLevel, today)
-            .Select(g => new { g.Subject.Id, g.Subject.Name })
+            .Select(g => new { g.Subject.Id, Name = IsArabic ? g.Subject.NameAr ?? (IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name) : (IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name) })
             .Distinct()
             .OrderBy(s => s.Name)
             .ToListAsync();
@@ -222,7 +222,7 @@ public class StudentClassService(
             {
                 m.ClassGroupId,
                 m.ClassGroup.Title,
-                Subject = m.ClassGroup.Subject.Name,
+                Subject = IsArabic ? m.ClassGroup.Subject.NameAr ?? m.ClassGroup.Subject.Name : m.ClassGroup.Subject.Name,
                 Teacher = m.ClassGroup.Teacher.User.FullName,
                 m.ClassGroup.Kind,
                 m.ClassGroup.EndDate,
@@ -263,7 +263,7 @@ public class StudentClassService(
             {
                 r.Id,
                 r.ClassGroupId,
-                Name = r.ClassGroup.Title ?? r.ClassGroup.Subject.Name,
+                Name = r.ClassGroup.Title ?? (IsArabic ? r.ClassGroup.Subject.NameAr ?? r.ClassGroup.Subject.Name : r.ClassGroup.Subject.Name),
                 Teacher = r.Teacher.User.FullName,
                 InvitedBy = db.Users.Where(u => u.Id == r.RequestedByUserId).Select(u => u.FullName).FirstOrDefault() ?? "",
                 Session = r.ClassGroup.Sessions.OrderBy(s => s.StartUtc).Select(s => new { s.StartUtc, s.EndUtc, s.DefaultPrice }).FirstOrDefault(),
@@ -278,7 +278,7 @@ public class StudentClassService(
             .Select(r => new MyRequestRow(
                 r.Id,
                 r.ClassGroupId,
-                r.ClassGroup.Title ?? r.ClassGroup.Subject.Name,
+                r.ClassGroup.Title ?? (IsArabic ? r.ClassGroup.Subject.NameAr ?? r.ClassGroup.Subject.Name : r.ClassGroup.Subject.Name),
                 r.Teacher.User.FullName,
                 r.RequestedAtUtc,
                 r.StudentMessage,
@@ -402,7 +402,7 @@ public class StudentClassService(
                 g.Id,
                 g.TeacherId,
                 g.Title,
-                Subject = g.Subject.Name,
+                Subject = IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name,
                 Teacher = g.Teacher.User.FullName,
                 g.Teacher.Bio,
                 g.GradeLevel,

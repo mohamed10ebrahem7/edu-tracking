@@ -82,7 +82,7 @@ public class StudentReportService(IApplicationDbContext db, StudentPortalService
             .Select(a => new
             {
                 a.Exam.Title,
-                Subject = a.Exam.Subject.Name,
+                Subject = IsArabic ? a.Exam.Subject.NameAr ?? a.Exam.Subject.Name : a.Exam.Subject.Name,
                 Teacher = a.Exam.CreatedByTeacher.User.FullName,
                 a.Exam.Mode,
                 Taken = a.SubmittedAtUtc ?? a.Exam.ScheduledAtUtc ?? a.GradedAtUtc,
@@ -110,7 +110,7 @@ public class StudentReportService(IApplicationDbContext db, StudentPortalService
                 && p.Attendance != AttendanceStatus.NotMarked)
             .Select(p => new
             {
-                Subject = p.Session.Subject.Name,
+                Subject = IsArabic ? p.Session.Subject.NameAr ?? p.Session.Subject.Name : p.Session.Subject.Name,
                 p.Attendance,
                 PerformanceRating = forParent && !p.IsVisibleToParent ? null : p.PerformanceRating
             })
@@ -161,7 +161,7 @@ public class StudentReportService(IApplicationDbContext db, StudentPortalService
             .Select(e => new
             {
                 e.Title,
-                Subject = e.Subject.Name,
+                Subject = IsArabic ? e.Subject.NameAr ?? e.Subject.Name : e.Subject.Name,
                 Teacher = e.CreatedByTeacher.User.FullName,
                 When = e.ScheduledAtUtc!.Value,
                 e.DurationMinutes,

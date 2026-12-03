@@ -64,7 +64,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 {
                     r.RequestedAtUtc,
                     Student = r.Student.User.FullName,
-                    Class = r.ClassGroup.Title ?? r.ClassGroup.Subject.Name,
+                    Class = r.ClassGroup.Title ?? (IsArabic ? r.ClassGroup.Subject.NameAr ?? r.ClassGroup.Subject.Name : r.ClassGroup.Subject.Name),
                     r.ClassGroupId,
                     ByParent = r.RequestedByUserId != r.StudentId
                 })
@@ -85,7 +85,7 @@ public class AdminActivityService(IApplicationDbContext db)
                     r.Status,
                     Student = r.Student.User.FullName,
                     Teacher = r.Teacher.User.FullName,
-                    Class = r.ClassGroup.Title ?? r.ClassGroup.Subject.Name,
+                    Class = r.ClassGroup.Title ?? (IsArabic ? r.ClassGroup.Subject.NameAr ?? r.ClassGroup.Subject.Name : r.ClassGroup.Subject.Name),
                     r.ClassGroupId
                 })
                 .ToListAsync();
@@ -109,7 +109,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .AsNoTracking()
                 .OrderByDescending(g => g.CreatedAtUtc)
                 .Take(per)
-                .Select(g => new { g.Id, g.CreatedAtUtc, Teacher = g.Teacher.User.FullName, Name = g.Title ?? g.Subject.Name, g.GradeLevel })
+                .Select(g => new { g.Id, g.CreatedAtUtc, Teacher = g.Teacher.User.FullName, Name = g.Title ?? (IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name), g.GradeLevel })
                 .ToListAsync();
 
             entries.AddRange(classes.Select(g => new ActivityEntry(g.CreatedAtUtc, ActivityKind.Classes,
@@ -124,7 +124,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .Where(s => s.Status == SessionStatus.CancelledByTeacher && s.UpdatedAtUtc != null)
                 .OrderByDescending(s => s.UpdatedAtUtc)
                 .Take(per)
-                .Select(s => new { At = s.UpdatedAtUtc!.Value, Teacher = s.Teacher.User.FullName, Name = s.ClassGroup.Title ?? s.Subject.Name, s.StartUtc, s.ClassGroupId })
+                .Select(s => new { At = s.UpdatedAtUtc!.Value, Teacher = s.Teacher.User.FullName, Name = s.ClassGroup.Title ?? (IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name), s.StartUtc, s.ClassGroupId })
                 .ToListAsync();
 
             entries.AddRange(cancelled.Select(s => new ActivityEntry(s.At, ActivityKind.Meetings,
@@ -139,7 +139,7 @@ public class AdminActivityService(IApplicationDbContext db)
                 .Take(per)
                 .Join(db.Sessions, g => g.SessionId, s => s.Id, (g, s) => new
                 {
-                    g.At, g.Count, Teacher = s.Teacher.User.FullName, Name = s.ClassGroup.Title ?? s.Subject.Name, s.StartUtc, s.ClassGroupId
+                    g.At, g.Count, Teacher = s.Teacher.User.FullName, Name = s.ClassGroup.Title ?? (IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name), s.StartUtc, s.ClassGroupId
                 })
                 .ToListAsync();
 

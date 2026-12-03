@@ -46,7 +46,7 @@ public class AdminReportService(IApplicationDbContext db, AdminClassService clas
                 p.StudentId,
                 p.Attendance,
                 p.PerformanceRating,
-                Subject = p.Session.Subject.Name,
+                Subject = IsArabic ? p.Session.Subject.NameAr ?? p.Session.Subject.Name : p.Session.Subject.Name,
                 p.Session.ClassGroup.GradeLevel,
                 p.Session.TeacherId,
                 Teacher = p.Session.Teacher.User.FullName
@@ -106,7 +106,7 @@ public class AdminReportService(IApplicationDbContext db, AdminClassService clas
             .Where(e => e.IsPublished && e.ScheduledAtUtc >= fromUtc && e.ScheduledAtUtc < toUtc)
             .Select(e => new
             {
-                Subject = e.Subject.Name,
+                Subject = IsArabic ? e.Subject.NameAr ?? e.Subject.Name : e.Subject.Name,
                 e.TotalMarks,
                 e.PassMarks,
                 Released = e.ResultsReleasedAtUtc != null,
@@ -137,7 +137,7 @@ public class AdminReportService(IApplicationDbContext db, AdminClassService clas
         var fill = await db.ClassGroups
             .AsNoTracking()
             .Where(g => g.EndDate >= today)
-            .Select(g => new ClassFillRow(g.Id, g.Title ?? g.Subject.Name, g.Teacher.User.FullName, g.MembersCount, g.MaxStudents,
+            .Select(g => new ClassFillRow(g.Id, g.Title ?? (IsArabic ? g.Subject.NameAr ?? g.Subject.Name : g.Subject.Name), g.Teacher.User.FullName, g.MembersCount, g.MaxStudents,
                 g.JoinRequests.Count(r => r.Status == BookingRequestStatus.Pending)))
             .ToListAsync();
 

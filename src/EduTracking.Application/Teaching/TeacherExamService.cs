@@ -28,7 +28,7 @@ public class TeacherExamService(IApplicationDbContext db)
             {
                 e.Id,
                 e.Title,
-                Subject = e.Subject.Name,
+                Subject = IsArabic ? e.Subject.NameAr ?? e.Subject.Name : e.Subject.Name,
                 e.GradeLevel,
                 e.ScheduledAtUtc,
                 e.DurationMinutes,
@@ -114,8 +114,8 @@ public class TeacherExamService(IApplicationDbContext db)
         form.ZoneName = (await db.TeacherClockAsync(teacherId)).ZoneName;
         form.AvailableSubjects = await db.TeacherSubjects
             .Where(ts => ts.TeacherId == teacherId)
-            .OrderBy(ts => ts.Subject.Name)
-            .Select(ts => new SubjectChoice(ts.SubjectId, ts.Subject.Name))
+            .OrderBy(ts => IsArabic ? ts.Subject.NameAr ?? ts.Subject.Name : ts.Subject.Name)
+            .Select(ts => new SubjectChoice(ts.SubjectId, IsArabic ? ts.Subject.NameAr ?? ts.Subject.Name : ts.Subject.Name))
             .ToListAsync();
 
         if (form.Id > 0)
@@ -226,7 +226,7 @@ public class TeacherExamService(IApplicationDbContext db)
             .Where(e => e.Id == examId && e.CreatedByTeacherId == teacherId)
             .Select(e => new
             {
-                e.Id, e.Title, Subject = e.Subject.Name, e.SubjectId, e.GradeLevel, e.ScheduledAtUtc,
+                e.Id, e.Title, Subject = IsArabic ? e.Subject.NameAr ?? e.Subject.Name : e.Subject.Name, e.SubjectId, e.GradeLevel, e.ScheduledAtUtc,
                 e.TotalMarks, e.PassMarks, e.IsPublished, e.ResultsReleasedAtUtc
             })
             .FirstOrDefaultAsync();

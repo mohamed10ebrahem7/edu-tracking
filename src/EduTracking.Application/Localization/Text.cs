@@ -15,9 +15,15 @@ public static class Text
     /// <summary>Arabic by English key, case-sensitive ("Open" and "open" can differ).</summary>
     private static readonly Lazy<IReadOnlyDictionary<string, string>> ArabicTexts = new(LoadArabic);
 
+    /// <summary>
+    /// True while the request is in Arabic. Queries may use it directly (for example to pick
+    /// Subject.NameAr): EF sends it as a parameter, so one cached query serves both languages.
+    /// </summary>
+    public static bool IsArabic => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+
     /// <summary>The text in the current UI language.</summary>
     public static string T(string english) =>
-        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" && Arabic(english) is { Length: > 0 } translated
+        IsArabic && Arabic(english) is { Length: > 0 } translated
             ? translated
             : english;
 

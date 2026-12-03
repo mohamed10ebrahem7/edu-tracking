@@ -34,7 +34,7 @@ public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleServ
                 t.UserId,
                 t.User.FullName,
                 t.Bio,
-                Subjects = t.Subjects.OrderBy(s => s.Subject.Name).Select(s => s.Subject.Name).ToList(),
+                Subjects = t.Subjects.OrderBy(s => IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name).Select(s => IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name).ToList(),
                 t.HourlyRate,
                 t.MinBookingNoticeHours,
                 t.AutoApproveBookings
@@ -53,7 +53,7 @@ public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleServ
     }
 
     public async Task<IReadOnlyList<SubjectOption>> SubjectsAsync() =>
-        await db.Subjects.OrderBy(s => s.Name).Select(s => new SubjectOption(s.Id, s.Name)).ToListAsync();
+        await db.Subjects.OrderBy(s => IsArabic ? s.NameAr ?? s.Name : s.Name).Select(s => new SubjectOption(s.Id, IsArabic ? s.NameAr ?? s.Name : s.Name)).ToListAsync();
 
     /// <summary>Null when the teacher does not exist, is inactive, or is not taking bookings.</summary>
     public async Task<TeacherSlotsView?> GetSlotsAsync(Guid teacherId, WallClock viewer, DateOnly? week)
@@ -64,7 +64,7 @@ public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleServ
             .Select(t => new
             {
                 t.UserId, t.User.FullName, t.Bio, t.HourlyRate, t.MinBookingNoticeHours, t.AutoApproveBookings,
-                Subjects = t.Subjects.OrderBy(s => s.Subject.Name).Select(s => new SubjectOption(s.SubjectId, s.Subject.Name)).ToList()
+                Subjects = t.Subjects.OrderBy(s => IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name).Select(s => new SubjectOption(s.SubjectId, IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name)).ToList()
             })
             .FirstOrDefaultAsync();
 
@@ -133,7 +133,7 @@ public class PrivateBookingService(IApplicationDbContext db, TeacherScheduleServ
             .Select(t => new
             {
                 t.HourlyRate, t.MinBookingNoticeHours, t.AutoApproveBookings,
-                Subjects = t.Subjects.Select(s => new { s.SubjectId, s.Subject.Name }).ToList()
+                Subjects = t.Subjects.Select(s => new { s.SubjectId, Name = IsArabic ? s.Subject.NameAr ?? (IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name) : (IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name) }).ToList()
             })
             .FirstOrDefaultAsync();
 

@@ -186,8 +186,17 @@ the RTL Bootstrap build.
 - **Shared helpers in `Common/Ui`:** labels for grades, class kinds, days, roles, time zones,
   attendance and relationships; `Join` (Arabic comma); `Pattern("MMM d")` puts the day first in
   Arabic; `WeekRange` and `TimeRange` (kept left to right inside Arabic text).
-- **Not translated:** what users type (names, class names, subject names seeded by
-  `DbInitializer`, comments) is shown as entered. Usernames, e-mails, codes and links are marked
+- **Subject names in both languages:** `Subject.NameAr` holds the Arabic name. Queries pick
+  `IsArabic ? s.NameAr ?? s.Name : s.Name`; EF sends `IsArabic` as a parameter, so the choice is
+  made in SQL and a subject with no Arabic name falls back to English. Class and exam searches
+  match either name. `DbInitializer` seeds the starter subjects with both names and fills
+  `NameAr` on older databases.
+- **Name search:** `ApplicationUser.SearchName` is `FullName` folded by `Domain/Common/SearchText`
+  (hamza forms of alef → ا, ى → ي, ة → ه, diacritics and tatweel removed, lower case). The
+  `FullName` setter keeps it in step, and searches compare it with the folded search term, so
+  "احمد" finds "أحمد" and "فاطمه" finds "فاطمة" on SQL Server and SQLite alike. `DbInitializer`
+  fills it for accounts created before the column existed.
+- **Not translated:** what users type (names, class titles, comments) is shown as entered. Usernames, e-mails, codes and links are marked
   `ltr-text`, and their inputs `dir="ltr"`.
 - **Tests:** `TranslationCoverageTests` checks every marked text has Arabic with the same
   placeholders. `StudentArabicTests`, `TeacherArabicTests`, `ParentArabicTests` and

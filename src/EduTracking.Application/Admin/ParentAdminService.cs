@@ -240,10 +240,10 @@ public class ParentAdminService(IApplicationDbContext db, AccountAdminService ac
         {
             var search = filter.Search.Trim();
             query = query.Where(p =>
-                p.User.FullName.Contains(search) ||
+                p.User.SearchName.Contains(SearchText.Normalize(search)) ||
                 p.User.Email!.Contains(search) ||
                 p.User.UserName!.Contains(search) ||
-                p.Children.Any(c => c.Student.User.FullName.Contains(search)));
+                p.Children.Any(c => c.Student.User.SearchName.Contains(SearchText.Normalize(search))));
         }
 
         if (filter.WithoutChildren == true)

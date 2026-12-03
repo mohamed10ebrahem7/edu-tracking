@@ -25,7 +25,7 @@ public class TeacherMeetingService(IApplicationDbContext db)
                 s.Id,
                 s.ClassGroupId,
                 s.ClassGroup.Title,
-                Subject = s.Subject.Name,
+                Subject = IsArabic ? s.Subject.NameAr ?? s.Subject.Name : s.Subject.Name,
                 s.ClassGroup.GradeLevel,
                 s.Kind,
                 s.StartUtc,

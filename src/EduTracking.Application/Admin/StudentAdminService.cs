@@ -1,3 +1,4 @@
+using EduTracking.Domain.Common;
 using EduTracking.Domain;
 using EduTracking.Domain.Identity;
 using EduTracking.Application.Admin;
@@ -167,7 +168,7 @@ public class StudentAdminService(IApplicationDbContext db, AccountAdminService a
         {
             var search = filter.Search.Trim();
             query = query.Where(s =>
-                s.User.FullName.Contains(search) ||
+                s.User.SearchName.Contains(SearchText.Normalize(search)) ||
                 s.User.Email!.Contains(search) ||
                 s.User.UserName!.Contains(search) ||
                 s.School!.Contains(search));

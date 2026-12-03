@@ -24,14 +24,15 @@ public class TeacherStudentsService(IApplicationDbContext db)
                 m.Student.User.FullName,
                 m.Student.GradeLevel,
                 m.Status,
-                ClassName = m.ClassGroup.Title ?? m.ClassGroup.Subject.Name
+                ClassName = m.ClassGroup.Title ?? (IsArabic ? m.ClassGroup.Subject.NameAr ?? m.ClassGroup.Subject.Name : m.ClassGroup.Subject.Name)
             })
             .ToListAsync();
 
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim();
-            members = [.. members.Where(m => m.FullName.Contains(term, StringComparison.OrdinalIgnoreCase))];
+            var folded = SearchText.Normalize(term);
+            members = [.. members.Where(m => SearchText.Normalize(m.FullName).Contains(folded, StringComparison.Ordinal))];
         }
 
         var ids = members.Select(m => m.StudentId).Distinct().ToList();
@@ -75,8 +76,8 @@ public class TeacherStudentsService(IApplicationDbContext db)
             .Select(m => new
             {
                 m.ClassGroupId,
-                Name = m.ClassGroup.Title ?? m.ClassGroup.Subject.Name,
-                Subject = m.ClassGroup.Subject.Name,
+                Name = m.ClassGroup.Title ?? (IsArabic ? m.ClassGroup.Subject.NameAr ?? m.ClassGroup.Subject.Name : m.ClassGroup.Subject.Name),
+                Subject = IsArabic ? m.ClassGroup.Subject.NameAr ?? m.ClassGroup.Subject.Name : m.ClassGroup.Subject.Name,
                 m.Status,
                 m.JoinedAtUtc
             })
@@ -157,7 +158,7 @@ public class TeacherStudentsService(IApplicationDbContext db)
                 && p.Status == ParticipantStatus.Confirmed
                 && p.Attendance != AttendanceStatus.NotMarked)
             .Select(p => new AttendanceFact(p.StudentId, p.SessionId, p.Session.ClassGroupId,
-                p.Session.ClassGroup.Title ?? p.Session.Subject.Name, p.Session.StartUtc, p.Attendance,
+                p.Session.ClassGroup.Title ?? (IsArabic ? p.Session.Subject.NameAr ?? p.Session.Subject.Name : p.Session.Subject.Name), p.Session.StartUtc, p.Attendance,
                 p.PerformanceRating, p.TeacherComment))
             .ToListAsync();
 

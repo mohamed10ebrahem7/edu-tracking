@@ -1,10 +1,27 @@
+using EduTracking.Domain.Common;
 using Microsoft.AspNetCore.Identity;
 
 namespace EduTracking.Domain.Identity;
 
 public class ApplicationUser : IdentityUser<Guid>
 {
-    public string FullName { get; set; } = null!;
+    private string fullName = null!;
+
+    public string FullName
+    {
+        get => fullName;
+        set
+        {
+            fullName = value;
+            SearchName = SearchText.Normalize(value);
+        }
+    }
+
+    /// <summary>
+    /// <see cref="FullName"/> folded with <see cref="SearchText.Normalize"/>; kept in step by the
+    /// setter and used by the admin and class searches.
+    /// </summary>
+    public string SearchName { get; private set; } = "";
 
     /// <summary>
     /// IANA time zone id used to render UTC schedule times for this user.
