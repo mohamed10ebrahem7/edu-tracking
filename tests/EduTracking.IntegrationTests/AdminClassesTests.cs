@@ -1,9 +1,8 @@
 using System.Net;
 using EduTracking.Application.Admin;
 using EduTracking.Application.Students;
-using EduTracking.Application.Teaching;
-using EduTracking.Domain;
 using EduTracking.Domain.Identity;
+using EduTracking.Domain;
 
 namespace EduTracking.IntegrationTests;
 
@@ -37,14 +36,14 @@ public sealed class AdminClassesTests : IDisposable
         algebra = await Seed.ClassAsync(web.Data, omar, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, title: "Algebra", maxStudents: 3);
         await Seed.ClassAsync(web.Data, nour, science, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, GradeLevel.Grade9, title: "Physics 9", hour: 10);
         await Classroom.JoinAsync(web.Data, sara, algebra);
-        await web.Data.Service<StudentClassService, GroupResult>(s => s.RequestToJoinAsync(ali, algebra, "Please", parent));
+        await web.Data.Send(new RequestToJoinCommand(ali, algebra, "Please", parent));
         await Classroom.ShiftIntoPastAsync(web.Data, algebra, 2);
     }
 
     public void Dispose() => web.Dispose();
 
     private Task<AdminClassesViewModel> List(ClassFilter filter) =>
-        web.Data.Service<AdminClassService, AdminClassesViewModel>(s => s.ListAsync(filter, "admin"));
+        web.Data.Send(new GetAdminClassesQuery(filter, "admin"));
 
     [Fact]
     public async Task Lists_every_teachers_classes_with_filters()
@@ -90,7 +89,7 @@ public sealed class AdminClassesTests : IDisposable
             return await db.SaveChangesAsync();
         });
 
-        var detail = await web.Data.Service<AdminClassService, AdminClassDetailViewModel?>(s => s.GetAsync(algebra, admin, "admin"));
+        var detail = await web.Data.Send(new GetAdminClassQuery(algebra, admin, "admin"));
 
         Assert.Equal("Omar Hassan", detail!.Teacher);
         Assert.Equal("Sara Ali", Assert.Single(detail.Roster).Name);

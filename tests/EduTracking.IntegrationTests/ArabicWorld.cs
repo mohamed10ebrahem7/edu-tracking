@@ -1,7 +1,7 @@
 using EduTracking.Application.Booking;
 using EduTracking.Application.Students;
-using EduTracking.Domain;
 using EduTracking.Domain.Common;
+using EduTracking.Domain;
 
 namespace EduTracking.IntegrationTests;
 
@@ -47,8 +47,7 @@ public sealed record ArabicWorld(
 
         var open = await Seed.ClassAsync(app, teacher, math, start.AddDays(1), start.AddDays(1).DayOfWeek, title: "مراجعة الهندسة", hour: 10);
         var requested = await Seed.ClassAsync(app, teacher, math, start.AddDays(2), start.AddDays(2).DayOfWeek, title: "مجموعة الكسور", hour: 12);
-        var asked = await app.Service<StudentClassService, EduTracking.Application.Teaching.GroupResult>(s =>
-            s.RequestToJoinAsync(student, requested, "أريد الانضمام", student));
+        var asked = await app.Send(new RequestToJoinCommand(student, requested, "أريد الانضمام", student));
         Assert.True(asked.Succeeded, asked.Error);
 
         var exam = await Classroom.ExamAsync(app, teacher, math, "اختبار الشهر الأول", DateTime.UtcNow.AddDays(-7));
@@ -58,7 +57,7 @@ public sealed record ArabicWorld(
         // The session's title is written in the booker's language, as a booking from an Arabic page would.
         var clock = new WallClock(Seed.Zone);
         System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("ar");
-        var booked = await app.Service<PrivateBookingService, BookingResult>(s => s.BookAsync(
+        var booked = await app.Send(new BookPrivateSessionCommand(
             new BookingCommand(teacher, clock.ToUtc(start.AddDays(3), new TimeOnly(18, 0)), math, [friend], friend, "حصة مراجعة")
             { InviteUserNames = ["student1"] }));
         Assert.True(booked.Succeeded, booked.Error);

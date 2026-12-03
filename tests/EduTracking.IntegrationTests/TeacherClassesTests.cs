@@ -22,7 +22,7 @@ public sealed class TeacherClassesTests : IAsyncLifetime
     public async Task DisposeAsync() => await app.DisposeAsync();
 
     private Task<TeacherClassesViewModel> Page(Guid? who = null) =>
-        app.Service<TeacherClassesService, TeacherClassesViewModel>(s => s.GetAsync(who ?? teacher, "T"));
+        app.Send(new GetTeacherClassesQuery(who ?? teacher, "T"));
 
     private Task<int> NewClass(string title, int hour, int weeks = 4) =>
         Seed.ClassAsync(app, teacher, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, title: title, hour: hour, weeks: weeks);
@@ -33,7 +33,7 @@ public sealed class TeacherClassesTests : IAsyncLifetime
         var algebra = await NewClass("Algebra", 10);
         await Classroom.JoinAsync(app, student, algebra);
         var other = await Seed.StudentAsync(app, "Ali Omar");
-        await app.Service<StudentClassService, GroupResult>(s => s.RequestToJoinAsync(other, algebra, null, other));
+        await app.Send(new RequestToJoinCommand(other, algebra, null, other));
 
         var page = await Page();
 
@@ -60,11 +60,10 @@ public sealed class TeacherClassesTests : IAsyncLifetime
         Assert.All(page.NeedsAttention, n => Assert.Equal("Attendance and report", n.Missing));
         Assert.Equal(sessions[1], page.NeedsAttention[0].SessionId);   // newest first
 
-        await app.Service<TeacherMeetingService, GroupResult>(s =>
-            s.SaveAttendanceAsync(teacher, sessions[1], [new AttendanceInput { StudentId = student, Attendance = AttendanceStatus.Present }]));
+        await app.Send(new SaveAttendanceCommand(teacher, sessions[1], [new AttendanceInput { StudentId = student, Attendance = AttendanceStatus.Present }]));
         Assert.Equal("Report", (await Page()).NeedsAttention.Single(n => n.SessionId == sessions[1]).Missing);
 
-        await app.Service<TeacherMeetingService, GroupResult>(s => s.SaveReportAsync(teacher, sessions[1], "Equations", null));
+        await app.Send(new SaveSessionReportCommand(teacher, sessions[1], "Equations", null));
         Assert.DoesNotContain((await Page()).NeedsAttention, n => n.SessionId == sessions[1]);
     }
 
@@ -75,7 +74,7 @@ public sealed class TeacherClassesTests : IAsyncLifetime
         var algebra = await NewClass("Algebra", 11);
         await Classroom.JoinAsync(app, student, algebra);
         var first = (await Classroom.SessionIdsAsync(app, algebra))[0];
-        await app.Service<TeacherMeetingService, GroupResult>(s => s.CancelAsync(teacher, first, "Holiday"));
+        await app.Send(new CancelMeetingCommand(teacher, first, "Holiday"));
         await Classroom.ShiftIntoPastAsync(app, empty, 1);
         await Classroom.ShiftIntoPastAsync(app, algebra, 1);
 

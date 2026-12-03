@@ -1,10 +1,15 @@
 using System.Security.Claims;
+using EduTracking.Application.Accounts;
+using EduTracking.Application.Booking;
+using EduTracking.Application.Parents;
 using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
 using EduTracking.Domain.Identity;
 using EduTracking.Web.Infrastructure;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace EduTracking.Web.Controllers;
 
@@ -13,19 +18,12 @@ namespace EduTracking.Web.Controllers;
 /// so one student can never see or change another's classes, requests or marks.
 /// </summary>
 [Authorize(Roles = AppRoles.Student)]
-public class StudentController(
-    StudentPortalService portal,
-    StudentClassService classes,
-    StudentScheduleService schedule,
-    StudentReportService reports,
-    StudentDashboardService dashboard,
-    EduTracking.Application.Parents.ParentLinkService parentLinks,
-    EduTracking.Application.Booking.PrivateBookingService booking) : Controller
+public class StudentController(ISender sender, IOptions<RegistrationOptions> registration) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var model = await dashboard.GetAsync(StudentId);
+        var model = await sender.Send(new GetStudentDashboardQuery(StudentId));
         return model is null ? MissingProfile() : View(model);
     }
 
@@ -34,19 +32,19 @@ public class StudentController(
     [HttpGet]
     public async Task<IActionResult> Classes(int? subjectId, string? search)
     {
-        var model = await classes.GetCatalogAsync(StudentId, new ClassCatalogFilter { SubjectId = subjectId, Search = search });
+        var model = await sender.Send(new GetClassCatalogQuery(StudentId, new ClassCatalogFilter { SubjectId = subjectId, Search = search }));
         return model is null ? MissingProfile() : View(model);
     }
 
     [HttpGet]
     public async Task<IActionResult> Class(int id)
     {
-        if (await portal.GetHeaderAsync(StudentId) is null)
+        if (await sender.Send(new GetStudentHeaderQuery(StudentId)) is null)
         {
             return MissingProfile();
         }
 
-        var model = await classes.GetClassAsync(StudentId, id);
+        var model = await sender.Send(new GetClassDetailQuery(StudentId, id));
         return model is null ? NotFound() : View(model);
     }
 
@@ -54,7 +52,7 @@ public class StudentController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RequestToJoin(int id, string? message)
     {
-        Report(await classes.RequestToJoinAsync(StudentId, id, message, StudentId));
+        Report(await sender.Send(new RequestToJoinCommand(StudentId, id, message, StudentId)));
         return RedirectToAction(nameof(Class), new { id });
     }
 
@@ -63,7 +61,7 @@ public class StudentController(
     [HttpGet]
     public async Task<IActionResult> Teachers(int? subjectId)
     {
-        if (await portal.GetHeaderAsync(StudentId) is not { } header)
+        if (await sender.Send(new GetStudentHeaderQuery(StudentId)) is not { } header)
         {
             return MissingProfile();
         }
@@ -72,8 +70,8 @@ public class StudentController(
         return View(header.Apply(new StudentTeachersViewModel
         {
             SubjectId = subjectId,
-            Subjects = await booking.SubjectsAsync(),
-            Teachers = await booking.ListTeachersAsync(clock, subjectId),
+            Subjects = await sender.Send(new GetBookableSubjectsQuery()),
+            Teachers = await sender.Send(new GetBookableTeachersQuery(clock, subjectId)),
             ZoneName = clock.ZoneName
         }));
     }
@@ -81,19 +79,19 @@ public class StudentController(
     [HttpGet]
     public async Task<IActionResult> Teacher(Guid id, DateOnly? week)
     {
-        if (await portal.GetHeaderAsync(StudentId) is not { } header)
+        if (await sender.Send(new GetStudentHeaderQuery(StudentId)) is not { } header)
         {
             return MissingProfile();
         }
 
-        var slots = await booking.GetSlotsAsync(id, new EduTracking.Domain.Common.WallClock(header.TimeZoneId), week);
+        var slots = await sender.Send(new GetTeacherSlotsQuery(id, new EduTracking.Domain.Common.WallClock(header.TimeZoneId), week));
         return slots is null ? NotFound() : View(header.Apply(new StudentTeacherSlotsViewModel { Slots = slots }));
     }
 
     [HttpGet]
     public async Task<IActionResult> Book(Guid teacher, string? start)
     {
-        if (await portal.GetHeaderAsync(StudentId) is not { } header)
+        if (await sender.Send(new GetStudentHeaderQuery(StudentId)) is not { } header)
         {
             return MissingProfile();
         }
@@ -105,7 +103,7 @@ public class StudentController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Book(Guid teacher, string? start, int subjectId, string? message, List<string>? inviteUserNames)
     {
-        if (await portal.GetHeaderAsync(StudentId) is not { } header)
+        if (await sender.Send(new GetStudentHeaderQuery(StudentId)) is not { } header)
         {
             return MissingProfile();
         }
@@ -116,8 +114,8 @@ public class StudentController(
         }
 
         var invites = inviteUserNames?.Where(n => !string.IsNullOrWhiteSpace(n)).ToList() ?? [];
-        var result = await booking.BookAsync(new EduTracking.Application.Booking.BookingCommand(
-            teacher, startUtc, subjectId, [StudentId], StudentId, message) { InviteUserNames = invites });
+        var result = await sender.Send(new BookPrivateSessionCommand(new EduTracking.Application.Booking.BookingCommand(
+            teacher, startUtc, subjectId, [StudentId], StudentId, message) { InviteUserNames = invites }));
 
         if (!result.Succeeded)
         {
@@ -132,7 +130,7 @@ public class StudentController(
         int? subjectId, string? message, string? error, IReadOnlyList<string> invites)
     {
         var clock = new EduTracking.Domain.Common.WallClock(header.TimeZoneId);
-        var form = SlotKey.Parse(start) is { } startUtc ? await booking.GetBookingFormAsync(teacher, startUtc, clock) : null;
+        var form = SlotKey.Parse(start) is { } startUtc ? await sender.Send(new GetBookingFormQuery(teacher, startUtc, clock)) : null;
         if (form is null)
         {
             TempData["Error"] = error ?? T("That time is no longer free. Pick another one.");
@@ -149,7 +147,7 @@ public class StudentController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AcceptInvitation(long id)
     {
-        Report(await booking.AcceptInvitationAsync(StudentId, id));
+        Report(await sender.Send(new AcceptInvitationCommand(StudentId, id)));
         return RedirectToAction(nameof(MyClasses));
     }
 
@@ -157,7 +155,7 @@ public class StudentController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeclineInvitation(long id)
     {
-        Report(await booking.DeclineInvitationAsync(StudentId, id));
+        Report(await sender.Send(new DeclineInvitationCommand(StudentId, id)));
         return RedirectToAction(nameof(MyClasses));
     }
 
@@ -166,7 +164,7 @@ public class StudentController(
     [HttpGet]
     public async Task<IActionResult> MyClasses()
     {
-        var model = await classes.GetMyClassesAsync(StudentId);
+        var model = await sender.Send(new GetMyClassesQuery(StudentId));
         return model is null ? MissingProfile() : View(model);
     }
 
@@ -174,7 +172,7 @@ public class StudentController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> WithdrawRequest(long id)
     {
-        Report(await classes.WithdrawRequestAsync(StudentId, id, StudentId));
+        Report(await sender.Send(new WithdrawJoinRequestCommand(StudentId, id, StudentId)));
         return RedirectToAction(nameof(MyClasses));
     }
 
@@ -182,7 +180,7 @@ public class StudentController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> LeaveClass(int id)
     {
-        Report(await classes.LeaveClassAsync(StudentId, id, StudentId));
+        Report(await sender.Send(new LeaveClassCommand(StudentId, id, StudentId)));
         return RedirectToAction(nameof(MyClasses));
     }
 
@@ -191,14 +189,14 @@ public class StudentController(
     [HttpGet]
     public async Task<IActionResult> Schedule(DateOnly? week)
     {
-        var model = await schedule.GetWeekAsync(StudentId, week);
+        var model = await sender.Send(new GetStudentWeekQuery(StudentId, week));
         return model is null ? MissingProfile() : View(model);
     }
 
     [HttpGet]
     public async Task<IActionResult> History(int page = 1)
     {
-        var model = await schedule.GetHistoryAsync(StudentId, page);
+        var model = await sender.Send(new GetStudentHistoryQuery(StudentId, page));
         return model is null ? MissingProfile() : View(model);
     }
 
@@ -207,7 +205,7 @@ public class StudentController(
     [HttpGet]
     public async Task<IActionResult> Reports()
     {
-        var model = await reports.GetAsync(StudentId);
+        var model = await sender.Send(new GetStudentReportQuery(StudentId));
         return model is null ? MissingProfile() : View(model);
     }
 
@@ -216,7 +214,7 @@ public class StudentController(
     [HttpGet]
     public async Task<IActionResult> Account()
     {
-        var model = await portal.GetAccountAsync(StudentId);
+        var model = await sender.Send(new GetStudentAccountQuery(StudentId));
         return model is null ? MissingProfile() : View(model);
     }
 
@@ -225,11 +223,11 @@ public class StudentController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateParentCode()
     {
-        if (!parentLinks.Enabled)
+        if (!registration.Value.Enabled)
         {
             TempData["Error"] = T("The school links parents. Ask an administrator.");
         }
-        else if (await parentLinks.CreateCodeAsync(StudentId) is null)
+        else if (await sender.Send(new CreateParentLinkCodeCommand(StudentId)) is null)
         {
             return MissingProfile();
         }
@@ -241,7 +239,7 @@ public class StudentController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CancelParentCode()
     {
-        await parentLinks.CancelCodeAsync(StudentId);
+        await sender.Send(new CancelParentLinkCodeCommand(StudentId));
         TempData["Success"] = T("The code no longer works.");
         return RedirectToAction(nameof(Account));
     }

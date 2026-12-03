@@ -27,10 +27,9 @@ public sealed class AdminSettingsTests : IDisposable
         var teacher = await Seed.TeacherAsync(web.Data, math);
         await Seed.ClassAsync(web.Data, teacher, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, title: "Algebra");
 
-        var first = await web.Data.Service<AdminSettingsService, AdminActivityLogViewModel>(s => s.GetActivityLogAsync(admin, "admin", null, 1));
-        var second = await web.Data.Service<AdminSettingsService, AdminActivityLogViewModel>(s => s.GetActivityLogAsync(admin, "admin", null, 2));
-        var classesOnly = await web.Data.Service<AdminSettingsService, AdminActivityLogViewModel>(
-            s => s.GetActivityLogAsync(admin, "admin", ActivityKind.Classes, 1));
+        var first = await web.Data.Send(new GetActivityLogQuery(admin, "admin", null, 1));
+        var second = await web.Data.Send(new GetActivityLogQuery(admin, "admin", null, 2));
+        var classesOnly = await web.Data.Send(new GetActivityLogQuery(admin, "admin", ActivityKind.Classes, 1));
 
         Assert.Equal(25, first.Entries.Count);
         Assert.True(first.HasMore);
@@ -52,7 +51,7 @@ public sealed class AdminSettingsTests : IDisposable
             return await db.SaveChangesAsync();
         });
 
-        var roles = await web.Data.Service<AdminSettingsService, AdminRolesViewModel>(s => s.GetRolesAsync("admin"));
+        var roles = await web.Data.Send(new GetRolesQuery("admin"));
 
         var students = roles.Roles.Single(r => r.Name == AppRoles.Student);
         Assert.Equal((3, 1, 1, 1), (students.Total, students.Active, students.Pending, students.Inactive));

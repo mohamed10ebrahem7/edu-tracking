@@ -1,6 +1,6 @@
 using EduTracking.Application.Booking;
-using EduTracking.Domain;
 using EduTracking.Domain.Common;
+using EduTracking.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduTracking.IntegrationTests;
@@ -22,7 +22,7 @@ public sealed class BookingSlotsTests : IDisposable
     private static readonly WallClock Cairo = new(Seed.Zone);
 
     private Task<TeacherSlotsView?> Slots(WallClock? viewer = null, DateOnly? week = null) =>
-        web.Data.Service<PrivateBookingService, TeacherSlotsView?>(s => s.GetSlotsAsync(teacher, viewer ?? Cairo, week ?? Seed.Tomorrow()));
+        web.Data.Send(new GetTeacherSlotsQuery(teacher, viewer ?? Cairo, week ?? Seed.Tomorrow()));
 
     private static IEnumerable<FreeSlot> On(TeacherSlotsView view, DateOnly date) => view.Days.Single(d => d.Date == date).Slots;
 
@@ -75,7 +75,7 @@ public sealed class BookingSlotsTests : IDisposable
 
         await Teacher(t => t.IsAcceptingBookings = false);
         Assert.Null(await Slots());
-        var listed = await web.Data.Service<PrivateBookingService, IReadOnlyList<BookableTeacher>>(s => s.ListTeachersAsync(Cairo, null));
+        var listed = await web.Data.Send(new GetBookableTeachersQuery(Cairo, null));
         Assert.Empty(listed);
     }
 

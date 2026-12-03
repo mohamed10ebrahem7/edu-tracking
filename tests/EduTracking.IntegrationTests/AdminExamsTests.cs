@@ -1,7 +1,6 @@
 using System.Net;
 using EduTracking.Application.Admin;
 using EduTracking.Application.Students;
-using EduTracking.Domain;
 using EduTracking.Domain.Identity;
 
 namespace EduTracking.IntegrationTests;
@@ -47,7 +46,7 @@ public sealed class AdminExamsTests : IDisposable
     public void Dispose() => web.Dispose();
 
     private Task<AdminExamsViewModel> List(ExamFilter filter) =>
-        web.Data.Service<AdminExamService, AdminExamsViewModel>(s => s.ListAsync(admin, filter, "admin"));
+        web.Data.Send(new GetAdminExamsQuery(admin, filter, "admin"));
 
     [Fact]
     public async Task Lists_every_teachers_exams_with_status_filters()
@@ -80,12 +79,12 @@ public sealed class AdminExamsTests : IDisposable
     [Fact]
     public async Task Admin_sees_unreleased_marks_that_students_still_cannot()
     {
-        var detail = await web.Data.Service<AdminExamService, AdminExamDetailViewModel?>(s => s.GetAsync(admin, quiz, "admin"));
+        var detail = await web.Data.Send(new GetAdminExamQuery(admin, quiz, "admin"));
 
         Assert.Equal(8m, Assert.Single(detail!.Results).Score);
         Assert.Equal("Marks not released", detail.Exam.Badge.Label);
 
-        var student = await web.Data.Service<StudentReportService, StudentReportViewModel?>(s => s.GetAsync(sara));
+        var student = await web.Data.Send(new GetStudentReportQuery(sara));
         Assert.DoesNotContain(student!.Results, r => r.Title == "Quiz");
     }
 

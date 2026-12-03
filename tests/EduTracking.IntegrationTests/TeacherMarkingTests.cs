@@ -28,16 +28,16 @@ public sealed class TeacherMarkingTests : IAsyncLifetime
     public async Task DisposeAsync() => await app.DisposeAsync();
 
     private Task<GradebookViewModel?> Sheet(Guid? who = null) =>
-        app.Service<TeacherExamService, GradebookViewModel?>(s => s.GetGradebookAsync(who ?? teacher, examId, "T"));
+        app.Send(new GetGradebookQuery(who ?? teacher, examId, "T"));
 
     private Task<GroupResult> Mark(params MarkInput[] rows) =>
-        app.Service<TeacherExamService, GroupResult>(s => s.SaveMarksAsync(teacher, examId, rows));
+        app.Send(new SaveMarksCommand(teacher, examId, rows));
 
     private Task<GroupResult> Release(bool release = true) =>
-        app.Service<TeacherExamService, GroupResult>(s => s.SetResultsReleasedAsync(teacher, examId, release));
+        app.Send(new SetResultsReleasedCommand(teacher, examId, release));
 
     private Task<StudentReportViewModel?> Report(Guid student) =>
-        app.Service<StudentReportService, StudentReportViewModel?>(s => s.GetAsync(student));
+        app.Send(new GetStudentReportQuery(student));
 
     [Fact]
     public async Task Sheet_lists_the_teachers_students_for_the_subject_and_grade()
@@ -99,10 +99,8 @@ public sealed class TeacherMarkingTests : IAsyncLifetime
         var future = await Classroom.ExamAsync(app, teacher, math, "Final", DateTime.UtcNow.AddDays(5));
         var draft = await Classroom.ExamAsync(app, teacher, math, "Draft", DateTime.UtcNow.AddDays(-1), published: false);
 
-        var early = await app.Service<TeacherExamService, GroupResult>(s =>
-            s.SaveMarksAsync(teacher, future, [new MarkInput { StudentId = sara, Score = 10 }]));
-        var hidden = await app.Service<TeacherExamService, GroupResult>(s =>
-            s.SaveMarksAsync(teacher, draft, [new MarkInput { StudentId = sara, Score = 10 }]));
+        var early = await app.Send(new SaveMarksCommand(teacher, future, [new MarkInput { StudentId = sara, Score = 10 }]));
+        var hidden = await app.Send(new SaveMarksCommand(teacher, draft, [new MarkInput { StudentId = sara, Score = 10 }]));
 
         Assert.Equal("Marking opens once the exam has started.", early.Error);
         Assert.Equal("Publish the exam before marking it.", hidden.Error);
@@ -119,8 +117,8 @@ public sealed class TeacherMarkingTests : IAsyncLifetime
         var stranger = await Seed.StudentAsync(app, "Not Mine");
 
         Assert.Contains((await Sheet())!.OtherStudents, s => s.Id == nada);
-        var added = await app.Service<TeacherExamService, GroupResult>(s => s.AddStudentAsync(teacher, examId, nada));
-        var refused = await app.Service<TeacherExamService, GroupResult>(s => s.AddStudentAsync(teacher, examId, stranger));
+        var added = await app.Send(new AddExamStudentCommand(teacher, examId, nada));
+        var refused = await app.Send(new AddExamStudentCommand(teacher, examId, stranger));
 
         Assert.True(added.Succeeded, added.Error);
         Assert.Equal("Only your own students can be added.", refused.Error);

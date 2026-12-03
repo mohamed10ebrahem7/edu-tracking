@@ -1,6 +1,5 @@
 using System.Globalization;
 using EduTracking.Domain;
-using static EduTracking.Application.Localization.Text;
 
 namespace EduTracking.Application.Common;
 

@@ -1,5 +1,6 @@
 using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EduTracking.IntegrationTests;
@@ -23,13 +24,13 @@ public sealed class MyClassesPageTests : IDisposable
         var student = await Seed.StudentAsync(web.Data, "Sara Ali");
 
         // Joined Algebra (approved by the teacher); asked to join Physics (pending).
-        await web.Data.Service<StudentClassService, GroupResult>(s => s.RequestToJoinAsync(student, algebra, null, student));
-        await web.Data.Service<StudentClassService, GroupResult>(s => s.RequestToJoinAsync(student, physics, "Please", student));
+        await web.Data.Send(new RequestToJoinCommand(student, algebra, null, student));
+        await web.Data.Send(new RequestToJoinCommand(student, physics, "Please", student));
         await web.Data.Run(async sp =>
         {
-            var groups = sp.GetRequiredService<ClassGroupService>();
-            var detail = await groups.GetDetailAsync(teacher, algebra, "T");
-            await groups.ApproveRequestAsync(teacher, detail!.PendingRequests.Single().Id, teacher);
+            var sender = sp.GetRequiredService<ISender>();
+            var detail = await sender.Send(new GetClassGroupDetailQuery(teacher, algebra, "T"));
+            await sender.Send(new ApproveJoinRequestCommand(teacher, detail!.PendingRequests.Single().Id, teacher));
         });
 
         var browser = await web.SignInAsync("sara.ali");
@@ -39,7 +40,7 @@ public sealed class MyClassesPageTests : IDisposable
         Assert.Contains("Approved", html);
         await PageSnapshot.SaveAsync(browser, "/Student/MyClasses", "student-myclasses");
 
-        var pendingId = (await web.Data.Service<StudentClassService, MyClassesViewModel?>(s => s.GetMyClassesAsync(student)))!
+        var pendingId = (await web.Data.Send(new GetMyClassesQuery(student)))!
             .Requests.Single(r => r.CanWithdraw).Id;
         await browser.PostFormAsync("/Student/MyClasses", $"/Student/WithdrawRequest/{pendingId}", new());
         await browser.PostFormAsync("/Student/MyClasses", $"/Student/LeaveClass/{algebra}", new());

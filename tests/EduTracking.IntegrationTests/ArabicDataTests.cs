@@ -1,8 +1,7 @@
 using System.Globalization;
 using EduTracking.Application.Admin;
-using EduTracking.Application.Teaching;
-using EduTracking.Domain;
 using EduTracking.Domain.Identity;
+using EduTracking.Domain;
 using EduTracking.Web.Infrastructure;
 
 namespace EduTracking.IntegrationTests;
@@ -47,14 +46,14 @@ public sealed class ArabicDataTests : IAsyncLifetime
     private static Task<T> English<T>(Func<Task<T>> action) => In(new CultureInfo(AppCultures.English), action);
 
     private Task<AdminClassesViewModel> Classes(ClassFilter filter) =>
-        app.Service<AdminClassService, AdminClassesViewModel>(s => s.ListAsync(filter, "admin"));
+        app.Send(new GetAdminClassesQuery(filter, "admin"));
 
     private async Task<string[]> Students(string search) =>
-        [.. (await app.Service<StudentAdminService, StudentsPageViewModel>(s => s.GetPageAsync(new() { Search = search }, "admin")))
+        [.. (await app.Send(new GetStudentsPageQuery(new() { Search = search }, "admin")))
             .Students.Select(s => s.Name)];
 
     private async Task<string[]> Teachers(string search) =>
-        [.. (await app.Service<TeacherAdminService, TeachersPageViewModel>(s => s.GetPageAsync(new() { Search = search }, "admin")))
+        [.. (await app.Send(new GetTeachersPageQuery(new() { Search = search }, "admin")))
             .Teachers.Select(t => t.Name)];
 
     [Fact]

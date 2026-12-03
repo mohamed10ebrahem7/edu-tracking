@@ -1,10 +1,9 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using EduTracking.Application.Booking;
-using EduTracking.Application.Parents;
 using EduTracking.Application.Teaching;
-using EduTracking.Domain;
 using EduTracking.Domain.Common;
+using EduTracking.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduTracking.IntegrationTests;
@@ -35,8 +34,7 @@ public sealed class ParentBookingTests : IDisposable
     private static DateTime At(int hour) => Cairo.ToUtc(Seed.Tomorrow(), new TimeOnly(hour, 0));
 
     private Task<BookingResult> Book(params Guid[] children) =>
-        web.Data.Service<PrivateBookingService, BookingResult>(s =>
-            s.BookForChildrenAsync(mona, teacher, At(15), math, children, "Both need algebra"));
+        web.Data.Send(new BookForChildrenCommand(mona, teacher, At(15), math, children, "Both need algebra"));
 
     [Fact]
     public async Task Parent_books_one_session_for_two_children_and_pays_per_child()
@@ -72,7 +70,7 @@ public sealed class ParentBookingTests : IDisposable
         var result = await Book(sara, omar);
 
         Assert.True(result.Succeeded, result.Error);
-        var detail = await web.Data.Service<ClassGroupService, GroupDetailViewModel?>(s => s.GetDetailAsync(teacher, result.GroupId, "T"));
+        var detail = await web.Data.Send(new GetClassGroupDetailQuery(teacher, result.GroupId, "T"));
         Assert.Equal(2, detail!.Members);
     }
 

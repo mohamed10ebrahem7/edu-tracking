@@ -9,7 +9,7 @@ Edu Tracking is split into four projects. Dependencies point **inward only**:
                         │ calls use cases           │
           ┌─────────────▼──────────────┐   ┌────────▼─────────────────┐
           │        Application         │◄──│      Infrastructure      │
-          │ services, page/form models │   │ EF Core, Identity stores,│
+          │ commands, queries, models  │   │ EF Core, Identity stores,│
           │ IApplicationDbContext      │   │ migrations, seeding      │
           └─────────────┬──────────────┘   └────────┬─────────────────┘
           ┌─────────────▼──────────────┐            │
@@ -20,7 +20,7 @@ Edu Tracking is split into four projects. Dependencies point **inward only**:
 
 `tests/EduTracking.UnitTests/ArchitectureTests.cs` fails the build's tests if a layer
 starts referencing an outer one. `tests/EduTracking.IntegrationTests` runs the real
-Application services and the whole web app (via `WebApplicationFactory`) over in-memory
+Application handlers and the whole web app (via `WebApplicationFactory`) over in-memory
 SQLite, with a test-only context that adapts rowversion and decimal columns to SQLite.
 
 ## Domain — `EduTracking.Domain`
@@ -48,44 +48,71 @@ mapping, which isn't worth it for this app.
 
 ## Application — `EduTracking.Application`
 
-The use cases, grouped by feature:
+Every use case is a **MediatR command or query** (CQRS), grouped by feature:
 
-| Folder | Services |
+| Folder | Use cases |
 | --- | --- |
-| `Accounts/` | `AccountAdminService`: create login, activate/deactivate, reset password, transactions |
-| `Admin/` | `TeacherAdminService`, `StudentAdminService`, `ParentAdminService`, `AdminUserService` (accounts); `AdminDashboardService`, `AdminActivityService`, `AdminClassService`, `AdminSessionsService`, `AdminExamService`, `AdminReportService`, `AdminSettingsService` (read-only oversight) |
-| `Teaching/` | `ClassGroupService`, `TeacherScheduleService`, `TeacherAvailabilityService`, `TeacherMeetingService` (meeting page, link, cancel, attendance, report), `TeacherClassesService`, `TeacherExamService` (exams, marking, releasing results), `TeacherStudentsService`; `ClassPlaces` (the one way a place is claimed or released) and `TeacherContext` (teacher's clock and subject line) |
-| `Students/` | `StudentPortalService`, `StudentClassService`, `StudentScheduleService`, `StudentReportService`, `StudentDashboardService` |
-| `Booking/` | `PrivateBookingService`: teachers taking bookings, their free slots and prices, booking a private session (student with invited friends, or parent for children), answering invitations |
-| `Parents/` | `ParentPortalService`: the parent's linked children and every parent page, built on the student services |
-| `Accounts/` (self) | `AccountSelfService`: a user changing their own password |
+| `Accounts/` | Change password, reset a password, activate/deactivate; `Registration/`: student and parent sign-up |
+| `Admin/` | One subfolder per admin page: `Teachers`, `Students`, `Parents`, `Admins`, `Approvals`, `Subjects` (edit) and `Dashboard`, `Activity`, `Classes`, `Sessions`, `Exams`, `Reports`, `Settings` (read-only oversight) |
+| `Teaching/` | `Classes` (classes and join requests), `Schedule` (week grid), `Availability`, `Meetings` (meeting page, link, cancel, attendance, report), `MyClasses`, `Exams` (exams, marking, releasing results), `Students`; plus `ClassPlaces` (the one way a place is claimed or released), `PrivateSessions` and `TeacherContext` (teacher's clock and subject line) |
+| `Students/` | `Portal`, `Classes`, `Schedule`, `Reports`, `Dashboard` |
+| `Booking/` | Teachers taking bookings, their free slots and prices, booking a private session (student with invited friends, or parent for children), answering invitations |
+| `Parents/` | `Linking` (one-time link codes) and `Portal` (the parent's linked children and every parent page, built on the student use cases) |
 
-Each feature folder has a `Models/` folder with the page and form models the services build
-and accept. Services query through **`IApplicationDbContext`** (in `Common/`): a port that lists
-the `DbSet`s, `Database` (for transactions) and `SaveChangesAsync`. The Application layer
-references EF Core's base package for LINQ (`ToListAsync`, `ExecuteUpdateAsync`), but never a
-database provider or the concrete context. `AddApplication()` registers the services.
+### Commands, queries and handlers
+
+- One file per use case holds the request and its handler, e.g. `Admin/Subjects/CreateSubject.cs`:
+
+  ```csharp
+  public sealed record CreateSubjectCommand(SubjectFormViewModel Form) : ICommand<SubjectResult>;
+
+  internal sealed class CreateSubjectCommandHandler(IApplicationDbContext db, AdminSubjectSupport shared)
+      : ICommandHandler<CreateSubjectCommand, SubjectResult> { ... }
+  ```
+
+- **Queries** (`IQuery<T>`, named `...Query`) only read: they build a page or a list. **Commands**
+  (`ICommand<T>` or `ICommand`, named `...Command`) change state and return a result with the
+  message to show. The interfaces are in `Common/Messaging`.
+- Controllers take only `ISender` (plus Identity managers and options) and call
+  `sender.Send(new XxxQuery(...))`. A use case that needs another one sends it too.
+- Code several handlers of a feature share (validation, loading a teacher, building a row) lives
+  in that folder's `...Support` class (e.g. `ClassGroupSupport`, `BookingSupport`), registered
+  scoped. Support classes are not use cases and controllers never see them.
+- `LoggingBehavior` wraps every request: it logs the request name and duration, warns above
+  500 ms and logs failures. It never logs request contents (they can hold passwords).
+- `ArchitectureTests` check that requests are public sealed records named after their kind,
+  each has exactly one internal sealed `...Handler`, query handlers never call `SaveChanges`,
+  and controllers take no Application type other than through `ISender`.
+- MediatR is pinned to **12.5.0**, the last Apache-2.0 release (13 and later need a commercial
+  licence for some uses). Upgrade only after checking its licence.
+
+Each feature folder has a `Models/` folder (or a `...Models.cs` file) with the page and form
+models the use cases build and accept. Handlers query through **`IApplicationDbContext`** (in
+`Common/`): a port that lists the `DbSet`s, `Database` (for transactions) and `SaveChangesAsync`.
+The Application layer references EF Core's base package for LINQ (`ToListAsync`,
+`ExecuteUpdateAsync`), but never a database provider or the concrete context.
+`AddApplication()` registers MediatR, the handlers, the behavior and the support classes.
 
 ### How the student portal connects to the other panels
 
 - A student's join request is a `BookingRequest`; it shows on the teacher's class page, and
-  approval, decline and removal stay in `ClassGroupService`. Auto-approval calls the same
-  `ApproveRequestAsync`, and leaving a class releases the place through `ClassPlaces`, so a
+  approval, decline and removal stay in `Teaching/Classes` (`ClassGroupSupport`). Auto-approval
+  calls the same `ApproveRequestAsync`, and leaving a class releases the place through `ClassPlaces`, so a
   place is only ever claimed or freed one way.
 - A meeting belongs to a student when it falls inside a period they were a member of the
   class, or when attendance was recorded for them. Times are converted with `WallClock` into
   the student's own time zone.
-- Student services take the acting user separately from the student, so a parent portal can
+- Student use cases take the acting user separately from the student, so a parent portal can
   reuse them for each child.
 
 ### Self-service sign-up
 
-- `RegistrationService` creates student and parent accounts (and a parent's child accounts)
-  through the same `AccountAdminService` path as admins, then marks them `IsSelfRegistered`
+- `RegisterStudentCommand` and `RegisterParentCommand` create student and parent accounts (and a
+  parent's child accounts) through the same `AccountManager` path as admins, then marks them `IsSelfRegistered`
   with no forced password change. With `Registration:RequireApproval` they start inactive and
   `AwaitingApproval`; admins approve or decline them on Users > Approvals.
 - A parent can only be linked to a child they created, or one whose one-time code they hold
-  (`ParentLinkService`): the student creates the code, it expires after 48 hours, works once,
+  (`Parents/Linking`): the student creates the code, it expires after 48 hours, works once,
   and every failure returns the same message. Admin linking is unchanged.
 - Sign-up and link posts share a per-IP rate limit (`Registration:PermitLimit` per
   `WindowMinutes`).
@@ -98,7 +125,7 @@ database provider or the concrete context. `AddApplication()` registers the serv
   There is no audit table, so it is called an activity log, not an audit trail.
 - Classes, sessions and exams are read-only for admins: teachers own them. "Needs attention"
   and attendance figures use the same rules as the teacher and student screens.
-- Subjects (`AdminSubjectService`) are the one catalogue admins edit: an English and an Arabic
+- Subjects (`Admin/Subjects`) are the one catalogue admins edit: an English and an Arabic
   name and a unique code. A deactivated subject stays on existing classes, exams and teacher
   assignments but is no longer offered for new classes, exams, private sessions or teacher
   assignments; a class or exam already on it can still be edited. Only a subject nothing uses
@@ -109,20 +136,20 @@ database provider or the concrete context. `AddApplication()` registers the serv
 - A parent sees only the active children an admin linked to them (`ParentStudent`).
   `ParentHeader.Resolve` picks the child a page is about; `ParentController.ForChildAsync`
   turns an unlinked child into a 404, also for posts.
-- Parent pages reuse the student services. `StudentScheduleService.GetHistoryAsync` and
-  `StudentReportService.GetAsync` take `forParent`: the teacher's rating and comment are left
+- Parent pages reuse the student queries. `GetStudentHistoryQuery` and `GetStudentReportQuery`
+  take `ForParent`: the teacher's rating and comment are left
   out (and out of averages) where the teacher unticked "Parents can see"
   (`SessionParticipant.IsVisibleToParent`). Attendance and released results are always shown.
-- Join requests, withdrawals and leaving go through `StudentClassService` with the parent as
+- Join requests, withdrawals and leaving go through the `Students/Classes` commands with the parent as
   the acting user; the teacher's request list shows "by <name> (parent)".
 
 ### Private sessions
 
 - A private session is a one-meeting `ClassGroup` with `IsPrivate` (migration
-  `PrivateSessions`), created through `ClassGroupService.CreateAsync`, so working hours, overlaps
+  `PrivateSessions`), created by sending the teacher's own `CreateClassCommand`, so working hours, overlaps
   and time off are checked exactly as for a teacher's own class. The unique index on
   `TeacherSlot (TeacherId, StartUtc)` stops two people booking the same time.
-- Free slots are the `Free` cells of `TeacherScheduleService.GetWeekAsync`, from now plus the
+- Free slots are the `Free` cells of `GetTeacherWeekQuery`, from now plus the
   teacher's notice up to four weeks ahead. Students, parents and the teacher's own grid all
   read the same cells. Slot keys travel in URLs as UTC strings (`SlotKey.Parse`).
 - Price: `Teacher.HourlyRate` (or the subject override) × hours is the price **per student**;
@@ -164,8 +191,8 @@ database provider or the concrete context. `AddApplication()` registers the serv
 ## Web — `EduTracking.Web` (MVC)
 
 - **Controllers:** `Account` (sign in/out, change password), `Admin`, `Teacher`, `Parent`, `Student`, `Home`.
-  They are protected by role, read the current user id from claims, call one service method,
-  and render a view or redirect with a message.
+  They are protected by role, read the current user id from claims, send one command or query
+  through `ISender`, and render a view or redirect with a message.
 - **Views:** Razor with a shared panel layout (`_PanelLayout`, sidebars, topbar, stat cards) and `panel.css`.
 - `Infrastructure/RolePanel` sends a signed-in user to their role's panel.
 - `Program.cs` is the composition root: `AddApplication()`, `AddInfrastructure()`, cookie settings, pipeline.
@@ -213,7 +240,8 @@ the RTL Bootstrap build.
 
 1. Add or change entities in Domain; map them in `Infrastructure/Persistence/Configurations`.
 2. Add a migration (see README).
-3. Add the use case to a service (and any page/form model) in the matching Application folder;
-   expose new `DbSet`s on `IApplicationDbContext` if needed.
-4. Add the controller action and view in Web. Wrap visible text in `T(...)`, then run
+3. Add the use case as a `...Query` or `...Command` record with its internal sealed handler (and
+   any page/form model) in the matching Application folder; expose new `DbSet`s on
+   `IApplicationDbContext` if needed. Handlers are found automatically.
+4. Add the controller action (`sender.Send(...)`) and view in Web. Wrap visible text in `T(...)`, then run
    `tools/i18n.py missing` and add the Arabic.

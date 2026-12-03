@@ -1,6 +1,5 @@
 using EduTracking.Application.Parents;
 using EduTracking.Application.Students;
-using EduTracking.Application.Teaching;
 using EduTracking.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,7 +22,7 @@ public sealed class ParentPortalTests : IAsyncLifetime
     public async Task DisposeAsync() => await app.DisposeAsync();
 
     private Task<ParentHeader?> Header(Guid? who = null) =>
-        app.Service<ParentPortalService, ParentHeader?>(s => s.GetHeaderAsync(who ?? parent));
+        app.Send(new GetParentHeaderQuery(who ?? parent));
 
     [Fact]
     public async Task Parent_sees_only_their_linked_active_children()
@@ -67,9 +66,9 @@ public sealed class ParentPortalTests : IAsyncLifetime
         var algebra = await Seed.ClassAsync(app, teacher, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, title: "Algebra");
         var review = await Seed.ClassAsync(app, teacher, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, title: "Review", hour: 10);
         await Classroom.JoinAsync(app, sara, algebra);
-        await app.Service<StudentClassService, GroupResult>(s => s.RequestToJoinAsync(sara, review, null, sara));
+        await app.Send(new RequestToJoinCommand(sara, review, null, sara));
 
-        var home = await app.Service<ParentPortalService, ParentHomeViewModel?>(s => s.GetHomeAsync(parent));
+        var home = await app.Send(new GetParentHomeQuery(parent));
 
         var card = home!.Cards.Single(c => c.Child.StudentId == sara);
         Assert.Equal(1, card.CurrentClasses);

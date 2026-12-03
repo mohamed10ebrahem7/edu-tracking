@@ -1,5 +1,4 @@
 using EduTracking.Domain;
-using EduTracking.Domain.Common;
 
 namespace EduTracking.Application.Teaching;
 

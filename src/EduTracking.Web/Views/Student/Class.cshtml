@@ -94,7 +94,7 @@
                 <form asp-action="RequestToJoin" asp-route-id="@Model.Id" method="post">
                     <label for="message" class="form-label small">@T("Message to the teacher (optional)")</label>
                     <textarea id="message" name="message" class="form-control mb-2" rows="3"
-                              maxlength="@StudentClassService.MaxMessageLength"
+                              maxlength="@StudentClassSupport.MaxMessageLength"
                               placeholder="@T("Anything the teacher should know?")"></textarea>
                     <button class="btn btn-panel w-100" type="submit">
                         @(Model.AutoApprove ? T("Join class") : T("Ask to join"))

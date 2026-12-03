@@ -1,9 +1,8 @@
-using EduTracking.Application;
 using EduTracking.Application.Common;
-using EduTracking.Domain;
+using EduTracking.Application;
 using EduTracking.Domain.Identity;
 using EduTracking.Infrastructure.Persistence;
-using Microsoft.AspNetCore.Identity;
+using MediatR;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -69,6 +68,13 @@ public sealed class TestApp : IAsyncDisposable
 
     public Task<T> Service<TService, T>(Func<TService, Task<T>> action) where TService : notnull =>
         Run(sp => action(sp.GetRequiredService<TService>()));
+
+    /// <summary>Sends a command or query through MediatR, as a controller would.</summary>
+    public Task<T> Send<T>(IRequest<T> request) =>
+        Run(sp => sp.GetRequiredService<ISender>().Send(request));
+
+    public Task Send(IRequest request) =>
+        Run(sp => sp.GetRequiredService<ISender>().Send(request));
 
     public Task<T> Db<T>(Func<ApplicationDbContext, Task<T>> action) =>
         Run(sp => action(sp.GetRequiredService<ApplicationDbContext>()));

@@ -9,7 +9,7 @@
         <div class="btn-group">
             <a class="btn btn-panel-outline @(v.WeekStart <= v.ThisWeekStart ? "disabled" : "")" asp-action="@Model.Action" asp-route-id="@v.Teacher.TeacherId"
                asp-route-child="@Model.ChildId" asp-route-week="@v.WeekStart.AddDays(-7).ToString("yyyy-MM-dd")" aria-label="@T("Previous week")"><i class="bi bi-chevron-left"></i></a>
-            <a class="btn btn-panel-outline @(v.WeekStart >= v.ThisWeekStart.AddDays(7 * (PrivateBookingService.WeeksAhead - 1)) ? "disabled" : "")" asp-action="@Model.Action" asp-route-id="@v.Teacher.TeacherId"
+            <a class="btn btn-panel-outline @(v.WeekStart >= v.ThisWeekStart.AddDays(7 * (BookingSupport.WeeksAhead - 1)) ? "disabled" : "")" asp-action="@Model.Action" asp-route-id="@v.Teacher.TeacherId"
                asp-route-child="@Model.ChildId" asp-route-week="@v.WeekStart.AddDays(7).ToString("yyyy-MM-dd")" aria-label="@T("Next week")"><i class="bi bi-chevron-right"></i></a>
         </div>
         <span class="fw-semibold">@v.WeekStart.ToString(Ui.Pattern("MMM d")) – @v.WeekStart.AddDays(6).ToString(Ui.Pattern("MMM d, yyyy"))</span>

@@ -1,8 +1,8 @@
 using EduTracking.Application.Booking;
 using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
-using EduTracking.Domain;
 using EduTracking.Domain.Common;
+using EduTracking.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduTracking.IntegrationTests;
@@ -29,18 +29,17 @@ public sealed class BookingInvitationTests : IDisposable
     private static DateTime At(int hour) => Cairo.ToUtc(Seed.Tomorrow(), new TimeOnly(hour, 0));
 
     private Task<BookingResult> Book(params string[] invites) =>
-        web.Data.Service<PrivateBookingService, BookingResult>(s =>
-            s.BookAsync(new BookingCommand(teacher, At(15), math, [sara], sara, null) { InviteUserNames = invites }));
+        web.Data.Send(new BookPrivateSessionCommand(new BookingCommand(teacher, At(15), math, [sara], sara, null) { InviteUserNames = invites }));
 
     private Task<MyClassesViewModel?> Mine(Guid who) =>
-        web.Data.Service<StudentClassService, MyClassesViewModel?>(s => s.GetMyClassesAsync(who));
+        web.Data.Send(new GetMyClassesQuery(who));
 
     private Task<GroupDetailViewModel?> TeacherView(int groupId) =>
-        web.Data.Service<ClassGroupService, GroupDetailViewModel?>(s => s.GetDetailAsync(teacher, groupId, "T"));
+        web.Data.Send(new GetClassGroupDetailQuery(teacher, groupId, "T"));
 
     private async Task<bool> IsFree()
     {
-        var view = await web.Data.Service<PrivateBookingService, TeacherSlotsView?>(s => s.GetSlotsAsync(teacher, Cairo, Seed.Tomorrow()));
+        var view = await web.Data.Send(new GetTeacherSlotsQuery(teacher, Cairo, Seed.Tomorrow()));
         return view!.Days.SelectMany(d => d.Slots).Any(s => s.StartUtc == At(15));
     }
 
@@ -59,13 +58,13 @@ public sealed class BookingInvitationTests : IDisposable
         Assert.Equal(120m, invitation.PricePerStudent);
         Assert.Empty((await Mine(ali))!.Requests);
 
-        var accepted = await web.Data.Service<PrivateBookingService, GroupResult>(s => s.AcceptInvitationAsync(ali, invitation.RequestId));
+        var accepted = await web.Data.Send(new AcceptInvitationCommand(ali, invitation.RequestId));
         Assert.True(accepted.Succeeded, accepted.Error);
         Assert.Equal(2, (await TeacherView(result.GroupId))!.PendingRequests.Count);
 
         foreach (var request in (await TeacherView(result.GroupId))!.PendingRequests)
         {
-            Assert.True((await web.Data.Service<ClassGroupService, GroupResult>(s => s.ApproveRequestAsync(teacher, request.Id, teacher))).Succeeded);
+            Assert.True((await web.Data.Send(new ApproveJoinRequestCommand(teacher, request.Id, teacher))).Succeeded);
         }
         Assert.Equal(2, (await TeacherView(result.GroupId))!.Members);
     }
@@ -81,7 +80,7 @@ public sealed class BookingInvitationTests : IDisposable
         var result = await Book("ali.omar");
         var invitation = (await Mine(ali))!.Invitations.Single();
 
-        var accepted = await web.Data.Service<PrivateBookingService, GroupResult>(s => s.AcceptInvitationAsync(ali, invitation.RequestId));
+        var accepted = await web.Data.Send(new AcceptInvitationCommand(ali, invitation.RequestId));
 
         Assert.Equal("Accepted. You are in the session.", accepted.Notice);
         Assert.Equal(2, (await TeacherView(result.GroupId))!.Members);
@@ -94,10 +93,10 @@ public sealed class BookingInvitationTests : IDisposable
         var saraRequest = (await Mine(sara))!.Requests.Single().Id;
         var invitation = (await Mine(ali))!.Invitations.Single();
 
-        await web.Data.Service<StudentClassService, GroupResult>(s => s.WithdrawRequestAsync(sara, saraRequest, sara));
+        await web.Data.Send(new WithdrawJoinRequestCommand(sara, saraRequest, sara));
         Assert.False(await IsFree());   // Ali's invitation is still open
 
-        await web.Data.Service<PrivateBookingService, GroupResult>(s => s.DeclineInvitationAsync(ali, invitation.RequestId));
+        await web.Data.Send(new DeclineInvitationCommand(ali, invitation.RequestId));
         Assert.True(await IsFree());
         Assert.Empty((await Mine(ali))!.Invitations);
     }

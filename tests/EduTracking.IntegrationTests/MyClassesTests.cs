@@ -22,18 +22,18 @@ public sealed class MyClassesTests : IAsyncLifetime
     public async Task DisposeAsync() => await app.DisposeAsync();
 
     private Task<MyClassesViewModel?> Mine(Guid? who = null) =>
-        app.Service<StudentClassService, MyClassesViewModel?>(s => s.GetMyClassesAsync(who ?? student));
+        app.Send(new GetMyClassesQuery(who ?? student));
 
     private Task<GroupResult> Ask(Guid who) =>
-        app.Service<StudentClassService, GroupResult>(s => s.RequestToJoinAsync(who, groupId, null, who));
+        app.Send(new RequestToJoinCommand(who, groupId, null, who));
 
     private Task<GroupDetailViewModel?> TeacherView() =>
-        app.Service<ClassGroupService, GroupDetailViewModel?>(s => s.GetDetailAsync(teacher, groupId, "T"));
+        app.Send(new GetClassGroupDetailQuery(teacher, groupId, "T"));
 
     private async Task<GroupResult> TeacherApproves()
     {
         var id = (await TeacherView())!.PendingRequests.Single().Id;
-        return await app.Service<ClassGroupService, GroupResult>(s => s.ApproveRequestAsync(teacher, id, teacher));
+        return await app.Send(new ApproveJoinRequestCommand(teacher, id, teacher));
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public sealed class MyClassesTests : IAsyncLifetime
     {
         await Ask(student);
         var id = (await TeacherView())!.PendingRequests.Single().Id;
-        await app.Service<ClassGroupService, GroupResult>(s => s.DeclineRequestAsync(teacher, id, "Try the Grade 7 review class", teacher));
+        await app.Send(new DeclineJoinRequestCommand(teacher, id, "Try the Grade 7 review class", teacher));
 
         var request = Assert.Single((await Mine())!.Requests);
 
@@ -72,7 +72,7 @@ public sealed class MyClassesTests : IAsyncLifetime
         await Ask(student);
         var id = (await Mine())!.Requests.Single().Id;
 
-        var withdrawn = await app.Service<StudentClassService, GroupResult>(s => s.WithdrawRequestAsync(student, id, student));
+        var withdrawn = await app.Send(new WithdrawJoinRequestCommand(student, id, student));
 
         Assert.True(withdrawn.Succeeded, withdrawn.Error);
         Assert.Empty((await TeacherView())!.PendingRequests);
@@ -87,10 +87,10 @@ public sealed class MyClassesTests : IAsyncLifetime
         var id = (await Mine())!.Requests.Single().Id;
         var other = await Seed.StudentAsync(app, "Ali Omar");
 
-        Assert.False((await app.Service<StudentClassService, GroupResult>(s => s.WithdrawRequestAsync(other, id, other))).Succeeded);
+        Assert.False((await app.Send(new WithdrawJoinRequestCommand(other, id, other))).Succeeded);
 
         await TeacherApproves();
-        var late = await app.Service<StudentClassService, GroupResult>(s => s.WithdrawRequestAsync(student, id, student));
+        var late = await app.Send(new WithdrawJoinRequestCommand(student, id, student));
         Assert.Equal("The teacher has already answered that request.", late.Error);
     }
 
@@ -101,7 +101,7 @@ public sealed class MyClassesTests : IAsyncLifetime
         await TeacherApproves();
         Assert.True((await TeacherView())!.IsFull);
 
-        var left = await app.Service<StudentClassService, GroupResult>(s => s.LeaveClassAsync(student, groupId, student));
+        var left = await app.Send(new LeaveClassCommand(student, groupId, student));
 
         Assert.True(left.Succeeded, left.Error);
         var view = await TeacherView();
@@ -121,14 +121,14 @@ public sealed class MyClassesTests : IAsyncLifetime
     [Fact]
     public async Task Leaving_twice_or_a_class_you_are_not_in_is_refused()
     {
-        Assert.False((await app.Service<StudentClassService, GroupResult>(s => s.LeaveClassAsync(student, groupId, student))).Succeeded);
+        Assert.False((await app.Send(new LeaveClassCommand(student, groupId, student))).Succeeded);
 
         await Ask(student);
         await TeacherApproves();
-        await app.Service<StudentClassService, GroupResult>(s => s.LeaveClassAsync(student, groupId, student));
+        await app.Send(new LeaveClassCommand(student, groupId, student));
 
         Assert.Equal("You are not in that class.",
-            (await app.Service<StudentClassService, GroupResult>(s => s.LeaveClassAsync(student, groupId, student))).Error);
+            (await app.Send(new LeaveClassCommand(student, groupId, student))).Error);
         Assert.Equal(0, (await TeacherView())!.Members);
     }
 
@@ -137,7 +137,7 @@ public sealed class MyClassesTests : IAsyncLifetime
     {
         await Ask(student);
         await TeacherApproves();
-        await app.Service<ClassGroupService, GroupResult>(s => s.RemoveMemberAsync(teacher, groupId, student, teacher));
+        await app.Send(new RemoveMemberCommand(teacher, groupId, student, teacher));
 
         Assert.Equal("Removed by the teacher", Assert.Single((await Mine())!.Past).PastLabel);
     }

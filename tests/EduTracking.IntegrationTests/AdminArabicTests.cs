@@ -1,5 +1,5 @@
-using EduTracking.Domain;
 using EduTracking.Domain.Identity;
+using EduTracking.Domain;
 
 namespace EduTracking.IntegrationTests;
 

@@ -1,5 +1,3 @@
-using EduTracking.Domain;
-
 namespace EduTracking.Application.Booking;
 
 /// <summary>A teacher who takes private bookings, as students and parents see them.</summary>

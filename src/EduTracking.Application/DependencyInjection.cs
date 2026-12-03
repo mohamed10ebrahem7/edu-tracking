@@ -4,7 +4,6 @@ using EduTracking.Application.Parents;
 using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
 using EduTracking.Application.Common.Messaging;
-using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EduTracking.Application;
@@ -20,41 +19,34 @@ public static class DependencyInjection
             config.AddOpenBehavior(typeof(LoggingBehavior<,>));
         });
 
-        services.AddScoped<AccountAdminService>();
-        services.AddScoped<AccountSelfService>();
-        services.AddScoped<RegistrationService>();
-        services.AddScoped<TeacherAdminService>();
-        services.AddScoped<AdminSubjectService>();
-        services.AddScoped<StudentAdminService>();
-        services.AddScoped<ParentAdminService>();
-        services.AddScoped<AdminUserService>();
-        services.AddScoped<AdminActivityService>();
-        services.AddScoped<AdminDashboardService>();
-        services.AddScoped<AdminClassService>();
-        services.AddScoped<AdminSessionsService>();
-        services.AddScoped<AdminExamService>();
-        services.AddScoped<AdminReportService>();
-        services.AddScoped<AdminSettingsService>();
-        services.AddScoped<AdminApprovalService>();
-
-        services.AddScoped<ClassGroupService>();
-        services.AddScoped<TeacherScheduleService>();
-        services.AddScoped<TeacherAvailabilityService>();
-        services.AddScoped<TeacherMeetingService>();
-        services.AddScoped<TeacherClassesService>();
-        services.AddScoped<TeacherExamService>();
-        services.AddScoped<TeacherStudentsService>();
-
-        services.AddScoped<PrivateBookingService>();
-
-        services.AddScoped<StudentPortalService>();
-        services.AddScoped<StudentClassService>();
-        services.AddScoped<StudentScheduleService>();
-        services.AddScoped<StudentReportService>();
-        services.AddScoped<StudentDashboardService>();
-
-        services.AddScoped<ParentPortalService>();
-        services.AddScoped<ParentLinkService>();
+        // Shared helpers the handlers use; the use cases themselves are MediatR handlers.
+        services.AddScoped<AccountManager>();
+        services.AddScoped<AdminActivityFeed>();
+        services.AddScoped<AdminApprovalSupport>();
+        services.AddScoped<AdminDashboardSupport>();
+        services.AddScoped<AdminExamSupport>();
+        services.AddScoped<AdminLookups>();
+        services.AddScoped<AdminSessionsSupport>();
+        services.AddScoped<AdminSettingsSupport>();
+        services.AddScoped<AdminSubjectSupport>();
+        services.AddScoped<AdminUserSupport>();
+        services.AddScoped<BookingSupport>();
+        services.AddScoped<ClassGroupSupport>();
+        services.AddScoped<ParentAdminSupport>();
+        services.AddScoped<ParentLinkSupport>();
+        services.AddScoped<ParentPortalSupport>();
+        services.AddScoped<RegistrationSupport>();
+        services.AddScoped<StudentAdminSupport>();
+        services.AddScoped<StudentClassSupport>();
+        services.AddScoped<StudentReportSupport>();
+        services.AddScoped<StudentScheduleSupport>();
+        services.AddScoped<TeacherAdminSupport>();
+        services.AddScoped<TeacherAvailabilitySupport>();
+        services.AddScoped<TeacherClassesSupport>();
+        services.AddScoped<TeacherExamSupport>();
+        services.AddScoped<TeacherMeetingSupport>();
+        services.AddScoped<TeacherScheduleSupport>();
+        services.AddScoped<TeacherStudentsSupport>();
 
         return services;
     }

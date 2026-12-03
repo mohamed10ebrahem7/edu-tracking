@@ -1,6 +1,6 @@
 using System.Net;
-using EduTracking.Domain;
 using EduTracking.Domain.Identity;
+using EduTracking.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduTracking.IntegrationTests;

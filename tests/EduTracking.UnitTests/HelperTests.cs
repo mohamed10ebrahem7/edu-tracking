@@ -33,7 +33,7 @@ public class HelperTests
     {
         for (var i = 0; i < 200; i++)
         {
-            var password = AccountAdminService.GenerateTemporaryPassword();
+            var password = AccountManager.GenerateTemporaryPassword();
             Assert.Equal(10, password.Length);
             Assert.Contains(password, char.IsUpper);
             Assert.Contains(password, char.IsLower);
@@ -55,5 +55,5 @@ public class TimeAgoTests
     [InlineData(60 * 24 * 2, "2 days ago")]
     [InlineData(60 * 24 * 40, "Oct 23, 2026")]
     public void Formats_relative_times(int minutesAgo, string expected) =>
-        Assert.Equal(expected, EduTracking.Application.Admin.AdminActivityService.TimeAgo(Now.AddMinutes(-minutesAgo), Now));
+        Assert.Equal(expected, EduTracking.Application.Admin.AdminActivityFeed.TimeAgo(Now.AddMinutes(-minutesAgo), Now));
 }

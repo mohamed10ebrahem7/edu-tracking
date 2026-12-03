@@ -1,3 +1,5 @@
+
+
 namespace EduTracking.IntegrationTests;
 
 /// <summary>Every teacher page, full of data, has no English left when shown in Arabic.</summary>

@@ -1,22 +1,22 @@
 using System.Security.Claims;
 using EduTracking.Application.Accounts;
 using EduTracking.Domain.Identity;
-using EduTracking.Domain.Common;
-using EduTracking.Application.Common;
 using EduTracking.Web.Infrastructure;
 using EduTracking.Web.Models;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 
 namespace EduTracking.Web.Controllers;
 
 public class AccountController(
     SignInManager<ApplicationUser> signInManager,
     UserManager<ApplicationUser> userManager,
-    AccountSelfService self,
-    RegistrationService registration) : Controller
+    ISender sender,
+    IOptions<RegistrationOptions> registration) : Controller
 {
     [HttpGet]
     [AllowAnonymous]
@@ -98,7 +98,7 @@ public class AccountController(
             return RedirectToAction("Index", RolePanel.ControllerFor(User));
         }
 
-        return registration.Options.Enabled ? View() : View("RegistrationClosed");
+        return registration.Value.Enabled ? View() : View("RegistrationClosed");
     }
 
     [HttpGet]
@@ -110,7 +110,7 @@ public class AccountController(
             return RedirectToAction("Index", RolePanel.ControllerFor(User));
         }
 
-        return registration.Options.Enabled ? View(new StudentRegistrationForm()) : View("RegistrationClosed");
+        return registration.Value.Enabled ? View(new StudentRegistrationForm()) : View("RegistrationClosed");
     }
 
     [HttpPost]
@@ -119,7 +119,7 @@ public class AccountController(
     [EnableRateLimiting(RegistrationLimits.Policy)]
     public async Task<IActionResult> RegisterStudent(StudentRegistrationForm form)
     {
-        if (!registration.Options.Enabled)
+        if (!registration.Value.Enabled)
         {
             return View("RegistrationClosed");
         }
@@ -129,7 +129,7 @@ public class AccountController(
             return View(form);
         }
 
-        var result = await registration.RegisterStudentAsync(form);
+        var result = await sender.Send(new RegisterStudentCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -148,7 +148,7 @@ public class AccountController(
             return RedirectToAction("Index", RolePanel.ControllerFor(User));
         }
 
-        return registration.Options.Enabled ? View(new ParentRegistrationForm()) : View("RegistrationClosed");
+        return registration.Value.Enabled ? View(new ParentRegistrationForm()) : View("RegistrationClosed");
     }
 
     [HttpPost]
@@ -157,7 +157,7 @@ public class AccountController(
     [EnableRateLimiting(RegistrationLimits.Policy)]
     public async Task<IActionResult> RegisterParent(ParentRegistrationForm form)
     {
-        if (!registration.Options.Enabled)
+        if (!registration.Value.Enabled)
         {
             return View("RegistrationClosed");
         }
@@ -167,7 +167,7 @@ public class AccountController(
             return View(form);
         }
 
-        var result = await registration.RegisterParentAsync(form);
+        var result = await sender.Send(new RegisterParentCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -212,7 +212,7 @@ public class AccountController(
         }
 
         var userId = Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
-        var result = await self.ChangePasswordAsync(userId, model.CurrentPassword, model.NewPassword);
+        var result = await sender.Send(new ChangePasswordCommand(userId, model.CurrentPassword, model.NewPassword));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);

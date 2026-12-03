@@ -1,5 +1,4 @@
 using EduTracking.Application.Students;
-using EduTracking.Application.Teaching;
 using EduTracking.Domain;
 
 namespace EduTracking.IntegrationTests;
@@ -17,7 +16,7 @@ public sealed class StudentDashboardTests : IDisposable
     {
         var student = await Seed.StudentAsync(web.Data, "Sara Ali");
 
-        var model = await web.Data.Service<StudentDashboardService, StudentDashboardViewModel?>(s => s.GetAsync(student));
+        var model = await web.Data.Send(new GetStudentDashboardQuery(student));
 
         Assert.Equal("Sara", model!.FirstName);
         Assert.Null(model.Next);
@@ -41,7 +40,7 @@ public sealed class StudentDashboardTests : IDisposable
         var student = await Seed.StudentAsync(web.Data, "Sara Ali");
 
         await Classroom.JoinAsync(web.Data, student, algebra);
-        await web.Data.Service<StudentClassService, GroupResult>(s => s.RequestToJoinAsync(student, physics, null, student));
+        await web.Data.Send(new RequestToJoinCommand(student, physics, null, student));
         await Classroom.ShiftIntoPastAsync(web.Data, algebra, 2);
         var sessions = await Classroom.SessionIdsAsync(web.Data, algebra);
         await Classroom.MarkAsync(web.Data, sessions[0], student, AttendanceStatus.Present, 5);
@@ -50,7 +49,7 @@ public sealed class StudentDashboardTests : IDisposable
         await Classroom.MarkExamAsync(web.Data, quiz, student, 18);
         await Classroom.ExamAsync(web.Data, teacher, math, "Final exam", DateTime.UtcNow.AddDays(20));
 
-        var model = await web.Data.Service<StudentDashboardService, StudentDashboardViewModel?>(s => s.GetAsync(student));
+        var model = await web.Data.Send(new GetStudentDashboardQuery(student));
 
         Assert.Equal("1", Stat(model!, "My Classes"));
         Assert.Equal("1", Stat(model!, "Waiting for an answer"));

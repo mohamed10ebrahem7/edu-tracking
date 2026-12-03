@@ -1,7 +1,7 @@
 using EduTracking.Application.Admin;
 using EduTracking.Application.Teaching;
-using EduTracking.Domain;
 using EduTracking.Domain.Identity;
+using EduTracking.Domain;
 
 namespace EduTracking.IntegrationTests;
 
@@ -37,7 +37,7 @@ public sealed class AdminSessionsTests : IDisposable
     public void Dispose() => web.Dispose();
 
     private Task<AdminSessionsViewModel> Page(Guid? teacher = null, string? status = null, DateOnly? week = null) =>
-        web.Data.Service<AdminSessionsService, AdminSessionsViewModel>(s => s.GetAsync(admin, "admin", week ?? Seed.Tomorrow(), teacher, status));
+        web.Data.Send(new GetAdminSessionsQuery(admin, "admin", week ?? Seed.Tomorrow(), teacher, status));
 
     [Fact]
     public async Task Week_lists_every_teachers_meetings_and_filters_by_teacher()
@@ -47,7 +47,7 @@ public sealed class AdminSessionsTests : IDisposable
         Assert.Equal("Algebra", Assert.Single((await Page(omar)).Meetings).ClassName);
 
         var cancelled = (await Classroom.SessionIdsAsync(web.Data, algebra))[0];
-        await web.Data.Service<TeacherMeetingService, GroupResult>(s => s.CancelAsync(omar, cancelled, "Holiday"));
+        await web.Data.Send(new CancelMeetingCommand(omar, cancelled, "Holiday"));
         Assert.Equal("Algebra", Assert.Single((await Page(status: AdminSessionsViewModel.Cancelled)).Meetings).ClassName);
         Assert.Equal("Physics", Assert.Single((await Page(status: AdminSessionsViewModel.Upcoming)).Meetings).ClassName);
     }
@@ -58,9 +58,9 @@ public sealed class AdminSessionsTests : IDisposable
         await Classroom.ShiftIntoPastAsync(web.Data, algebra, 3);
         await Classroom.ShiftIntoPastAsync(web.Data, physics, 1);
         var physicsFirst = (await Classroom.SessionIdsAsync(web.Data, physics))[0];
-        await web.Data.Service<TeacherMeetingService, GroupResult>(s => s.SaveAttendanceAsync(nour, physicsFirst,
+        await web.Data.Send(new SaveAttendanceCommand(nour, physicsFirst,
             [new AttendanceInput { StudentId = sara, Attendance = AttendanceStatus.Present }]));
-        await web.Data.Service<TeacherMeetingService, GroupResult>(s => s.SaveReportAsync(nour, physicsFirst, "Forces", null));
+        await web.Data.Send(new SaveSessionReportCommand(nour, physicsFirst, "Forces", null));
 
         var all = await Page(status: AdminSessionsViewModel.NeedsAttention, week: new DateOnly(2020, 1, 6));
 

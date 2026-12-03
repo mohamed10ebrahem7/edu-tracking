@@ -35,14 +35,14 @@ public sealed class ParentReportTests : IDisposable
     public void Dispose() => web.Dispose();
 
     private Task<GroupResult> Attend(long session, byte rating, bool visible) =>
-        web.Data.Service<TeacherMeetingService, GroupResult>(s => s.SaveAttendanceAsync(teacher, session,
+        web.Data.Send(new SaveAttendanceCommand(teacher, session,
             [new AttendanceInput { StudentId = sara, Attendance = AttendanceStatus.Present, Rating = rating, VisibleToParent = visible }]));
 
     [Fact]
     public async Task Hidden_ratings_are_left_out_of_the_parents_averages()
     {
-        var forParent = await web.Data.Service<StudentReportService, StudentReportViewModel?>(s => s.GetAsync(sara, forParent: true));
-        var forStudent = await web.Data.Service<StudentReportService, StudentReportViewModel?>(s => s.GetAsync(sara));
+        var forParent = await web.Data.Send(new GetStudentReportQuery(sara, ForParent: true));
+        var forStudent = await web.Data.Send(new GetStudentReportQuery(sara));
 
         Assert.Equal(5.0m, forParent!.Overall.AverageRating);
         Assert.Equal(100m, forParent.Overall.Rate);            // attendance itself is not hidden

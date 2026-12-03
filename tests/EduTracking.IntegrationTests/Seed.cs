@@ -1,7 +1,9 @@
+using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
-using EduTracking.Domain;
 using EduTracking.Domain.Identity;
+using EduTracking.Domain;
 using EduTracking.Infrastructure.Persistence;
+using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -133,7 +135,7 @@ public static class Seed
         row.StartTime = new TimeOnly(hour, 0);
         row.EndTime = new TimeOnly(hour + 1, 0);
 
-        var result = await app.Service<ClassGroupService, GroupResult>(s => s.CreateAsync(teacherId, form));
+        var result = await app.Send(new CreateClassCommand(teacherId, form));
         Assert.True(result.Succeeded, result.Error);
         return result.GroupId;
     }
@@ -150,14 +152,13 @@ public static class Classroom
     public static Task JoinAsync(TestApp app, Guid studentId, int groupId) =>
         app.Run(async sp =>
         {
-            var students = sp.GetRequiredService<EduTracking.Application.Students.StudentClassService>();
-            var groups = sp.GetRequiredService<ClassGroupService>();
-            var asked = await students.RequestToJoinAsync(studentId, groupId, null, studentId);
+            var sender = sp.GetRequiredService<ISender>();
+            var asked = await sender.Send(new RequestToJoinCommand(studentId, groupId, null, studentId));
             Assert.True(asked.Succeeded, asked.Error);
             var db = sp.GetRequiredService<ApplicationDbContext>();
             var request = db.BookingRequests.Single(r => r.ClassGroupId == groupId && r.StudentId == studentId
                 && r.Status == BookingRequestStatus.Pending);
-            var approved = await groups.ApproveRequestAsync(request.TeacherId, request.Id, request.TeacherId);
+            var approved = await sender.Send(new ApproveJoinRequestCommand(request.TeacherId, request.Id, request.TeacherId));
             Assert.True(approved.Succeeded, approved.Error);
         });
 

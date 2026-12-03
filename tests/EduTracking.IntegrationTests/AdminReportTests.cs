@@ -1,7 +1,7 @@
 using EduTracking.Application.Admin;
 using EduTracking.Application.Teaching;
-using EduTracking.Domain;
 using EduTracking.Domain.Identity;
+using EduTracking.Domain;
 
 namespace EduTracking.IntegrationTests;
 
@@ -45,11 +45,11 @@ public sealed class AdminReportTests : IDisposable
         var a = await Classroom.SessionIdsAsync(web.Data, algebra);
         await Attend(omar, a[0], (sara, AttendanceStatus.Present, 4), (ali, AttendanceStatus.Absent, null));
         await Attend(omar, a[1], (sara, AttendanceStatus.Late, 2), (ali, AttendanceStatus.Excused, null));
-        await web.Data.Service<TeacherMeetingService, GroupResult>(s => s.SaveReportAsync(omar, a[1], "Equations", null));
+        await web.Data.Send(new SaveSessionReportCommand(omar, a[1], "Equations", null));
 
         var p = await Classroom.SessionIdsAsync(web.Data, physics);
         await Attend(nour, p[0], (omarAli, AttendanceStatus.Absent, null));
-        await web.Data.Service<TeacherMeetingService, GroupResult>(s => s.CancelAsync(nour, p[1], "Holiday"));
+        await web.Data.Send(new CancelMeetingCommand(nour, p[1], "Holiday"));
 
         var released = await Classroom.ExamAsync(web.Data, omar, math, "Midterm", DateTime.UtcNow.AddDays(-3), total: 40, pass: 20);
         await Classroom.MarkExamAsync(web.Data, released, sara, 30);
@@ -61,11 +61,11 @@ public sealed class AdminReportTests : IDisposable
     public void Dispose() => web.Dispose();
 
     private Task<GroupResult> Attend(Guid teacher, long session, params (Guid Student, AttendanceStatus Status, byte? Rating)[] rows) =>
-        web.Data.Service<TeacherMeetingService, GroupResult>(s => s.SaveAttendanceAsync(teacher, session,
+        web.Data.Send(new SaveAttendanceCommand(teacher, session,
             [.. rows.Select(r => new AttendanceInput { StudentId = r.Student, Attendance = r.Status, Rating = r.Rating })]));
 
     private Task<AdminReportViewModel> Report(DateOnly? from = null, DateOnly? to = null) =>
-        web.Data.Service<AdminReportService, AdminReportViewModel>(s => s.GetAsync(admin, "admin", from, to));
+        web.Data.Send(new GetAdminReportQuery(admin, "admin", from, to));
 
     private static string Stat(AdminReportViewModel r, string label) => r.Stats.Single(s => s.Label == label).Value;
 

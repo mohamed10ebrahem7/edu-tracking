@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using EduTracking.Domain.Common;
-using EduTracking.Application.Common;
 using EduTracking.Web.Infrastructure;
 using EduTracking.Web.Models;
 using Microsoft.AspNetCore.Mvc;

@@ -1,4 +1,5 @@
 using System.Net;
+using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
 using EduTracking.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -35,7 +36,7 @@ public sealed class ParentClassesTests : IDisposable
     public void Dispose() => web.Dispose();
 
     private Task<GroupDetailViewModel?> TeacherView(int groupId) =>
-        web.Data.Service<ClassGroupService, GroupDetailViewModel?>(s => s.GetDetailAsync(teacher, groupId, "T"));
+        web.Data.Send(new GetClassGroupDetailQuery(teacher, groupId, "T"));
 
     [Fact]
     public async Task Parent_asks_to_join_for_a_child_and_the_teacher_sees_who_asked()
@@ -69,7 +70,7 @@ public sealed class ParentClassesTests : IDisposable
     public async Task Parent_can_withdraw_a_request_and_take_a_child_out_of_a_class()
     {
         await Classroom.JoinAsync(web.Data, omar, grade9);
-        await web.Data.Service<Application.Students.StudentClassService, GroupResult>(s => s.RequestToJoinAsync(sara, algebra, null, sara));
+        await web.Data.Send(new RequestToJoinCommand(sara, algebra, null, sara));
         var requestId = await web.Data.Db(db => db.BookingRequests.Where(r => r.StudentId == sara).Select(r => r.Id).SingleAsync());
         var browser = await web.SignInAsync("mona.ali");
 

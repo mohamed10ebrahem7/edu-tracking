@@ -1,8 +1,8 @@
 using System.Net;
 using EduTracking.Application.Booking;
 using EduTracking.Application.Teaching;
-using EduTracking.Domain;
 using EduTracking.Domain.Common;
+using EduTracking.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduTracking.IntegrationTests;
@@ -34,8 +34,7 @@ public sealed class TeacherPrivateSessionTests : IDisposable
 
     private async Task<int> ParentBooksBothAsync()
     {
-        var result = await web.Data.Service<PrivateBookingService, BookingResult>(s =>
-            s.BookForChildrenAsync(mona, teacher, At(15), math, [sara, omar], null));
+        var result = await web.Data.Send(new BookForChildrenCommand(mona, teacher, At(15), math, [sara, omar], null));
         Assert.True(result.Succeeded, result.Error);
         return result.GroupId;
     }
@@ -61,11 +60,11 @@ public sealed class TeacherPrivateSessionTests : IDisposable
     {
         var groupId = await ParentBooksBothAsync();
 
-        var result = await web.Data.Service<ClassGroupService, GroupResult>(s => s.ApproveAllAsync(teacher, groupId, teacher));
+        var result = await web.Data.Send(new ApproveAllRequestsCommand(teacher, groupId, teacher));
 
         Assert.True(result.Succeeded, result.Error);
         Assert.Equal("All 2 requests approved.", result.Notice);
-        var detail = await web.Data.Service<ClassGroupService, GroupDetailViewModel?>(s => s.GetDetailAsync(teacher, groupId, "T"));
+        var detail = await web.Data.Send(new GetClassGroupDetailQuery(teacher, groupId, "T"));
         Assert.Equal(2, detail!.Members);
         Assert.Empty(detail.PendingRequests);
     }
@@ -85,16 +84,15 @@ public sealed class TeacherPrivateSessionTests : IDisposable
     [Fact]
     public async Task Invited_students_are_counted_and_the_inviter_is_not_called_a_parent()
     {
-        var result = await web.Data.Service<PrivateBookingService, BookingResult>(s =>
-            s.BookAsync(new BookingCommand(teacher, At(15), math, [sara], sara, null) { InviteUserNames = ["ali.omar"] }));
+        var result = await web.Data.Send(new BookPrivateSessionCommand(new BookingCommand(teacher, At(15), math, [sara], sara, null) { InviteUserNames = ["ali.omar"] }));
         Assert.True(result.Succeeded, result.Error);
 
-        var detail = await web.Data.Service<ClassGroupService, GroupDetailViewModel?>(s => s.GetDetailAsync(teacher, result.GroupId, "T"));
+        var detail = await web.Data.Send(new GetClassGroupDetailQuery(teacher, result.GroupId, "T"));
         Assert.True(detail!.IsPrivate);
         Assert.Equal(1, detail.InvitedCount);
 
         var invitation = await web.Data.Db(db => db.BookingRequests.SingleAsync(r => r.StudentId == ali));
-        await web.Data.Service<PrivateBookingService, GroupResult>(s => s.AcceptInvitationAsync(ali, invitation.Id));
+        await web.Data.Send(new AcceptInvitationCommand(ali, invitation.Id));
 
         var browser = await web.SignInAsync("hany.adel");
         var page = await browser.GetStringAsync($"/Teacher/Group/{result.GroupId}");
@@ -126,7 +124,7 @@ public sealed class TeacherPrivateSessionTests : IDisposable
         Assert.Equal(24, saved.MinBookingNoticeHours);
         Assert.Equal(150m, saved.HourlyRate);
 
-        var slots = await web.Data.Service<PrivateBookingService, TeacherSlotsView?>(s => s.GetSlotsAsync(teacher, Cairo, null));
+        var slots = await web.Data.Send(new GetTeacherSlotsQuery(teacher, Cairo, null));
         Assert.Null(slots);   // students no longer see this teacher's free times
     }
 
@@ -134,8 +132,7 @@ public sealed class TeacherPrivateSessionTests : IDisposable
     public async Task Notice_outside_the_allowed_range_is_refused()
     {
         var before = (await web.Data.Db(db => db.Teachers.SingleAsync(t => t.UserId == teacher))).MinBookingNoticeHours;
-        var result = await web.Data.Service<TeacherAvailabilityService, GroupResult>(s =>
-            s.SaveBookingSettingsAsync(teacher, new BookingSettingsInput { MinBookingNoticeHours = 500 }));
+        var result = await web.Data.Send(new SaveBookingSettingsCommand(teacher, new BookingSettingsInput { MinBookingNoticeHours = 500 }));
 
         Assert.False(result.Succeeded);
         Assert.Equal(before, (await web.Data.Db(db => db.Teachers.SingleAsync(t => t.UserId == teacher))).MinBookingNoticeHours);

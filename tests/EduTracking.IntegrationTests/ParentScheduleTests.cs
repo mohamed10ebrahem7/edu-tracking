@@ -39,14 +39,14 @@ public sealed class ParentScheduleTests : IDisposable
     public void Dispose() => web.Dispose();
 
     private Task<GroupResult> Attend(long session, AttendanceStatus status, byte rating, string comment, bool visible) =>
-        web.Data.Service<TeacherMeetingService, GroupResult>(s => s.SaveAttendanceAsync(teacher, session,
+        web.Data.Send(new SaveAttendanceCommand(teacher, session,
             [new AttendanceInput { StudentId = sara, Attendance = status, Rating = rating, Comment = comment, VisibleToParent = visible }]));
 
     [Fact]
     public async Task Parents_see_attendance_but_not_feedback_the_teacher_kept_private()
     {
-        var forParent = await web.Data.Service<StudentScheduleService, StudentHistoryViewModel?>(s => s.GetHistoryAsync(sara, 1, forParent: true));
-        var forStudent = await web.Data.Service<StudentScheduleService, StudentHistoryViewModel?>(s => s.GetHistoryAsync(sara, 1));
+        var forParent = await web.Data.Send(new GetStudentHistoryQuery(sara, 1, ForParent: true));
+        var forStudent = await web.Data.Send(new GetStudentHistoryQuery(sara, 1));
 
         var hidden = forParent!.Entries.Single(e => e.Meeting.SessionId == sessions[1]);
         Assert.Equal("Late", hidden.Meeting.Badge.Label);

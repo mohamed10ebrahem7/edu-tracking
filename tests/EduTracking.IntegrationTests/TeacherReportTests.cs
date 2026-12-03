@@ -25,7 +25,7 @@ public sealed class TeacherReportTests : IAsyncLifetime
     public async Task DisposeAsync() => await app.DisposeAsync();
 
     private Task<GroupResult> Save(long id, string? topics, string? homework = null, Guid? who = null) =>
-        app.Service<TeacherMeetingService, GroupResult>(s => s.SaveReportAsync(who ?? teacher, id, topics, homework));
+        app.Send(new SaveSessionReportCommand(who ?? teacher, id, topics, homework));
 
     [Fact]
     public async Task Report_is_saved_updated_and_read_by_the_class()
@@ -36,11 +36,11 @@ public sealed class TeacherReportTests : IAsyncLifetime
         Assert.True(updated.Succeeded, updated.Error);
         Assert.Equal(1, await app.Db(db => db.SessionReports.CountAsync(r => r.SessionId == sessions[1])));
 
-        var meeting = await app.Service<TeacherMeetingService, MeetingViewModel?>(s => s.GetAsync(teacher, sessions[1], "T"));
+        var meeting = await app.Send(new GetMeetingQuery(teacher, sessions[1], "T"));
         Assert.Equal("Linear equations and word problems", meeting!.TopicsCovered);
         Assert.Null(meeting.Homework);
 
-        var history = await app.Service<StudentScheduleService, StudentHistoryViewModel?>(s => s.GetHistoryAsync(student, 1));
+        var history = await app.Send(new GetStudentHistoryQuery(student, 1));
         Assert.Equal("Linear equations and word problems", history!.Entries.Single(e => e.Meeting.SessionId == sessions[1]).TopicsCovered);
     }
 
@@ -49,7 +49,7 @@ public sealed class TeacherReportTests : IAsyncLifetime
     {
         Assert.Equal("Write what the meeting covered.", (await Save(sessions[1], " ")).Error);
         Assert.Equal("The report can be written once the meeting has started.", (await Save(sessions[2], "Too early")).Error);
-        Assert.False((await Save(sessions[1], new string('x', TeacherMeetingService.MaxTopicsLength + 1))).Succeeded);
+        Assert.False((await Save(sessions[1], new string('x', TeacherMeetingSupport.MaxTopicsLength + 1))).Succeeded);
 
         var other = await Seed.TeacherAsync(app, await Seed.SubjectAsync(app, "Science", "SCI"), "Nour Adel");
         Assert.Equal("That meeting no longer exists.", (await Save(sessions[1], "Not mine", who: other)).Error);

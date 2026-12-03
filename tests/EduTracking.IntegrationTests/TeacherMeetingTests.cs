@@ -1,7 +1,6 @@
 using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
 using EduTracking.Domain;
-using Microsoft.EntityFrameworkCore;
 
 namespace EduTracking.IntegrationTests;
 
@@ -26,16 +25,16 @@ public sealed class TeacherMeetingTests : IAsyncLifetime
     public async Task DisposeAsync() => await app.DisposeAsync();
 
     private Task<MeetingViewModel?> Meeting(long id, Guid? who = null) =>
-        app.Service<TeacherMeetingService, MeetingViewModel?>(s => s.GetAsync(who ?? teacher, id, "T"));
+        app.Send(new GetMeetingQuery(who ?? teacher, id, "T"));
 
     private Task<GroupResult> Cancel(long id, string? reason = "Teacher is ill", Guid? who = null) =>
-        app.Service<TeacherMeetingService, GroupResult>(s => s.CancelAsync(who ?? teacher, id, reason));
+        app.Send(new CancelMeetingCommand(who ?? teacher, id, reason));
 
     private Task<GroupResult> Link(long id, string? url, Guid? who = null) =>
-        app.Service<TeacherMeetingService, GroupResult>(s => s.SetLinkAsync(who ?? teacher, id, url));
+        app.Send(new SetMeetingLinkCommand(who ?? teacher, id, url));
 
     private Task<StudentWeekViewModel?> StudentWeek() =>
-        app.Service<StudentScheduleService, StudentWeekViewModel?>(s => s.GetWeekAsync(student, Seed.Tomorrow()));
+        app.Send(new GetStudentWeekQuery(student, Seed.Tomorrow()));
 
     [Fact]
     public async Task Meeting_page_lists_the_students_of_the_class()
@@ -100,11 +99,11 @@ public sealed class TeacherMeetingTests : IAsyncLifetime
         Assert.True(seen.IsCancelled);
         Assert.Equal("Teacher is ill", seen.CancellationReason);
 
-        var upcoming = await app.Service<StudentScheduleService, IReadOnlyList<StudentMeeting>>(s => s.GetUpcomingAsync(student, Seed.Zone, 10));
+        var upcoming = await app.Service<StudentScheduleSupport, IReadOnlyList<StudentMeeting>>(s => s.GetUpcomingAsync(student, Seed.Zone, 10));
         Assert.Equal(3, upcoming.Count);
         Assert.DoesNotContain(upcoming, m => m.SessionId == sessions[0]);
 
-        var week = await app.Service<TeacherScheduleService, ScheduleWeekViewModel>(s => s.GetWeekAsync(teacher, Seed.Tomorrow(), "T"));
+        var week = await app.Send(new GetTeacherWeekQuery(teacher, Seed.Tomorrow(), "T"));
         var cell = week.Rows.SelectMany(r => r.Cells).Single(c => c?.SessionId == sessions[0]);
         Assert.Equal(CellKind.Unavailable, cell!.State);
 
@@ -126,7 +125,7 @@ public sealed class TeacherMeetingTests : IAsyncLifetime
     public async Task Roster_follows_membership_at_the_time_of_the_meeting()
     {
         await Classroom.ShiftIntoPastAsync(app, groupId, 2);   // two meetings past, two ahead
-        await app.Service<StudentClassService, GroupResult>(s => s.LeaveClassAsync(student, groupId, student));
+        await app.Send(new LeaveClassCommand(student, groupId, student));
 
         Assert.Equal(MemberStatus.Left, Assert.Single((await Meeting(sessions[0]))!.Roster).Membership);
         Assert.Empty((await Meeting(sessions[3]))!.Roster);

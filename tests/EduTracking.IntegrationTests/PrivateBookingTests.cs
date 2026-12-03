@@ -2,8 +2,8 @@ using System.Net;
 using EduTracking.Application.Booking;
 using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
-using EduTracking.Domain;
 using EduTracking.Domain.Common;
+using EduTracking.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduTracking.IntegrationTests;
@@ -29,17 +29,16 @@ public sealed class PrivateBookingTests : IDisposable
     private static DateTime At(int hour) => Cairo.ToUtc(Seed.Tomorrow(), new TimeOnly(hour, 0));
 
     private Task<BookingResult> Book(int hour, Guid? student = null, string? message = null) =>
-        web.Data.Service<PrivateBookingService, BookingResult>(s =>
-            s.BookAsync(new BookingCommand(teacher, At(hour), math, [student ?? sara], student ?? sara, message)));
+        web.Data.Send(new BookPrivateSessionCommand(new BookingCommand(teacher, At(hour), math, [student ?? sara], student ?? sara, message)));
 
     private async Task<bool> IsFree(int hour)
     {
-        var view = await web.Data.Service<PrivateBookingService, TeacherSlotsView?>(s => s.GetSlotsAsync(teacher, Cairo, Seed.Tomorrow()));
+        var view = await web.Data.Send(new GetTeacherSlotsQuery(teacher, Cairo, Seed.Tomorrow()));
         return view!.Days.SelectMany(d => d.Slots).Any(s => s.StartUtc == At(hour));
     }
 
     private Task<GroupDetailViewModel?> TeacherView(int groupId) =>
-        web.Data.Service<ClassGroupService, GroupDetailViewModel?>(s => s.GetDetailAsync(teacher, groupId, "T"));
+        web.Data.Send(new GetClassGroupDetailQuery(teacher, groupId, "T"));
 
     [Fact]
     public async Task Booking_holds_the_slot_and_goes_to_the_teacher()
@@ -62,7 +61,7 @@ public sealed class PrivateBookingTests : IDisposable
         var request = Assert.Single((await TeacherView(result.GroupId))!.PendingRequests);
         Assert.Equal("Help with fractions", request.Message);
 
-        var catalog = await web.Data.Service<StudentClassService, ClassCatalogViewModel?>(s => s.GetCatalogAsync(sara, new()));
+        var catalog = await web.Data.Send(new GetClassCatalogQuery(sara, new()));
         Assert.Empty(catalog!.Classes);
     }
 
@@ -78,7 +77,7 @@ public sealed class PrivateBookingTests : IDisposable
         var result = await Book(15);
 
         Assert.Contains("confirmed", result.Notice);
-        var week = await web.Data.Service<StudentScheduleService, StudentWeekViewModel?>(s => s.GetWeekAsync(sara, Seed.Tomorrow()));
+        var week = await web.Data.Send(new GetStudentWeekQuery(sara, Seed.Tomorrow()));
         var meeting = Assert.Single(week!.Days.SelectMany(d => d.Meetings));
         Assert.Equal("Private Mathematics", meeting.ClassName);
     }
@@ -89,15 +88,15 @@ public sealed class PrivateBookingTests : IDisposable
         var result = await Book(15);
         var requestId = (await TeacherView(result.GroupId))!.PendingRequests.Single().Id;
 
-        await web.Data.Service<ClassGroupService, GroupResult>(s => s.DeclineRequestAsync(teacher, requestId, "I am away that day", teacher));
+        await web.Data.Send(new DeclineJoinRequestCommand(teacher, requestId, "I am away that day", teacher));
 
         Assert.True(await IsFree(15));
-        var mine = await web.Data.Service<StudentClassService, MyClassesViewModel?>(s => s.GetMyClassesAsync(sara));
+        var mine = await web.Data.Send(new GetMyClassesQuery(sara));
         var request = Assert.Single(mine!.Requests);
         Assert.Equal(BookingRequestStatus.Declined, request.Status);
         Assert.Equal("I am away that day", request.TeacherMessage);
 
-        var classes = await web.Data.Service<TeacherClassesService, TeacherClassesViewModel>(s => s.GetAsync(teacher, "T"));
+        var classes = await web.Data.Send(new GetTeacherClassesQuery(teacher, "T"));
         Assert.Empty(classes.Current);
     }
 
@@ -105,9 +104,9 @@ public sealed class PrivateBookingTests : IDisposable
     public async Task Withdrawing_frees_the_slot_too()
     {
         var result = await Book(15);
-        var requestId = (await web.Data.Service<StudentClassService, MyClassesViewModel?>(s => s.GetMyClassesAsync(sara)))!.Requests.Single().Id;
+        var requestId = (await web.Data.Send(new GetMyClassesQuery(sara)))!.Requests.Single().Id;
 
-        await web.Data.Service<StudentClassService, GroupResult>(s => s.WithdrawRequestAsync(sara, requestId, sara));
+        await web.Data.Send(new WithdrawJoinRequestCommand(sara, requestId, sara));
 
         Assert.True(await IsFree(15));
     }
@@ -128,8 +127,7 @@ public sealed class PrivateBookingTests : IDisposable
     public async Task Bookings_must_respect_the_teachers_rules()
     {
         var science = await Seed.SubjectAsync(web.Data, "Science", "SCI");
-        var wrongSubject = await web.Data.Service<PrivateBookingService, BookingResult>(s =>
-            s.BookAsync(new BookingCommand(teacher, At(15), science, [sara], sara, null)));
+        var wrongSubject = await web.Data.Send(new BookPrivateSessionCommand(new BookingCommand(teacher, At(15), science, [sara], sara, null)));
         Assert.Equal("Pick one of the teacher's subjects.", wrongSubject.Error);
 
         Assert.Contains("no longer free", (await Book(7)).Error);   // outside working hours

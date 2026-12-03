@@ -1,34 +1,21 @@
 using System.Security.Claims;
-using EduTracking.Domain;
-using EduTracking.Domain.Identity;
-using EduTracking.Application.Admin;
 using EduTracking.Application.Accounts;
-using EduTracking.Application.Teaching;
+using EduTracking.Application.Admin;
+using EduTracking.Domain.Identity;
+using EduTracking.Domain;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EduTracking.Web.Controllers;
 
 [Authorize(Roles = AppRoles.Admin)]
-public class AdminController(
-    TeacherAdminService teachers,
-    StudentAdminService students,
-    ParentAdminService parents,
-    AdminUserService admins,
-    AccountAdminService accounts,
-    AdminDashboardService dashboard,
-    AdminClassService classes,
-    AdminSessionsService sessions,
-    AdminExamService exams,
-    AdminReportService reports,
-    AdminSettingsService settings,
-    AdminApprovalService approvals,
-    AdminSubjectService subjects) : Controller
+public class AdminController(ISender sender) : Controller
 {
     /// <summary>The dashboard; <paramref name="role"/> filters the "Recent Users" table.</summary>
     public async Task<IActionResult> Index(string? role)
     {
-        return View(await dashboard.GetAsync(CurrentUserId, CurrentUserName, role));
+        return View(await sender.Send(new GetAdminDashboardQuery(CurrentUserId, CurrentUserName, role)));
     }
 
     // ---------- approvals ----------
@@ -36,15 +23,15 @@ public class AdminController(
     [HttpGet]
     public async Task<IActionResult> Approvals()
     {
-        return View(await approvals.GetAsync(CurrentUserName));
+        return View(await sender.Send(new GetApprovalsQuery(CurrentUserName)));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Approve(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? T("The account");
-        Report(await approvals.ApproveAsync(id), T("{0} is approved and can sign in.", name));
+        var name = await sender.Send(new GetAccountNameQuery(id)) ?? T("The account");
+        Report(await sender.Send(new ApproveAccountCommand(id)), T("{0} is approved and can sign in.", name));
         return RedirectToAction(nameof(Approvals));
     }
 
@@ -52,8 +39,8 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Decline(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? T("The account");
-        Report(await approvals.DeclineAsync(id), T("{0} was declined and stays deactivated.", name));
+        var name = await sender.Send(new GetAccountNameQuery(id)) ?? T("The account");
+        Report(await sender.Send(new DeclineAccountCommand(id)), T("{0} was declined and stays deactivated.", name));
         return RedirectToAction(nameof(Approvals));
     }
 
@@ -67,13 +54,13 @@ public class AdminController(
         {
             Search = search, TeacherId = teacherId, SubjectId = subjectId, GradeLevel = gradeLevel, Status = status, Page = page
         };
-        return View(await classes.ListAsync(filter, CurrentUserName));
+        return View(await sender.Send(new GetAdminClassesQuery(filter, CurrentUserName)));
     }
 
     [HttpGet]
     public async Task<IActionResult> Class(int id)
     {
-        var model = await classes.GetAsync(id, CurrentUserId, CurrentUserName);
+        var model = await sender.Send(new GetAdminClassQuery(id, CurrentUserId, CurrentUserName));
         return model is null ? NotFound() : View(model);
     }
 
@@ -82,7 +69,7 @@ public class AdminController(
     [HttpGet]
     public async Task<IActionResult> Sessions(DateOnly? week, Guid? teacherId, string? status)
     {
-        return View(await sessions.GetAsync(CurrentUserId, CurrentUserName, week, teacherId, status));
+        return View(await sender.Send(new GetAdminSessionsQuery(CurrentUserId, CurrentUserName, week, teacherId, status)));
     }
 
     // ---------- exams ----------
@@ -91,13 +78,13 @@ public class AdminController(
     public async Task<IActionResult> Exams(string? search, Guid? teacherId, int? subjectId, string? status, int page = 1)
     {
         var filter = new ExamFilter { Search = search, TeacherId = teacherId, SubjectId = subjectId, Status = status, Page = page };
-        return View(await exams.ListAsync(CurrentUserId, filter, CurrentUserName));
+        return View(await sender.Send(new GetAdminExamsQuery(CurrentUserId, filter, CurrentUserName)));
     }
 
     [HttpGet]
     public async Task<IActionResult> Exam(int id)
     {
-        var model = await exams.GetAsync(CurrentUserId, id, CurrentUserName);
+        var model = await sender.Send(new GetAdminExamQuery(CurrentUserId, id, CurrentUserName));
         return model is null ? NotFound() : View(model);
     }
 
@@ -106,7 +93,7 @@ public class AdminController(
     [HttpGet]
     public async Task<IActionResult> Reports(DateOnly? from, DateOnly? to)
     {
-        return View(await reports.GetAsync(CurrentUserId, CurrentUserName, from, to));
+        return View(await sender.Send(new GetAdminReportQuery(CurrentUserId, CurrentUserName, from, to)));
     }
 
     // ---------- settings ----------
@@ -114,13 +101,13 @@ public class AdminController(
     [HttpGet]
     public async Task<IActionResult> Activity(ActivityKind? kind, int page = 1)
     {
-        return View(await settings.GetActivityLogAsync(CurrentUserId, CurrentUserName, kind, page));
+        return View(await sender.Send(new GetActivityLogQuery(CurrentUserId, CurrentUserName, kind, page)));
     }
 
     [HttpGet]
     public async Task<IActionResult> Roles()
     {
-        return View(await settings.GetRolesAsync(CurrentUserName));
+        return View(await sender.Send(new GetRolesQuery(CurrentUserName)));
     }
 
     // ---------- subjects ----------
@@ -128,7 +115,7 @@ public class AdminController(
     [HttpGet]
     public async Task<IActionResult> Subjects(string? search, string? status)
     {
-        return View(await subjects.GetPageAsync(CurrentUserName, search, status));
+        return View(await sender.Send(new GetSubjectsPageQuery(CurrentUserName, search, status)));
     }
 
     [HttpGet]
@@ -147,7 +134,7 @@ public class AdminController(
             return View("SubjectForm", form);
         }
 
-        var result = await subjects.CreateAsync(form);
+        var result = await sender.Send(new CreateSubjectCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -161,7 +148,7 @@ public class AdminController(
     [HttpGet]
     public async Task<IActionResult> EditSubject(int id)
     {
-        var form = await subjects.GetForEditAsync(id);
+        var form = await sender.Send(new GetSubjectForEditQuery(id));
         return form is null ? NotFound() : View("SubjectForm", form);
     }
 
@@ -174,7 +161,7 @@ public class AdminController(
             return View("SubjectForm", form);
         }
 
-        var result = await subjects.UpdateAsync(form);
+        var result = await sender.Send(new UpdateSubjectCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -189,7 +176,7 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetSubjectActive(int id, bool isActive)
     {
-        var result = await subjects.SetActiveAsync(id, isActive);
+        var result = await sender.Send(new SetSubjectActiveCommand(id, isActive));
         Report(result, isActive ? T("The subject was reactivated.") : T("The subject was deactivated."));
         return RedirectToAction(nameof(Subjects));
     }
@@ -198,7 +185,7 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteSubject(int id)
     {
-        var result = await subjects.DeleteAsync(id);
+        var result = await sender.Send(new DeleteSubjectCommand(id));
         Report(result, T("The subject was deleted."));
         return RedirectToAction(nameof(Subjects));
     }
@@ -219,7 +206,7 @@ public class AdminController(
             Page = page
         };
 
-        return View(await teachers.GetPageAsync(filter, CurrentUserName));
+        return View(await sender.Send(new GetTeachersPageQuery(filter, CurrentUserName)));
     }
 
     [HttpGet]
@@ -227,7 +214,7 @@ public class AdminController(
     {
         var form = new TeacherFormViewModel
         {
-            AvailableSubjects = await teachers.GetSubjectOptionsAsync()
+            AvailableSubjects = await sender.Send(new GetSubjectOptionsQuery())
         };
 
         return View("TeacherForm", form);
@@ -242,7 +229,7 @@ public class AdminController(
             return await RedisplayTeacherAsync(form);
         }
 
-        var result = await teachers.CreateAsync(form);
+        var result = await sender.Send(new CreateTeacherCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -256,7 +243,7 @@ public class AdminController(
     [HttpGet]
     public async Task<IActionResult> EditTeacher(Guid id)
     {
-        var form = await teachers.GetForEditAsync(id);
+        var form = await sender.Send(new GetTeacherForEditQuery(id));
         if (form is null)
         {
             return NotFound();
@@ -274,7 +261,7 @@ public class AdminController(
             return await RedisplayTeacherAsync(form);
         }
 
-        var result = await teachers.UpdateAsync(form);
+        var result = await sender.Send(new UpdateTeacherCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -289,8 +276,8 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetTeacherActive(Guid id, bool isActive)
     {
-        var name = await accounts.GetNameAsync(id) ?? T("The teacher");
-        var result = await accounts.SetActiveAsync(id, isActive);
+        var name = await sender.Send(new GetAccountNameQuery(id)) ?? T("The teacher");
+        var result = await sender.Send(new SetAccountActiveCommand(id, isActive));
 
         Report(result, isActive ? T("{0} was reactivated.", name) : T("{0} was deactivated.", name));
         return RedirectToAction(nameof(Teachers));
@@ -300,8 +287,8 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetTeacherPassword(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? T("The teacher");
-        var result = await accounts.ResetPasswordAsync(id);
+        var name = await sender.Send(new GetAccountNameQuery(id)) ?? T("The teacher");
+        var result = await sender.Send(new ResetAccountPasswordCommand(id));
 
         Report(result, T("New temporary password for {0}: {1}", name, result.TemporaryPassword));
         return RedirectToAction(nameof(Teachers));
@@ -320,7 +307,7 @@ public class AdminController(
             Page = page
         };
 
-        return View(await students.GetPageAsync(filter, CurrentUserName));
+        return View(await sender.Send(new GetStudentsPageQuery(filter, CurrentUserName)));
     }
 
     [HttpGet]
@@ -328,7 +315,7 @@ public class AdminController(
     {
         var form = new StudentFormViewModel
         {
-            AvailableParents = await students.GetParentOptionsAsync()
+            AvailableParents = await sender.Send(new GetParentOptionsQuery())
         };
 
         return View("StudentForm", form);
@@ -343,7 +330,7 @@ public class AdminController(
             return await RedisplayStudentAsync(form);
         }
 
-        var result = await students.CreateAsync(form);
+        var result = await sender.Send(new CreateStudentCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -357,7 +344,7 @@ public class AdminController(
     [HttpGet]
     public async Task<IActionResult> EditStudent(Guid id)
     {
-        var form = await students.GetForEditAsync(id);
+        var form = await sender.Send(new GetStudentForEditQuery(id));
         if (form is null)
         {
             return NotFound();
@@ -375,7 +362,7 @@ public class AdminController(
             return await RedisplayStudentAsync(form);
         }
 
-        var result = await students.UpdateAsync(form);
+        var result = await sender.Send(new UpdateStudentCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -390,8 +377,8 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetStudentActive(Guid id, bool isActive)
     {
-        var name = await accounts.GetNameAsync(id) ?? T("The student");
-        var result = await accounts.SetActiveAsync(id, isActive);
+        var name = await sender.Send(new GetAccountNameQuery(id)) ?? T("The student");
+        var result = await sender.Send(new SetAccountActiveCommand(id, isActive));
 
         Report(result, isActive ? T("{0} was reactivated.", name) : T("{0} was deactivated.", name));
         return RedirectToAction(nameof(Students));
@@ -401,8 +388,8 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetStudentPassword(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? T("The student");
-        var result = await accounts.ResetPasswordAsync(id);
+        var name = await sender.Send(new GetAccountNameQuery(id)) ?? T("The student");
+        var result = await sender.Send(new ResetAccountPasswordCommand(id));
 
         Report(result, T("New temporary password for {0}: {1}", name, result.TemporaryPassword));
         return RedirectToAction(nameof(Students));
@@ -421,7 +408,7 @@ public class AdminController(
             Page = page
         };
 
-        return View(await parents.GetPageAsync(filter, CurrentUserName));
+        return View(await sender.Send(new GetParentsPageQuery(filter, CurrentUserName)));
     }
 
     [HttpGet]
@@ -429,7 +416,7 @@ public class AdminController(
     {
         var form = new ParentFormViewModel
         {
-            AvailableStudents = await parents.GetStudentOptionsAsync()
+            AvailableStudents = await sender.Send(new GetStudentOptionsQuery())
         };
 
         return View("ParentForm", form);
@@ -444,7 +431,7 @@ public class AdminController(
             return await RedisplayParentAsync(form);
         }
 
-        var result = await parents.CreateAsync(form);
+        var result = await sender.Send(new CreateParentCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -458,7 +445,7 @@ public class AdminController(
     [HttpGet]
     public async Task<IActionResult> EditParent(Guid id)
     {
-        var form = await parents.GetForEditAsync(id);
+        var form = await sender.Send(new GetParentForEditQuery(id));
         if (form is null)
         {
             return NotFound();
@@ -476,7 +463,7 @@ public class AdminController(
             return await RedisplayParentAsync(form);
         }
 
-        var result = await parents.UpdateAsync(form);
+        var result = await sender.Send(new UpdateParentCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -491,8 +478,8 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetParentActive(Guid id, bool isActive)
     {
-        var name = await accounts.GetNameAsync(id) ?? T("The parent");
-        var result = await accounts.SetActiveAsync(id, isActive);
+        var name = await sender.Send(new GetAccountNameQuery(id)) ?? T("The parent");
+        var result = await sender.Send(new SetAccountActiveCommand(id, isActive));
 
         Report(result, isActive ? T("{0} was reactivated.", name) : T("{0} was deactivated.", name));
         return RedirectToAction(nameof(Parents));
@@ -502,8 +489,8 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetParentPassword(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? T("The parent");
-        var result = await accounts.ResetPasswordAsync(id);
+        var name = await sender.Send(new GetAccountNameQuery(id)) ?? T("The parent");
+        var result = await sender.Send(new ResetAccountPasswordCommand(id));
 
         Report(result, T("New temporary password for {0}: {1}", name, result.TemporaryPassword));
         return RedirectToAction(nameof(Parents));
@@ -521,7 +508,7 @@ public class AdminController(
             Page = page
         };
 
-        return View(await admins.GetPageAsync(filter, CurrentUserId, CurrentUserName));
+        return View(await sender.Send(new GetAdminsPageQuery(filter, CurrentUserId, CurrentUserName)));
     }
 
     [HttpGet]
@@ -539,7 +526,7 @@ public class AdminController(
             return View("AdminForm", form);
         }
 
-        var result = await admins.CreateAsync(form);
+        var result = await sender.Send(new CreateAdminCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -553,7 +540,7 @@ public class AdminController(
     [HttpGet]
     public async Task<IActionResult> EditAdmin(Guid id)
     {
-        var form = await admins.GetForEditAsync(id);
+        var form = await sender.Send(new GetAdminForEditQuery(id));
         if (form is null)
         {
             return NotFound();
@@ -571,7 +558,7 @@ public class AdminController(
             return View("AdminForm", form);
         }
 
-        var result = await admins.UpdateAsync(form);
+        var result = await sender.Send(new UpdateAdminCommand(form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -586,8 +573,8 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetAdminActive(Guid id, bool isActive)
     {
-        var name = await accounts.GetNameAsync(id) ?? T("The admin");
-        var result = await admins.SetActiveAsync(id, isActive, CurrentUserId);
+        var name = await sender.Send(new GetAccountNameQuery(id)) ?? T("The admin");
+        var result = await sender.Send(new SetAdminActiveCommand(id, isActive, CurrentUserId));
 
         Report(result, isActive ? T("{0} was reactivated.", name) : T("{0} was deactivated.", name));
         return RedirectToAction(nameof(Admins));
@@ -597,8 +584,8 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetAdminPassword(Guid id)
     {
-        var name = await accounts.GetNameAsync(id) ?? T("The admin");
-        var result = await admins.ResetPasswordAsync(id, CurrentUserId);
+        var name = await sender.Send(new GetAccountNameQuery(id)) ?? T("The admin");
+        var result = await sender.Send(new ResetAdminPasswordCommand(id, CurrentUserId));
 
         Report(result, T("New temporary password for {0}: {1}", name, result.TemporaryPassword));
         return RedirectToAction(nameof(Admins));
@@ -608,19 +595,19 @@ public class AdminController(
 
     private async Task<IActionResult> RedisplayTeacherAsync(TeacherFormViewModel form)
     {
-        form.AvailableSubjects = await teachers.GetSubjectOptionsAsync();
+        form.AvailableSubjects = await sender.Send(new GetSubjectOptionsQuery());
         return View("TeacherForm", form);
     }
 
     private async Task<IActionResult> RedisplayStudentAsync(StudentFormViewModel form)
     {
-        form.AvailableParents = await students.GetParentOptionsAsync();
+        form.AvailableParents = await sender.Send(new GetParentOptionsQuery());
         return View("StudentForm", form);
     }
 
     private async Task<IActionResult> RedisplayParentAsync(ParentFormViewModel form)
     {
-        form.AvailableStudents = await parents.GetStudentOptionsAsync();
+        form.AvailableStudents = await sender.Send(new GetStudentOptionsQuery());
         return View("ParentForm", form);
     }
 

@@ -23,7 +23,7 @@ public sealed class StudentReportTests : IAsyncLifetime
     public async Task DisposeAsync() => await app.DisposeAsync();
 
     private Task<StudentReportViewModel?> Report(Guid? who = null) =>
-        app.Service<StudentReportService, StudentReportViewModel?>(s => s.GetAsync(who ?? student));
+        app.Send(new GetStudentReportQuery(who ?? student));
 
     [Fact]
     public async Task Only_marked_results_of_published_exams_are_shown()
@@ -90,8 +90,7 @@ public sealed class StudentReportTests : IAsyncLifetime
 
         Assert.Equal("Final exam", Assert.Single((await Report())!.UpcomingExams).Title);
 
-        await app.Service<StudentClassService, EduTracking.Application.Teaching.GroupResult>(
-            s => s.LeaveClassAsync(student, groupId, student));
+        await app.Send(new LeaveClassCommand(student, groupId, student));
         Assert.Empty((await Report())!.UpcomingExams);
     }
 

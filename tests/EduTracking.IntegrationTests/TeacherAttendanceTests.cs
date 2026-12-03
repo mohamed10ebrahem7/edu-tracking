@@ -30,10 +30,10 @@ public sealed class TeacherAttendanceTests : IAsyncLifetime
     public async Task DisposeAsync() => await app.DisposeAsync();
 
     private Task<GroupResult> Save(long id, params AttendanceInput[] rows) =>
-        app.Service<TeacherMeetingService, GroupResult>(s => s.SaveAttendanceAsync(teacher, id, rows));
+        app.Send(new SaveAttendanceCommand(teacher, id, rows));
 
     private Task<MeetingViewModel?> Meeting(long id) =>
-        app.Service<TeacherMeetingService, MeetingViewModel?>(s => s.GetAsync(teacher, id, "T"));
+        app.Send(new GetMeetingQuery(teacher, id, "T"));
 
     private static AttendanceInput Row(Guid student, AttendanceStatus status, byte? rating = null, int? minutes = null, string? comment = null) =>
         new() { StudentId = student, Attendance = status, Rating = rating, MinutesAttended = minutes, Comment = comment };
@@ -62,13 +62,13 @@ public sealed class TeacherAttendanceTests : IAsyncLifetime
         var seats = await app.Db(db => db.Sessions.Where(s => s.Id == sessions[1]).Select(s => s.SeatsTaken).SingleAsync());
         Assert.Equal(2, seats);
 
-        var history = await app.Service<StudentScheduleService, StudentHistoryViewModel?>(s => s.GetHistoryAsync(sara, 1));
+        var history = await app.Send(new GetStudentHistoryQuery(sara, 1));
         var entry = history!.Entries.Single(e => e.Meeting.SessionId == sessions[1]);
         Assert.Equal("Present", entry.Meeting.Badge.Label);
         Assert.Equal((byte)5, entry.Rating);
         Assert.Equal("Excellent questions", entry.TeacherComment);
 
-        var report = await app.Service<StudentReportService, StudentReportViewModel?>(s => s.GetAsync(ali));
+        var report = await app.Send(new GetStudentReportQuery(ali));
         Assert.Equal(0m, report!.Overall.Rate);
     }
 
@@ -128,12 +128,11 @@ public sealed class TeacherAttendanceTests : IAsyncLifetime
         Assert.Equal("Attendance can be taken once the meeting has started.",
             (await Save(sessions[2], Row(sara, AttendanceStatus.Present))).Error);
 
-        await app.Service<TeacherMeetingService, GroupResult>(s => s.CancelAsync(teacher, sessions[3], "Holiday"));
+        await app.Send(new CancelMeetingCommand(teacher, sessions[3], "Holiday"));
         Assert.Equal("This meeting was cancelled.", (await Save(sessions[3], Row(sara, AttendanceStatus.Present))).Error);
 
         var other = await Seed.TeacherAsync(app, await Seed.SubjectAsync(app, "Science", "SCI"), "Nour Adel");
-        var result = await app.Service<TeacherMeetingService, GroupResult>(
-            s => s.SaveAttendanceAsync(other, sessions[1], [Row(sara, AttendanceStatus.Present)]));
+        var result = await app.Send(new SaveAttendanceCommand(other, sessions[1], [Row(sara, AttendanceStatus.Present)]));
         Assert.Equal("That meeting no longer exists.", result.Error);
     }
 }

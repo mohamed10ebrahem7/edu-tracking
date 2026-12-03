@@ -101,12 +101,12 @@ else if (!Model.ResultsReleased)
                                 </td>
                                 <td>
                                     <input class="form-control form-control-sm" name="rows[@i].LetterGrade" value="@row.LetterGrade"
-                                           maxlength="@TeacherExamService.MaxGradeLength" placeholder="@T("A")" disabled="@(!Model.CanMark)"
+                                           maxlength="@TeacherExamSupport.MaxGradeLength" placeholder="@T("A")" disabled="@(!Model.CanMark)"
                                            aria-label="@T("Letter grade for {0}", row.Name)" />
                                 </td>
                                 <td>
                                     <input class="form-control form-control-sm" name="rows[@i].Feedback" value="@row.Feedback"
-                                           maxlength="@TeacherExamService.MaxFeedbackLength" placeholder="@T("Feedback (optional)")"
+                                           maxlength="@TeacherExamSupport.MaxFeedbackLength" placeholder="@T("Feedback (optional)")"
                                            disabled="@(!Model.CanMark)" aria-label="@T("Feedback for {0}", row.Name)" />
                                 </td>
                                 <td>

@@ -1,6 +1,5 @@
 using EduTracking.Application.Students;
 using EduTracking.Domain;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace EduTracking.IntegrationTests;
 
@@ -16,7 +15,7 @@ public sealed class StudentPortalTests : IAsyncLifetime
     {
         var id = await Seed.StudentAsync(app, "Sara Ali", GradeLevel.Grade9);
 
-        var header = await app.Service<StudentPortalService, StudentProfileHeader?>(s => s.GetHeaderAsync(id));
+        var header = await app.Send(new GetStudentHeaderQuery(id));
 
         Assert.NotNull(header);
         Assert.Equal("Sara Ali", header.FullName);
@@ -29,8 +28,8 @@ public sealed class StudentPortalTests : IAsyncLifetime
         var inactive = await Seed.StudentAsync(app, "Old Student", configure: u => u.IsActive = false);
         var teacher = await Seed.TeacherAsync(app, await Seed.SubjectAsync(app));
 
-        Assert.Null(await app.Service<StudentPortalService, StudentProfileHeader?>(s => s.GetHeaderAsync(inactive)));
-        Assert.Null(await app.Service<StudentPortalService, StudentProfileHeader?>(s => s.GetHeaderAsync(teacher)));
+        Assert.Null(await app.Send(new GetStudentHeaderQuery(inactive)));
+        Assert.Null(await app.Send(new GetStudentHeaderQuery(teacher)));
     }
 
     [Fact]

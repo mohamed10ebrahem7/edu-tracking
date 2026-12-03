@@ -37,13 +37,13 @@ public sealed class TeacherExamTests : IAsyncLifetime
     };
 
     private Task<GroupResult> Create(ExamFormViewModel form, Guid? who = null) =>
-        app.Service<TeacherExamService, GroupResult>(s => s.CreateAsync(who ?? teacher, form));
+        app.Send(new CreateExamCommand(who ?? teacher, form));
 
     private Task<GroupResult> Update(ExamFormViewModel form, Guid? who = null) =>
-        app.Service<TeacherExamService, GroupResult>(s => s.UpdateAsync(who ?? teacher, form));
+        app.Send(new UpdateExamCommand(who ?? teacher, form));
 
     private Task<StudentReportViewModel?> StudentReport() =>
-        app.Service<StudentReportService, StudentReportViewModel?>(s => s.GetAsync(student));
+        app.Send(new GetStudentReportQuery(student));
 
     [Fact]
     public async Task Published_exam_is_listed_and_announced_to_the_class()
@@ -51,7 +51,7 @@ public sealed class TeacherExamTests : IAsyncLifetime
         var created = await Create(Form());
 
         Assert.True(created.Succeeded, created.Error);
-        var list = await app.Service<TeacherExamService, TeacherExamsViewModel>(s => s.ListAsync(teacher, "T"));
+        var list = await app.Send(new GetTeacherExamsQuery(teacher, "T"));
         var row = Assert.Single(list.Upcoming);
         Assert.Equal("Unit 3 test", row.Title);
         Assert.Equal(1, row.Students);
@@ -128,7 +128,7 @@ public sealed class TeacherExamTests : IAsyncLifetime
         rename.Date = Seed.Tomorrow().AddDays(12);
         Assert.True((await Update(rename)).Succeeded);
 
-        var delete = await app.Service<TeacherExamService, GroupResult>(s => s.DeleteAsync(teacher, examId));
+        var delete = await app.Send(new DeleteExamCommand(teacher, examId));
         Assert.Equal("Marks have been entered for this exam, so it cannot be deleted.", delete.Error);
     }
 
@@ -138,10 +138,10 @@ public sealed class TeacherExamTests : IAsyncLifetime
         var examId = (await Create(Form())).GroupId;
         var other = await Seed.TeacherAsync(app, math, "Nour Adel");
 
-        Assert.False((await app.Service<TeacherExamService, GroupResult>(s => s.DeleteAsync(other, examId))).Succeeded);
-        Assert.Null(await app.Service<TeacherExamService, ExamFormViewModel?>(s => s.GetForEditAsync(other, examId, "T")));
+        Assert.False((await app.Send(new DeleteExamCommand(other, examId))).Succeeded);
+        Assert.Null(await app.Send(new GetExamForEditQuery(other, examId, "T")));
 
-        Assert.True((await app.Service<TeacherExamService, GroupResult>(s => s.DeleteAsync(teacher, examId))).Succeeded);
+        Assert.True((await app.Send(new DeleteExamCommand(teacher, examId))).Succeeded);
         Assert.Empty((await StudentReport())!.UpcomingExams);
     }
 }

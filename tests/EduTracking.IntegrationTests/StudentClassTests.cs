@@ -22,13 +22,13 @@ public sealed class StudentClassTests : IAsyncLifetime
     public async Task DisposeAsync() => await app.DisposeAsync();
 
     private Task<ClassCatalogViewModel?> Catalog(ClassCatalogFilter? filter = null) =>
-        app.Service<StudentClassService, ClassCatalogViewModel?>(s => s.GetCatalogAsync(student, filter ?? new()));
+        app.Send(new GetClassCatalogQuery(student, filter ?? new()));
 
     private Task<GroupResult> Request(int groupId, string? message = null, Guid? who = null) =>
-        app.Service<StudentClassService, GroupResult>(s => s.RequestToJoinAsync(who ?? student, groupId, message, who ?? student));
+        app.Send(new RequestToJoinCommand(who ?? student, groupId, message, who ?? student));
 
     private Task<GroupDetailViewModel?> TeacherView(int groupId) =>
-        app.Service<ClassGroupService, GroupDetailViewModel?>(s => s.GetDetailAsync(teacher, groupId, "Teacher"));
+        app.Send(new GetClassGroupDetailQuery(teacher, groupId, "Teacher"));
 
     private int nextHour = 9;
 
@@ -106,11 +106,11 @@ public sealed class StudentClassTests : IAsyncLifetime
         await Request(groupId);
         var requestId = (await TeacherView(groupId))!.PendingRequests.Single().Id;
 
-        var approved = await app.Service<ClassGroupService, GroupResult>(s => s.ApproveRequestAsync(teacher, requestId, teacher));
+        var approved = await app.Send(new ApproveJoinRequestCommand(teacher, requestId, teacher));
 
         Assert.True(approved.Succeeded, approved.Error);
         Assert.Equal(JoinState.Member, Assert.Single((await Catalog())!.Classes).State);
-        var detail = await app.Service<StudentClassService, ClassDetailViewModel?>(s => s.GetClassAsync(student, groupId));
+        var detail = await app.Send(new GetClassDetailQuery(student, groupId));
         Assert.Equal("You are already in this class.", detail!.BlockedReason);
     }
 
@@ -185,7 +185,7 @@ public sealed class StudentClassTests : IAsyncLifetime
     public async Task Overlong_message_is_refused()
     {
         var groupId = await NewClass();
-        var result = await Request(groupId, new string('x', StudentClassService.MaxMessageLength + 1));
+        var result = await Request(groupId, new string('x', StudentClassSupport.MaxMessageLength + 1));
         Assert.False(result.Succeeded);
     }
 }

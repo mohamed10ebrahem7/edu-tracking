@@ -24,10 +24,10 @@ public sealed class StudentScheduleTests : IAsyncLifetime
         Seed.ClassAsync(app, teacher, math, Seed.Tomorrow(), Seed.Tomorrow().DayOfWeek, weeks: weeks, title: title, hour: hour);
 
     private Task<StudentWeekViewModel?> Week(Guid? who = null, DateOnly? week = null) =>
-        app.Service<StudentScheduleService, StudentWeekViewModel?>(s => s.GetWeekAsync(who ?? student, week ?? Seed.Tomorrow()));
+        app.Send(new GetStudentWeekQuery(who ?? student, week ?? Seed.Tomorrow()));
 
     private Task<StudentHistoryViewModel?> History(int page = 1) =>
-        app.Service<StudentScheduleService, StudentHistoryViewModel?>(s => s.GetHistoryAsync(student, page));
+        app.Send(new GetStudentHistoryQuery(student, page));
 
     private static IEnumerable<StudentMeeting> All(StudentWeekViewModel week) => week.Days.SelectMany(d => d.Meetings);
 
@@ -73,8 +73,7 @@ public sealed class StudentScheduleTests : IAsyncLifetime
     public async Task Pending_requests_and_other_classes_do_not_appear()
     {
         var groupId = await NewClass();
-        await app.Service<StudentClassService, EduTracking.Application.Teaching.GroupResult>(
-            s => s.RequestToJoinAsync(student, groupId, null, student));
+        await app.Send(new RequestToJoinCommand(student, groupId, null, student));
 
         Assert.Empty(All((await Week())!));
     }
@@ -86,11 +85,10 @@ public sealed class StudentScheduleTests : IAsyncLifetime
         await Classroom.JoinAsync(app, student, groupId);
         await Classroom.ShiftIntoPastAsync(app, groupId, 3);   // three meetings past, three ahead
 
-        await app.Service<StudentClassService, EduTracking.Application.Teaching.GroupResult>(
-            s => s.LeaveClassAsync(student, groupId, student));
+        await app.Send(new LeaveClassCommand(student, groupId, student));
 
         Assert.Equal(3, (await History())!.Entries.Count);
-        var upcoming = await app.Service<StudentScheduleService, IReadOnlyList<StudentMeeting>>(
+        var upcoming = await app.Service<StudentScheduleSupport, IReadOnlyList<StudentMeeting>>(
             s => s.GetUpcomingAsync(student, Seed.Zone, 10));
         Assert.Empty(upcoming);
     }
@@ -103,7 +101,7 @@ public sealed class StudentScheduleTests : IAsyncLifetime
         await Classroom.JoinAsync(app, student, groupId);      // joins now
 
         Assert.Empty((await History())!.Entries);
-        var upcoming = await app.Service<StudentScheduleService, IReadOnlyList<StudentMeeting>>(
+        var upcoming = await app.Service<StudentScheduleSupport, IReadOnlyList<StudentMeeting>>(
             s => s.GetUpcomingAsync(student, Seed.Zone, 10));
         Assert.Equal(3, upcoming.Count);
     }

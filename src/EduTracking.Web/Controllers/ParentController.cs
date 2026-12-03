@@ -1,15 +1,17 @@
 using System.Security.Claims;
+using EduTracking.Application.Accounts;
+using EduTracking.Application.Booking;
 using EduTracking.Application.Parents;
 using EduTracking.Application.Students;
 using EduTracking.Application.Teaching;
+using EduTracking.Domain.Common;
 using EduTracking.Domain.Identity;
+using EduTracking.Web.Infrastructure;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using EduTracking.Application.Accounts;
-using EduTracking.Application.Booking;
-using EduTracking.Domain.Common;
-using EduTracking.Web.Infrastructure;
+using Microsoft.Extensions.Options;
 
 namespace EduTracking.Web.Controllers;
 
@@ -18,13 +20,12 @@ namespace EduTracking.Web.Controllers;
 /// opens for a child an admin linked to them; any other child id is a 404.
 /// </summary>
 [Authorize(Roles = AppRoles.Parent)]
-public class ParentController(ParentPortalService portal, RegistrationService registration, ParentLinkService links,
-    PrivateBookingService booking) : Controller
+public class ParentController(ISender sender, IOptions<RegistrationOptions> registration) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var model = await portal.GetHomeAsync(ParentId);
+        var model = await sender.Send(new GetParentHomeQuery(ParentId));
         return model is null ? MissingProfile() : View(model);
     }
 
@@ -32,40 +33,40 @@ public class ParentController(ParentPortalService portal, RegistrationService re
 
     [HttpGet]
     public Task<IActionResult> Schedule(Guid? child, DateOnly? week) =>
-        ForChildAsync(child, async (header, c) => View(await portal.GetScheduleAsync(header, c, week)));
+        ForChildAsync(child, async (header, c) => View(await sender.Send(new GetChildScheduleQuery(header, c, week))));
 
     [HttpGet]
     public Task<IActionResult> History(Guid? child, int page = 1) =>
-        ForChildAsync(child, async (header, c) => View(await portal.GetHistoryAsync(header, c, page)));
+        ForChildAsync(child, async (header, c) => View(await sender.Send(new GetChildHistoryQuery(header, c, page))));
 
     // ---------- one child's results ----------
 
     [HttpGet]
     public Task<IActionResult> Reports(Guid? child) =>
-        ForChildAsync(child, async (header, c) => View(await portal.GetReportAsync(header, c)));
+        ForChildAsync(child, async (header, c) => View(await sender.Send(new GetChildReportQuery(header, c))));
 
     // ---------- one child's classes ----------
 
     [HttpGet]
     public Task<IActionResult> Classes(Guid? child) =>
-        ForChildAsync(child, async (header, c) => View(await portal.GetClassesAsync(header, c)));
+        ForChildAsync(child, async (header, c) => View(await sender.Send(new GetChildClassesQuery(header, c))));
 
     [HttpGet]
     public Task<IActionResult> FindClass(Guid? child, int? subjectId, string? search) =>
         ForChildAsync(child, async (header, c) =>
-            View(await portal.GetCatalogAsync(header, c, new ClassCatalogFilter { SubjectId = subjectId, Search = search })));
+            View(await sender.Send(new GetChildCatalogQuery(header, c, new ClassCatalogFilter { SubjectId = subjectId, Search = search }))));
 
     [HttpGet]
     public Task<IActionResult> Class(Guid? child, int id) =>
         ForChildAsync(child, async (header, c) =>
-            await portal.GetClassAsync(header, c, id) is { } model ? View(model) : NotFound());
+            await sender.Send(new GetChildClassQuery(header, c, id)) is { } model ? View(model) : NotFound());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> RequestToJoin(Guid child, int id, string? message) =>
         ForChildAsync(child, async (header, c) =>
         {
-            Report(await portal.RequestToJoinAsync(header, c, id, message));
+            Report(await sender.Send(new RequestJoinForChildCommand(header, c, id, message)));
             return RedirectToAction(nameof(Class), new { child, id });
         });
 
@@ -74,7 +75,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     public Task<IActionResult> WithdrawRequest(Guid child, long id) =>
         ForChildAsync(child, async (header, c) =>
         {
-            Report(await portal.WithdrawRequestAsync(header, c, id));
+            Report(await sender.Send(new WithdrawChildRequestCommand(header, c, id)));
             return RedirectToAction(nameof(Classes), new { child });
         });
 
@@ -83,7 +84,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     public Task<IActionResult> LeaveClass(Guid child, int id) =>
         ForChildAsync(child, async (header, c) =>
         {
-            Report(await portal.LeaveClassAsync(header, c, id));
+            Report(await sender.Send(new LeaveClassForChildCommand(header, c, id)));
             return RedirectToAction(nameof(Classes), new { child });
         });
 
@@ -92,7 +93,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     [HttpGet]
     public async Task<IActionResult> Teachers(Guid? child, int? subjectId)
     {
-        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        if (await sender.Send(new GetParentHeaderQuery(ParentId)) is not { } header)
         {
             return MissingProfile();
         }
@@ -101,8 +102,8 @@ public class ParentController(ParentPortalService portal, RegistrationService re
         return View(header.Apply(new ParentTeachersViewModel
         {
             SubjectId = subjectId,
-            Subjects = await booking.SubjectsAsync(),
-            Teachers = await booking.ListTeachersAsync(clock, subjectId),
+            Subjects = await sender.Send(new GetBookableSubjectsQuery()),
+            Teachers = await sender.Send(new GetBookableTeachersQuery(clock, subjectId)),
             ZoneName = clock.ZoneName
         }, header.Resolve(child)));
     }
@@ -110,12 +111,12 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     [HttpGet]
     public async Task<IActionResult> Teacher(Guid id, Guid? child, DateOnly? week)
     {
-        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        if (await sender.Send(new GetParentHeaderQuery(ParentId)) is not { } header)
         {
             return MissingProfile();
         }
 
-        var slots = await booking.GetSlotsAsync(id, new WallClock(header.TimeZoneId), week);
+        var slots = await sender.Send(new GetTeacherSlotsQuery(id, new WallClock(header.TimeZoneId), week));
         return slots is null
             ? NotFound()
             : View(header.Apply(new ParentTeacherSlotsViewModel { Slots = slots }, header.Resolve(child)));
@@ -124,7 +125,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     [HttpGet]
     public async Task<IActionResult> Book(Guid teacher, string? start, Guid? child)
     {
-        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        if (await sender.Send(new GetParentHeaderQuery(ParentId)) is not { } header)
         {
             return MissingProfile();
         }
@@ -142,7 +143,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Book(Guid teacher, string? start, int subjectId, string? message, List<Guid>? children)
     {
-        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        if (await sender.Send(new GetParentHeaderQuery(ParentId)) is not { } header)
         {
             return MissingProfile();
         }
@@ -153,7 +154,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
         }
 
         var chosen = children ?? [];
-        var result = await booking.BookForChildrenAsync(ParentId, teacher, startUtc, subjectId, chosen, message);
+        var result = await sender.Send(new BookForChildrenCommand(ParentId, teacher, startUtc, subjectId, chosen, message));
         if (!result.Succeeded)
         {
             return await BookingPageAsync(header, teacher, start, subjectId, message, result.Error, chosen);
@@ -167,7 +168,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
         int? subjectId, string? message, string? error, IReadOnlyList<Guid> selected)
     {
         var clock = new WallClock(header.TimeZoneId);
-        var form = SlotKey.Parse(start) is { } startUtc ? await booking.GetBookingFormAsync(teacher, startUtc, clock) : null;
+        var form = SlotKey.Parse(start) is { } startUtc ? await sender.Send(new GetBookingFormQuery(teacher, startUtc, clock)) : null;
         var child = selected.Count > 0 ? header.Resolve(selected[0]) : null;
         if (form is null)
         {
@@ -186,7 +187,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     [HttpGet]
     public async Task<IActionResult> AddChild()
     {
-        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        if (await sender.Send(new GetParentHeaderQuery(ParentId)) is not { } header)
         {
             return MissingProfile();
         }
@@ -194,8 +195,8 @@ public class ParentController(ParentPortalService portal, RegistrationService re
         return View(header.Apply(new AddChildViewModel
         {
             Form = new ChildAccountForm { TimeZoneId = TimeZoneFor(header) },
-            SignUpOpen = registration.Options.Enabled,
-            RequiresApproval = registration.Options.RequireApproval
+            SignUpOpen = registration.Value.Enabled,
+            RequiresApproval = registration.Value.RequireApproval
         }));
     }
 
@@ -204,7 +205,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     [EnableRateLimiting(RegistrationLimits.Policy)]
     public async Task<IActionResult> AddChild([Bind(Prefix = "Form")] ChildAccountForm form)
     {
-        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        if (await sender.Send(new GetParentHeaderQuery(ParentId)) is not { } header)
         {
             return MissingProfile();
         }
@@ -212,8 +213,8 @@ public class ParentController(ParentPortalService portal, RegistrationService re
         var model = header.Apply(new AddChildViewModel
         {
             Form = form,
-            SignUpOpen = registration.Options.Enabled,
-            RequiresApproval = registration.Options.RequireApproval
+            SignUpOpen = registration.Value.Enabled,
+            RequiresApproval = registration.Value.RequireApproval
         });
 
         if (!ModelState.IsValid)
@@ -221,7 +222,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
             return View(model);
         }
 
-        var result = await registration.AddChildAsync(ParentId, form);
+        var result = await sender.Send(new AddChildAccountCommand(ParentId, form));
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -239,12 +240,12 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     [HttpGet]
     public async Task<IActionResult> LinkChild()
     {
-        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        if (await sender.Send(new GetParentHeaderQuery(ParentId)) is not { } header)
         {
             return MissingProfile();
         }
 
-        return View(header.Apply(new LinkChildViewModel { LinkingOpen = links.Enabled }));
+        return View(header.Apply(new LinkChildViewModel { LinkingOpen = registration.Value.Enabled }));
     }
 
     [HttpPost]
@@ -252,12 +253,12 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     [EnableRateLimiting(RegistrationLimits.Policy)]
     public async Task<IActionResult> LinkChild(string? userName, string? code, string? relationship)
     {
-        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        if (await sender.Send(new GetParentHeaderQuery(ParentId)) is not { } header)
         {
             return MissingProfile();
         }
 
-        var result = await links.LinkAsync(ParentId, userName, code, relationship);
+        var result = await sender.Send(new LinkChildCommand(ParentId, userName, code, relationship));
         if (result.Succeeded)
         {
             TempData["Success"] = result.Notice;
@@ -266,7 +267,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
 
         return View(header.Apply(new LinkChildViewModel
         {
-            LinkingOpen = links.Enabled,
+            LinkingOpen = registration.Value.Enabled,
             UserName = userName,
             Relationship = relationship,
             Error = result.Error
@@ -281,7 +282,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     [HttpGet]
     public async Task<IActionResult> Account()
     {
-        var model = await portal.GetAccountAsync(ParentId);
+        var model = await sender.Send(new GetParentAccountQuery(ParentId));
         return model is null ? MissingProfile() : View(model);
     }
 
@@ -293,7 +294,7 @@ public class ParentController(ParentPortalService portal, RegistrationService re
     /// </summary>
     private async Task<IActionResult> ForChildAsync(Guid? childId, Func<ParentHeader, ChildSummary, Task<IActionResult>> page)
     {
-        if (await portal.GetHeaderAsync(ParentId) is not { } header)
+        if (await sender.Send(new GetParentHeaderQuery(ParentId)) is not { } header)
         {
             return MissingProfile();
         }

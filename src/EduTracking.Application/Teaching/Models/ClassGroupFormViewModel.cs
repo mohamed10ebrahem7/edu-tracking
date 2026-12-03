@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using EduTracking.Domain;
-using EduTracking.Domain.Common;
 
 namespace EduTracking.Application.Teaching;
 

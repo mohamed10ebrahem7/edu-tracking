@@ -50,7 +50,7 @@ public sealed class TeacherStudentsTests : IAsyncLifetime
     [Fact]
     public async Task Figures_count_only_the_teachers_own_meetings_and_exams()
     {
-        var list = await app.Service<TeacherStudentsService, TeacherStudentsViewModel>(s => s.ListAsync(omar, "T", null));
+        var list = await app.Send(new GetTeacherStudentsQuery(omar, "T", null));
 
         Assert.Equal(["Ali Omar", "Sara Ali"], list.Students.Select(s => s.Name));
         var row = list.Students.Single(s => s.StudentId == sara);
@@ -64,7 +64,7 @@ public sealed class TeacherStudentsTests : IAsyncLifetime
     [Fact]
     public async Task Detail_shows_classes_meetings_and_exams_for_this_teacher()
     {
-        var detail = await app.Service<TeacherStudentsService, TeacherStudentDetailViewModel?>(s => s.GetAsync(omar, sara, "T"));
+        var detail = await app.Send(new GetTeacherStudentQuery(omar, sara, "T"));
 
         Assert.Equal("Algebra", Assert.Single(detail!.Classes).Name);
         Assert.Equal(2, detail.RecentMeetings.Count);
@@ -78,15 +78,15 @@ public sealed class TeacherStudentsTests : IAsyncLifetime
     [Fact]
     public async Task Former_students_are_kept_and_strangers_are_not_found()
     {
-        await app.Service<StudentClassService, GroupResult>(s => s.LeaveClassAsync(ali, algebra, ali));
+        await app.Send(new LeaveClassCommand(ali, algebra, ali));
         var stranger = await Seed.StudentAsync(app, "Nada Sami");
 
-        var list = await app.Service<TeacherStudentsService, TeacherStudentsViewModel>(s => s.ListAsync(omar, "T", null));
+        var list = await app.Send(new GetTeacherStudentsQuery(omar, "T", null));
         Assert.False(list.Students.Single(s => s.StudentId == ali).IsCurrent);
         Assert.Equal(1, list.CurrentCount);
 
-        Assert.Null(await app.Service<TeacherStudentsService, TeacherStudentDetailViewModel?>(s => s.GetAsync(omar, stranger, "T")));
+        Assert.Null(await app.Send(new GetTeacherStudentQuery(omar, stranger, "T")));
         Assert.Equal("Sara Ali", Assert.Single(
-            (await app.Service<TeacherStudentsService, TeacherStudentsViewModel>(s => s.ListAsync(omar, "T", "sara"))).Students).Name);
+            (await app.Send(new GetTeacherStudentsQuery(omar, "T", "sara"))).Students).Name);
     }
 }

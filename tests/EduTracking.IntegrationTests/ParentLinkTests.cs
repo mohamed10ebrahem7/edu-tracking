@@ -20,10 +20,10 @@ public sealed partial class ParentLinkTests : IDisposable
     public void Dispose() => web.Dispose();
 
     private Task<GroupResult> Link(string? userName, string? code, Guid? who = null, string relationship = "Mother") =>
-        web.Data.Service<ParentLinkService, GroupResult>(s => s.LinkAsync(who ?? parent, userName, code, relationship));
+        web.Data.Send(new LinkChildCommand(who ?? parent, userName, code, relationship));
 
     private async Task<string> NewCode() =>
-        (await web.Data.Service<ParentLinkService, (string Code, DateTime ExpiresAtUtc)?>(s => s.CreateCodeAsync(sara)))!.Value.Code;
+        (await web.Data.Send(new CreateParentLinkCodeCommand(sara)))!.Value.Code;
 
     [Fact]
     public async Task Student_creates_a_code_and_the_parent_links_with_it()
@@ -57,7 +57,7 @@ public sealed partial class ParentLinkTests : IDisposable
         Assert.True((await Link("sara.ali", code)).Succeeded);
 
         var other = await Seed.ParentAsync(web.Data, "Hana Omar");
-        Assert.Equal(ParentLinkService.NoMatch, (await Link("sara.ali", code, other)).Error);
+        Assert.Equal(ParentLinkSupport.NoMatch, (await Link("sara.ali", code, other)).Error);
     }
 
     [Fact]
@@ -65,10 +65,10 @@ public sealed partial class ParentLinkTests : IDisposable
     {
         var code = await NewCode();
 
-        Assert.Equal(ParentLinkService.NoMatch, (await Link("sara.ali", "WRONG234")).Error);
-        Assert.Equal(ParentLinkService.NoMatch, (await Link("nobody.here", code)).Error);
-        Assert.Equal(ParentLinkService.NoMatch, (await Link("", code)).Error);
-        Assert.Equal(ParentLinkService.NoMatch, (await Link("sara.ali", "")).Error);
+        Assert.Equal(ParentLinkSupport.NoMatch, (await Link("sara.ali", "WRONG234")).Error);
+        Assert.Equal(ParentLinkSupport.NoMatch, (await Link("nobody.here", code)).Error);
+        Assert.Equal(ParentLinkSupport.NoMatch, (await Link("", code)).Error);
+        Assert.Equal(ParentLinkSupport.NoMatch, (await Link("sara.ali", "")).Error);
         Assert.Equal(0, await web.Data.Db(db => db.ParentStudents.CountAsync()));
     }
 
@@ -81,11 +81,11 @@ public sealed partial class ParentLinkTests : IDisposable
             (await db.Students.SingleAsync(s => s.UserId == sara)).ParentLinkCodeExpiresAtUtc = DateTime.UtcNow.AddMinutes(-1);
             return await db.SaveChangesAsync();
         });
-        Assert.Equal(ParentLinkService.NoMatch, (await Link("sara.ali", code)).Error);
+        Assert.Equal(ParentLinkSupport.NoMatch, (await Link("sara.ali", code)).Error);
 
         var fresh = await NewCode();
-        await web.Data.Service<ParentLinkService, int>(async s => { await s.CancelCodeAsync(sara); return 0; });
-        Assert.Equal(ParentLinkService.NoMatch, (await Link("sara.ali", fresh)).Error);
+        await web.Data.Send(new CancelParentLinkCodeCommand(sara));
+        Assert.Equal(ParentLinkSupport.NoMatch, (await Link("sara.ali", fresh)).Error);
     }
 
     [Fact]

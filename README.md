@@ -100,25 +100,26 @@ dotnet ef migrations add <Name> -p src/EduTracking.Infrastructure -s src/EduTrac
 EduTracking.slnx
 ├── src/
 │   ├── EduTracking.Domain/          # Entities, enums, Identity user/role, WallClock
-│   ├── EduTracking.Application/     # Use-case services, page/form models, IApplicationDbContext
+│   ├── EduTracking.Application/     # Use cases as MediatR commands/queries, page/form models, IApplicationDbContext
 │   │   ├── Accounts/                #   account creation, activation, password reset
 │   │   ├── Admin/                   #   teacher/student/parent/admin management
-│   │   ├── Teaching/                #   class groups, schedule grid, availability
+│   │   ├── Teaching/                #   classes, schedule grid, availability, meetings, exams
 │   │   ├── Students/                #   student portal: classes, schedule, reports, dashboard
-│   │   ├── Parents/                 #   parent portal, built on the student services
+│   │   ├── Booking/                 #   private sessions: slots, prices, invitations
+│   │   ├── Parents/                 #   parent portal and link codes, built on the student use cases
 │   │   ├── Localization/            #   T()/N() texts and the Arabic translations
-│   │   └── Common/                  #   DbContext port, shared UI helpers
+│   │   └── Common/                  #   DbContext port, CQRS interfaces, logging behavior, UI helpers
 │   ├── EduTracking.Infrastructure/  # EF Core DbContext, configurations, migrations, seeding, Identity
 │   └── EduTracking.Web/             # MVC controllers, Razor views, static assets, composition root
 └── tests/
     ├── EduTracking.UnitTests/         # Architecture rules, time-zone logic, helpers
-    └── EduTracking.IntegrationTests/  # Real services and the whole web app over in-memory SQLite
+    └── EduTracking.IntegrationTests/  # Real handlers and the whole web app over in-memory SQLite
 ```
 
 ## Technologies
 
 ASP.NET Core MVC 9, C#, Razor, ASP.NET Core Identity, Entity Framework Core (SQL Server),
-Bootstrap, xUnit.
+MediatR 12.5.0 (CQRS), Bootstrap, xUnit.
 
 ## License
 

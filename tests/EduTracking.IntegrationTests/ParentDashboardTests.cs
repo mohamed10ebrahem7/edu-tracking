@@ -1,6 +1,5 @@
 using EduTracking.Application.Parents;
 using EduTracking.Application.Students;
-using EduTracking.Application.Teaching;
 using EduTracking.Domain;
 
 namespace EduTracking.IntegrationTests;
@@ -28,14 +27,14 @@ public sealed class ParentDashboardTests : IDisposable
 
         await Classroom.JoinAsync(web.Data, sara, algebra);
         await Classroom.JoinAsync(web.Data, omar, geometry);
-        await web.Data.Service<StudentClassService, GroupResult>(s => s.RequestToJoinAsync(sara, review, null, parent));
+        await web.Data.Send(new RequestToJoinCommand(sara, review, null, parent));
         await Classroom.ShiftIntoPastAsync(web.Data, algebra, 1);   // one Algebra meeting just happened
         var first = (await Classroom.SessionIdsAsync(web.Data, algebra))[0];
         await Classroom.MarkAsync(web.Data, first, sara, AttendanceStatus.Absent);
         var quiz = await Classroom.ExamAsync(web.Data, teacher, math, "Fractions quiz", DateTime.UtcNow.AddDays(-2), total: 20, pass: 10);
         await Classroom.MarkExamAsync(web.Data, quiz, sara, 16);
 
-        var home = await web.Data.Service<ParentPortalService, ParentHomeViewModel?>(s => s.GetHomeAsync(parent));
+        var home = await web.Data.Send(new GetParentHomeQuery(parent));
 
         Assert.Equal("2", Stat(home!, "Children"));
         Assert.Equal("1", Stat(home!, "Waiting for an answer"));
